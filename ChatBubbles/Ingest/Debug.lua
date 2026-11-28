@@ -1,10 +1,10 @@
 -- Ingest/Debug.lua
--- /cb debug: registra na aba Log o que a ingestão recebeu e decidiu (janela,
--- evento, lineID, tipo, aba, de onde vieram os argumentos, descartes).
+-- /cb debug: logs in the Log tab what ingestion received and decided (window,
+-- event, lineID, kind, tab, where the arguments came from, drops).
 --
--- As linhas de debug entram DIRETO no store, sem passar pelo AddMessage do
--- chat: se passassem, cada linha de debug geraria outra linha de debug.
--- Não contam como não lidas.
+-- Debug lines go STRAIGHT into the store, without going through the chat's
+-- AddMessage: otherwise each debug line would produce another debug line.
+-- They do not count as unread.
 
 local _, ns = ...
 local L = ns.L

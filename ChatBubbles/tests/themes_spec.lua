@@ -65,6 +65,25 @@ describe("Temas", function()
         end
     end)
 
+    it("estilo dos balões: Moderno com cor do canal e faixa, Minimal com vidro e faixa", function()
+        Themes.Use("CHATBUBBLES")
+        local m = Themes.BubbleStyle()
+        assert.is_true(m.stripe)
+        assert.is_false(m.sheen or m.shadow or m.outline)   -- no depth effect
+        assert.is_true(m.tint > 0 and m.tint < 0.5)        -- just a touch of the channel color
+        local c = Themes.Tint({ 0.2, 0.2, 0.2, 0.98 }, { 0.2, 1, 0.2, 1 }, 0.25)
+        assert.are.same({ 0.2, 0.4, 0.2, 0.98 }, c)
+        assert.is_false(Config.COLORS.bubbleBorder)
+        Themes.Use("MINIMAL")
+        local v = Themes.BubbleStyle()
+        assert.is_true(v.stripe and v.outline)
+        assert.is_false(v.sheen or v.shadow)
+        assert.is_nil(v.tint)
+        assert.is_true(Config.COLORS.bubbleOther[4] < 0.9)   -- translucent
+        assert.are.equal("StripeSmLeftTail", (Themes.Texture("stripeLeftTail")))
+        Themes.Use("CHATBUBBLES")
+    end)
+
     it("Texture devolve arquivo, margem e tiled do tema atual", function()
         Themes.Use("MINIMAL")
         local file, margin, tiled = Themes.Texture("window")

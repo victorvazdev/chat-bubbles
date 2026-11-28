@@ -1,9 +1,9 @@
 -- UI/Rows/Emote.lua
--- Emotes (/e, emotes de texto e emotes de NPC): linha centralizada, laranja,
--- sem balão. O cliente não tem fonte itálica por padrão; o destaque fica na
--- cor e na centralização.
---   CHAT_MSG_EMOTE: o texto vem sem o nome ("dança."), então o nome
---   (clicável) vai na frente. TEXT_EMOTE e MONSTER_EMOTE já vêm completos.
+-- Emotes (/e, text emotes and NPC emotes): centered orange line,
+-- no bubble. The client has no italic font by default; the emphasis comes from
+-- the color and the centering.
+--   CHAT_MSG_EMOTE: the text comes without the name ("dances."), so the
+--   (clickable) name goes in front. TEXT_EMOTE and MONSTER_EMOTE come complete.
 
 local _, ns = ...
 local Config, Rows, Hyperlinks = ns.Config, ns.Rows, ns.Hyperlinks
@@ -23,7 +23,7 @@ local function measure(item, width)
     if item._w == width and item._layout then return item._layout.rowH end
     local textW = math.floor(width * WIDTH_RATIO)
     local _, h = Rows.Measure(bodyText(item.msg), 0, textW)
-    -- logo abaixo de um balão, desce um pouco (como as linhas simples)
+    -- right below a bubble, moves down a little (like plain lines)
     local top = PAD_Y + Rows.ExtraTop(item)
     item._layout = { textW = textW, rowH = h + top + PAD_Y, top = top }
     item._w = width
@@ -48,7 +48,7 @@ local function init(frame, item)
     local fs = frame.emote.text
     fs:SetWidth(lay.textW)
     Rows.SetFont(fs, 0, bodyText(item.msg))
-    Rows.StrongShadow(fs)   -- fora do balão: direto sobre o cenário
+    Rows.StrongShadow(fs)   -- outside a bubble: straight over the scenery
     fs:SetTextColor(C.emote[1], C.emote[2], C.emote[3])
     fs:SetText(bodyText(item.msg))
 end

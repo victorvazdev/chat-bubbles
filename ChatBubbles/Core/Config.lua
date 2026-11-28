@@ -1,98 +1,98 @@
 -- Core/Config.lua
--- Padrões das SavedVariables, mapeamento evento -> aba e cores.
--- Lua pura: nada aqui toca em frames, para poder ser testado com busted.
+-- SavedVariables defaults, event -> tab mapping and colors.
+-- Pure Lua: nothing here touches frames, so it can be tested with busted.
 
 local _, ns = ...
 local Config = {}
 ns.Config = Config
 
 ------------------------------------------------------------------------
--- Padrões de ChatBubblesDB
+-- ChatBubblesDB defaults
 ------------------------------------------------------------------------
 Config.DB_VERSION = 1
 
 Config.defaults = {
     version = 1,
-    hideNative = true,        -- false = chat nativo visível (/cb native)
+    hideNative = true,        -- false = native chat visible (/cb native)
     frame = {
         point = "BOTTOMLEFT",
         relativePoint = "BOTTOMLEFT",
-        x = 64,   -- deixa espaço para a barra lateral à esquerda
+        x = 64,   -- leaves room for the side bar on the left
         y = 60,
-        width = 520,   -- cabem as abas sem apertar
+        width = 520,   -- fits the tabs without squeezing
         height = 320,
         scale = 1,
     },
     activeTab = "GERAL",
-    historyLimit = 2000,      -- mensagens mantidas em memória
-    persistHistory = true,    -- guardar as últimas N mensagens entre sessões
+    historyLimit = 2000,      -- messages kept in memory
+    persistHistory = true,    -- keep the last N messages between sessions
     persistCount = 200,
-    -- Abas fixas ligadas (Geral sempre aparece). Os filtros vêm desligados
-    -- (cada conversa de sussurro ganha a própria aba, ver autoWhisperTabs);
-    -- o Registro de combate vem ligado.
+    -- Fixed tabs that are on (General always shows). The filters start off
+    -- (each whisper conversation gets its own tab, see autoWhisperTabs);
+    -- the Combat Log starts on.
     tabsEnabled = {
         COMBATE = true, LOCAL = false, GUILDA = false, GRUPO = false,
         SUSSURROS = false, CANAIS = false, LOG = false,
     },
-    -- Filtros criados pelo botão direito na etiqueta do canal:
+    -- Filters created by right-clicking a channel tag:
     -- { key, chatType, channel? }
     customTabs = {},
-    autoWhisperTabs = true,   -- sussurro novo cria a aba daquela conversa
-    sideBar = true,           -- barra lateral com Social, Canais/voz e menu do chat
+    autoWhisperTabs = true,   -- a new whisper creates a tab for that conversation
+    sideBar = true,           -- side bar with Social, Channels/voice and the chat menu
     fadeWhenIdle = false,
     fadeAlpha = 0.35,
-    fadeDelay = 15,           -- segundos sem interação
+    fadeDelay = 15,           -- seconds without interaction
     appearance = {
-        bgAlpha = 0.25,       -- mesma transparência padrão do chat da Blizzard
+        bgAlpha = 0.25,       -- same default transparency as Blizzard's chat
         fontSize = 15,
-        modernFont = true,    -- Lato (Media/Fonts); desligado = fonte do jogo
-        bubbleWidth = 0.78,   -- largura máxima do balão (fração da lista)
+        modernFont = true,    -- Lato (Media/Fonts); off = game font
+        bubbleWidth = 0.78,   -- maximum bubble width (fraction of the list)
     },
     theme = "CHATBUBBLES",    -- Core/Themes.lua
     debug = false,
-    -- styleVersion fica fora dos padrões: ausente = SavedVariables antigas
+    -- styleVersion is not in the defaults: missing = old SavedVariables
 }
 
--- Ajustes de quem já tinha SavedVariables de versões anteriores. Só mexe
--- em valores que ainda estão no padrão antigo (não sobrescreve escolhas).
+-- Adjustments for users with SavedVariables from earlier versions. Only
+-- touches values still at the old default (never overwrites choices).
 function Config.Migrate(db)
     local v = db.styleVersion or 1
     if v < 2 then
-        -- visual novo: fonte maior e fundo um pouco mais opaco
+        -- new look: larger font and a slightly more opaque background
         if db.appearance.fontSize == 13 then db.appearance.fontSize = 15 end
         if db.appearance.bgAlpha == 0.9 then db.appearance.bgAlpha = 0.92 end
     end
     if v < 3 then
-        -- fundo no padrão do chat da Blizzard (preto, 25%)
+        -- background like Blizzard's chat (black, 25%)
         local a = db.appearance.bgAlpha
         if a == 0.9 or a == 0.92 then db.appearance.bgAlpha = 0.25 end
     end
     if v < 4 then
-        -- janela padrão mais larga (só se ainda estiver na largura antiga)
+        -- wider default window (only if still at the old width)
         if db.frame and db.frame.width == 520 then db.frame.width = 600 end
     end
     if v < 5 then
-        -- meio-termo entre 520 e 600
+        -- halfway between 520 and 600
         if db.frame and db.frame.width == 600 then db.frame.width = 560 end
     end
     if v < 6 then
-        -- histórico entre sessões passou a vir ligado
+        -- history between sessions now starts on
         if db.persistHistory == false then db.persistHistory = true end
     end
     if v < 7 then
-        -- largura padrão de volta a 520
+        -- default width back to 520
         if db.frame and (db.frame.width == 560 or db.frame.width == 600) then db.frame.width = 520 end
     end
     if v < 8 then
-        -- tema "EllesmereUI" passou a se chamar "Minimal"
+        -- the "EllesmereUI" theme was renamed "Minimal"
         if db.theme == "ELLESMEREUI" then db.theme = "MINIMAL" end
     end
     if v < 9 then
-        -- Sussurros passou a vir desligado (as conversas ganham abas próprias)
+        -- Whispers now starts off (conversations get their own tabs)
         if db.tabsEnabled and db.tabsEnabled.SUSSURROS == true then db.tabsEnabled.SUSSURROS = false end
     end
     if v < 10 then
-        -- Minimal ficou mais transparente (como os espaços vazios da barra de ações)
+        -- Minimal became more transparent (like the empty action bar slots)
         if db.theme == "MINIMAL" and db.appearance and db.appearance.bgAlpha == 0.65 then
             db.appearance.bgAlpha = 0.45
         end
@@ -106,8 +106,8 @@ Config.FRAME_MIN_HEIGHT = 180
 Config.FRAME_MAX_WIDTH = 1400
 Config.FRAME_MAX_HEIGHT = 1000
 
--- Copia recursivamente os padrões que faltam em db (não sobrescreve o que existe).
--- Tabelas do padrão são copiadas, nunca compartilhadas com o db.
+-- Recursively copies missing defaults into db (never overwrites existing values).
+-- Default tables are copied, never shared with db.
 function Config.ApplyDefaults(db, defaults)
     for key, value in pairs(defaults) do
         if type(value) == "table" then
@@ -121,9 +121,9 @@ function Config.ApplyDefaults(db, defaults)
 end
 
 ------------------------------------------------------------------------
--- Opções ajustáveis na janela de opções (/cb config). `path` é o caminho
--- em ChatBubblesDB. Sliders têm min/max/step; caixas de seleção só o tipo.
--- `apply` diz o que precisa ser refeito quando a opção muda.
+-- Options adjustable in the options panel (/cb config). `path` is the path
+-- in ChatBubblesDB. Sliders have min/max/step; checkboxes only the type.
+-- `apply` says what must be redone when the option changes.
 ------------------------------------------------------------------------
 Config.OPTIONS = {
     { key = "theme", path = { "theme" }, kind = "choice",
@@ -163,7 +163,7 @@ function Config.Option(key)
     return nil
 end
 
--- Valor válido para a opção: tipo certo, dentro dos limites, no passo.
+-- Valid value for the option: right type, within limits, on the step.
 function Config.Clamp(opt, value)
     if opt.kind == "check" then return value == true end
     if opt.kind == "choice" then
@@ -177,7 +177,7 @@ function Config.Clamp(opt, value)
     if value > opt.max then value = opt.max end
     local steps = math.floor((value - opt.min) / opt.step + 0.5)
     value = opt.min + steps * opt.step
-    -- evita 0.30000000000000004 nos valores fracionados
+    -- avoids 0.30000000000000004 in fractional values
     return math.floor(value * 1000 + 0.5) / 1000
 end
 
@@ -195,7 +195,7 @@ function Config.SetOption(db, opt, value)
     return value
 end
 
--- Corrige valores fora dos limites (SavedVariables editadas à mão, versões antigas).
+-- Fixes out-of-range values (hand-edited SavedVariables, old versions).
 function Config.Sanitize(db)
     for _, opt in ipairs(Config.OPTIONS) do
         Config.SetOption(db, opt, Config.GetOption(db, opt))
@@ -204,14 +204,14 @@ function Config.Sanitize(db)
 end
 
 ------------------------------------------------------------------------
--- Abas (a ordem desta lista é a ordem na barra)
+-- Tabs (the order of this list is the order in the bar)
 ------------------------------------------------------------------------
--- COMBATE não é filtro: mostra o registro de combate da Blizzard
--- (UI/CombatLog.lua) e nunca recebe mensagens da nossa lista.
+-- COMBATE is not a filter: it shows Blizzard's combat log
+-- (UI/CombatLog.lua) and never gets messages from our list.
 Config.TABS = { "GERAL", "COMBATE", "LOCAL", "GUILDA", "GRUPO", "SUSSURROS", "CANAIS", "LOG" }
 
--- Mapeamento evento -> aba. GERAL mostra tudo e não aparece aqui.
--- Para mudar onde algo aparece, edite só esta tabela.
+-- Event -> tab mapping. GERAL shows everything and is not listed here.
+-- To change where something shows up, edit only this table.
 Config.EVENT_TAB = {
     -- Local
     CHAT_MSG_SAY = "LOCAL",
@@ -221,15 +221,15 @@ Config.EVENT_TAB = {
     CHAT_MSG_MONSTER_SAY = "LOCAL",
     CHAT_MSG_MONSTER_YELL = "LOCAL",
     CHAT_MSG_MONSTER_EMOTE = "LOCAL",
-    CHAT_MSG_MONSTER_WHISPER = "LOCAL",   -- sussurro de NPC vai para Local
+    CHAT_MSG_MONSTER_WHISPER = "LOCAL",   -- NPC whispers go to Local
     CHAT_MSG_RAID_BOSS_EMOTE = "LOCAL",
     CHAT_MSG_RAID_BOSS_WHISPER = "LOCAL",
 
-    -- Guilda
+    -- Guild
     CHAT_MSG_GUILD = "GUILDA",
     CHAT_MSG_OFFICER = "GUILDA",
 
-    -- Grupo/Raide
+    -- Party/Raid
     CHAT_MSG_PARTY = "GRUPO",
     CHAT_MSG_PARTY_LEADER = "GRUPO",
     CHAT_MSG_RAID = "GRUPO",
@@ -238,13 +238,13 @@ Config.EVENT_TAB = {
     CHAT_MSG_INSTANCE_CHAT = "GRUPO",
     CHAT_MSG_INSTANCE_CHAT_LEADER = "GRUPO",
 
-    -- Sussurros (jogadores e Battle.net, enviados e recebidos)
+    -- Whispers (players and Battle.net, sent and received)
     CHAT_MSG_WHISPER = "SUSSURROS",
     CHAT_MSG_WHISPER_INFORM = "SUSSURROS",
     CHAT_MSG_BN_WHISPER = "SUSSURROS",
     CHAT_MSG_BN_WHISPER_INFORM = "SUSSURROS",
 
-    -- Canais numerados
+    -- Numbered channels
     CHAT_MSG_CHANNEL = "CANAIS",
 
     -- Log
@@ -261,25 +261,25 @@ Config.EVENT_TAB = {
     CHAT_MSG_OPENING = "LOG",
 }
 
--- Linhas vindas do hook de AddMessage (print de addons, etc.) vão para cá.
+-- Lines from the AddMessage hook (addon prints, etc.) go here.
 Config.ADDMESSAGE_TAB = "LOG"
 
--- Aba de um evento; nil = só aparece em GERAL.
+-- Tab of an event; nil = shows only in GERAL.
 function Config.TabForEvent(event)
     return Config.EVENT_TAB[event]
 end
 
--- A mensagem aparece na aba? GERAL aceita tudo.
+-- Does the message show in the tab? GERAL accepts everything.
 function Config.EventInTab(event, tab)
     if tab == "GERAL" then return true end
     return Config.EVENT_TAB[event] == tab
 end
 
 ------------------------------------------------------------------------
--- Tipo de linha por evento. Só os eventos listados aqui são "estruturados":
--- o filtro observador guarda os argumentos deles e a linha vira balão,
--- emote ou faixa de chefe. Qualquer outro evento (sistema, saque...) e
--- AddMessage sem evento (print de addons) viram linha simples.
+-- Row type per event. Only the events listed here are "structured":
+-- the observer filter keeps their arguments and the line becomes a bubble,
+-- an emote or a boss banner. Any other event (system, loot...) and
+-- AddMessage without an event (addon prints) become plain lines.
 ------------------------------------------------------------------------
 Config.KIND = {
     BUBBLE = "BUBBLE",
@@ -317,7 +317,7 @@ Config.EVENT_KIND = {
     CHAT_MSG_RAID_BOSS_EMOTE = K.BOSS,
 }
 
--- Eventos de NPC (cor fixa, etiqueta "NPC", nunca cor de classe).
+-- NPC events (fixed color, "NPC" tag, never a class color).
 Config.NPC_EVENTS = {
     CHAT_MSG_MONSTER_SAY = true,
     CHAT_MSG_MONSTER_YELL = true,
@@ -327,7 +327,7 @@ Config.NPC_EVENTS = {
     CHAT_MSG_RAID_BOSS_WHISPER = true,
 }
 
--- Eventos em que o remetente é o próprio jogador e arg2 é o destinatário.
+-- Events where the sender is the player and arg2 is the recipient.
 Config.OUTGOING_EVENTS = {
     CHAT_MSG_WHISPER_INFORM = true,
     CHAT_MSG_BN_WHISPER_INFORM = true,
@@ -341,32 +341,37 @@ function Config.IsStructured(event)
     return Config.EVENT_KIND[event] ~= nil
 end
 
-Config.GROUP_WINDOW = 120        -- segundos para agrupar balões seguidos
-Config.LINE_CACHE_SIZE = 512     -- lineIDs lembrados para deduplicação
-Config.TEXT_DEDUP_WINDOW = 0.5   -- segundos (linhas sem lineID em janelas diferentes)
+Config.GROUP_WINDOW = 120        -- seconds to group consecutive bubbles
+Config.LINE_CACHE_SIZE = 512     -- lineIDs remembered for deduplication
+Config.TEXT_DEDUP_WINDOW = 0.5   -- seconds (lines without lineID in different windows)
 
 ------------------------------------------------------------------------
--- Cores da interface (r, g, b, a de 0 a 1)
+-- Interface colors (r, g, b, a from 0 to 1)
 ------------------------------------------------------------------------
--- Paleta inspirada no modo escuro do app do Claude: cinzas quentes,
--- texto creme e laranja-argila (#D97757) como destaque.
+-- Palette inspired by the Claude app's dark mode: warm grays,
+-- cream text and clay orange (#D97757) as the accent.
 Config.COLORS = {
-    -- Fundo da janela como o do chat da Blizzard: preto translúcido (a
-    -- opacidade vem de appearance.bgAlpha, padrão 25%), borda quase invisível.
+    -- Window background like Blizzard's chat: translucent black (the
+    -- opacity comes from appearance.bgAlpha, default 25%), nearly invisible border.
     frameBg = { 0, 0, 0 },
     frameBorder = { 1, 1, 1, 0.08 },
     editBg = { 0, 0, 0, 0.45 },
     editBorder = { 0.290, 0.290, 0.271, 1 },      -- #4A4A45
-    editBorderFocus = { 1, 1, 1, 0.85 },          -- branco ao digitar
+    editBorderFocus = { 1, 1, 1, 0.85 },          -- white while typing
     accent = { 0.851, 0.467, 0.341, 1 },          -- #D97757
     muted = { 0.604, 0.596, 0.573, 1 },           -- #9A9892
 
-    -- Balões
-    bubbleOther = { 0.188, 0.188, 0.180, 0.98 },  -- #30302E
-    bubbleSelf = { 0.141, 0.141, 0.133, 0.98 },   -- #242422 (um pouco mais escuro que os outros)
-    bubbleWhisper = { 0.26, 0.20, 0.29, 0.98 },   -- sussurro recebido
-    bubbleNPC = { 0.26, 0.22, 0.16, 0.98 },       -- pergaminho
+    -- Bubbles
+    -- dark base: in Moderno the channel color is mixed in (tint)
+    bubbleOther = { 0.149, 0.149, 0.141, 0.98 },  -- #262624
+    bubbleSelf = { 0.118, 0.118, 0.110, 0.98 },   -- #1E1E1C (a little darker than the others)
+    bubbleWhisper = { 0.26, 0.20, 0.29, 0.98 },   -- received whisper
+    bubbleNPC = { 0.26, 0.22, 0.16, 0.98 },       -- parchment
     bubbleSecret = { 0.165, 0.165, 0.157, 0.90 },
+    -- bubble outline (only in themes with an outline; false = none)
+    bubbleBorder = false, bubbleBorderSelf = false, bubbleBorderWhisper = false, bubbleBorderNPC = false,
+    bubbleShadow = { 0, 0, 0, 0.45 },
+    stripeAlpha = { 1, 1, 1, 0.95 },              -- opacity of the channel stripe
     bubbleText = { 0.980, 0.976, 0.961, 1 },      -- #FAF9F5
     npcName = { 1.00, 0.82, 0.45, 1 },
     time = { 0.604, 0.596, 0.573, 1 },
@@ -376,36 +381,36 @@ Config.COLORS = {
     dateBg = { 0.188, 0.188, 0.180, 0.95 },
     dateText = { 0.761, 0.753, 0.714, 1 },        -- #C2C0B6
 
-    -- Abas
-    tabIdleBg = false,                            -- false: aba inativa sem fundo
-    tabActiveBg = { 0.188, 0.188, 0.180, 1 },     -- mesma cor dos balões
+    -- Tabs
+    tabIdleBg = false,                            -- false: inactive tab without background
+    tabActiveBg = { 0.188, 0.188, 0.180, 1 },     -- same color as the bubbles
     tabHoverBg = { 1, 1, 1, 0.05 },
     tabActiveText = { 0.980, 0.976, 0.961, 1 },
     tabIdleText = { 0.604, 0.596, 0.573, 1 },
     tabHighlightBg = { 0.40, 0.30, 0.48, 0.35 },
     tabHighlightText = { 0.88, 0.78, 0.96, 1 },
-    tabUnderline = false,                         -- false: sem sublinhado na aba ativa
-    badgeBg = { 0.851, 0.467, 0.341, 1 },         -- argila
+    tabUnderline = false,                         -- false: no underline on the active tab
+    badgeBg = { 0.851, 0.467, 0.341, 1 },         -- clay
 }
--- Estas são as cores do tema "Chat Bubbles"; Core/Themes.lua troca os
--- valores desta mesma tabela ao mudar de tema (quem guardou a referência
--- vê as cores novas).
+-- These are the colors of the default theme; Core/Themes.lua swaps the
+-- values in this same table when the theme changes (anyone holding the
+-- reference sees the new colors).
 
 ------------------------------------------------------------------------
--- Medidas das linhas (unidades de UI)
+-- Row measurements (UI units)
 ------------------------------------------------------------------------
 Config.LAYOUT = {
     listPadLeft = 6, listPadRight = 6, listPadTop = 4, listPadBottom = 4,
-    bubbleMaxRatio = 0.78,   -- largura máxima do balão em relação à lista
-    padX = 12, padY = 7,     -- espaço interno do balão
-    nameGap = 2,             -- entre o cabeçalho (nome) e o texto
-    gap = 8,                 -- entre balões
-    gapGrouped = 2,          -- entre balões agrupados
-    timeGap = 8,             -- espaço reservado à esquerda do horário
+    bubbleMaxRatio = 0.78,   -- maximum bubble width relative to the list
+    padX = 12, padY = 7,     -- bubble inner padding
+    nameGap = 2,             -- between the header (name) and the text
+    gap = 8,                 -- between bubbles
+    gapGrouped = 2,          -- between grouped bubbles
+    timeGap = 8,             -- space reserved to the left of the time
     pillPadX = 5, pillHeight = 14,
-    sliceMargin = 10,        -- raio do Bubble.png
-    pillSliceMargin = 7,     -- raio do Pill.png
-    -- deslocamento do tamanho de fonte em relação a appearance.fontSize
+    sliceMargin = 10,        -- radius of Bubble.png
+    pillSliceMargin = 7,     -- radius of Pill.png
+    -- font size offset relative to appearance.fontSize
     fontName = -1, fontLabel = -3, fontTime = -3, fontPlain = -1,
     fontYell = 2, fontBoss = 1, fontDate = -2,
 }

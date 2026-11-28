@@ -1,4 +1,4 @@
--- Locales/esES.lua - Español (España). esMX reutiliza esta tabla con ajustes.
+-- Locales/esES.lua - Spanish (Spain). esMX reuses this table with tweaks.
 local _, ns = ...
 ns.LocaleStrings.esES = {
     TITLE = "Chat Bubbles",

@@ -1,18 +1,18 @@
 -- Model/Message.lua
--- Normalização do payload de chat num registro único, usado pelo store e
--- pelas linhas da lista. Lua pura (depende só de Compat e Config).
+-- Normalizes the chat payload into a single record, used by the store and
+-- by the list rows. Pure Lua (depends only on Compat and Config).
 --
--- Regra de ouro dos valores secretos: todo campo vindo do jogo passa por
--- Compat.IsSecret ANTES de qualquer type(), comparação, concatenação ou
--- string.*. Um registro secreto guarda o texto formatado (raw) como veio e
--- nada mais é extraído dele.
+-- Golden rule for secret values: every field coming from the game goes through
+-- Compat.IsSecret BEFORE any type(), comparison, concatenation or
+-- string.*. A secret record keeps the formatted text (raw) as it came and
+-- nothing else is extracted from it.
 --
--- Campos do registro:
+-- Record fields:
 --   id, time (epoch), event, chatType ("SAY", "CHANNEL"...), kind (Config.KIND),
---   tab, text, sender, senderGUID, target (sussurro enviado), isSelf,
+--   tab, text, sender, senderGUID, target (sent whisper), isSelf,
 --   isOutgoing, isNPC, channelIndex, channelName, bnSenderID, lineID,
---   r, g, b (cor original da linha), raw (texto formatado da Blizzard),
---   secret (bool), prefiltered (bool: args de antes dos filtros de terceiros)
+--   r, g, b (the line's original color), raw (Blizzard's formatted text),
+--   secret (bool), prefiltered (bool: args from before third-party filters)
 
 local _, ns = ...
 local Compat, Config = ns.Compat, ns.Config
@@ -21,7 +21,7 @@ local KIND = Config.KIND
 local Message = {}
 ns.Message = Message
 
--- Posição dos argumentos de CHAT_MSG_* (conferido no dump do cliente 16001).
+-- Position of the CHAT_MSG_* arguments (checked in a client 16001 dump).
 Message.ARG = {
     TEXT = 1, SENDER = 2, LANGUAGE = 3, CHANNEL_STRING = 4, TARGET = 5,
     FLAGS = 6, ZONE_CHANNEL_ID = 7, CHANNEL_INDEX = 8, CHANNEL_BASE = 9,
@@ -29,7 +29,7 @@ Message.ARG = {
 }
 local A = Message.ARG
 
--- Valor legível do tipo pedido, ou nil (secreto ou tipo errado).
+-- Readable value of the requested type, or nil (secret or wrong type).
 local function readable(v, wanted)
     if Compat.IsSecret(v) then return nil end
     if type(v) ~= wanted then return nil end
@@ -42,13 +42,13 @@ function Message.ChatType(event)
     return (string.gsub(event, "^CHAT_MSG_", ""))
 end
 
--- Mesmo personagem? Aceita "Nome" e "Nome-Reino".
+-- Same character? Accepts "Name" and "Name-Realm".
 local function sameName(a, b)
     if not a or not b then return false end
     if a == b then return true end
     local shortA = string.match(a, "^([^%-]+)") or a
     local shortB = string.match(b, "^([^%-]+)") or b
-    -- Só compara sem reino se um dos dois veio sem reino.
+    -- Only compares without the realm if one of them came without a realm.
     if (shortA == a or shortB == b) and shortA == shortB then return true end
     return false
 end
@@ -60,16 +60,16 @@ local function color(msg, r, g, b)
     if not (msg.r and msg.g and msg.b) then msg.r, msg.g, msg.b = nil, nil, nil end
 end
 
--- Parte final comum a FromEvent e Upgrade: "%s" de NPC e quem é o autor.
+-- Final part shared by FromEvent and Upgrade: NPC "%s" and who the author is.
 local function finishStructured(msg, ctx)
-    -- Falas de NPC/chefe trazem "%s" no lugar do nome.
+    -- NPC/boss lines carry "%s" in place of the name.
     if msg.isNPC and msg.sender and string.find(msg.text, "%s", 1, true) then
         local name = msg.sender
         msg.text = string.gsub(msg.text, "%%s", function() return name end)
     end
 
     if msg.isOutgoing then
-        -- Em *_INFORM, arg2 é o destinatário; quem fala é o jogador.
+        -- In *_INFORM, arg2 is the recipient; the speaker is the player.
         msg.isSelf = true
         msg.target = msg.sender
         msg.sender = ctx.playerName
@@ -81,9 +81,9 @@ local function finishStructured(msg, ctx)
     end
 end
 
--- Linha de evento estruturado (balão, emote, faixa de chefe).
--- args: tabela {n=?, ...} com os argumentos do evento (já filtrados, se
--- vieram do filtro observador). formatted: texto que a Blizzard exibiria.
+-- Structured event line (bubble, emote, boss banner).
+-- args: table {n=?, ...} with the event arguments (already filtered, if
+-- they came from the observer filter). formatted: text Blizzard would show.
 -- ctx: { playerGUID, playerName }
 function Message.FromEvent(event, args, formatted, r, g, b, now, ctx)
     args = args or {}
@@ -104,8 +104,8 @@ function Message.FromEvent(event, args, formatted, r, g, b, now, ctx)
 
     local text, sender = args[A.TEXT], args[A.SENDER]
     if Compat.AnySecret(text, sender) then
-        -- Caminho secreto: sem nome separado, sem agrupamento, sem cor de
-        -- classe. O renderer mostra msg.raw (FontString:SetText aceita).
+        -- Secret path: no separate name, no grouping, no class
+        -- color. The renderer shows msg.raw (FontString:SetText accepts it).
         msg.secret = true
         msg.kind = KIND.SECRET
         return msg
@@ -131,7 +131,7 @@ function Message.FromEvent(event, args, formatted, r, g, b, now, ctx)
     return msg
 end
 
--- Linha simples: sistema, saque, print de addons. event pode ser nil.
+-- Plain line: system, loot, addon prints. event may be nil.
 function Message.FromPlain(text, r, g, b, event, now, lineID)
     local msg = {
         event = event,
@@ -148,10 +148,10 @@ function Message.FromPlain(text, r, g, b, event, now, lineID)
     return msg
 end
 
--- Recuperação depois do combate: com os valores que C_ChatInfo devolve
--- legíveis (GetChatLineText / SenderName / SenderGUID), a mensagem secreta
--- vira uma mensagem normal. Retorna true se atualizou.
--- O texto recuperado é o original (antes de filtros de terceiros).
+-- Recovery after combat: with the readable values C_ChatInfo returns
+-- (GetChatLineText / SenderName / SenderGUID), the secret message
+-- becomes a regular message. Returns true if it updated.
+-- The recovered text is the original (before third-party filters).
 function Message.Upgrade(msg, text, sender, guid, ctx)
     if not msg.secret then return false end
     if Compat.IsSecret(text) or type(text) ~= "string" or text == "" then return false end
@@ -175,10 +175,10 @@ function Message.Upgrade(msg, text, sender, guid, ctx)
     return true
 end
 
--- Hyperlink do nome, no formato da Blizzard, para o clique abrir o menu de
--- jogador / sussurro (SetItemRef). nil para NPC, secreto ou sem remetente.
---   player:Nome:lineID:CHATTYPE:alvo       (alvo = nº do canal em CHANNEL)
---   BNplayer:Nome:bnSenderID:lineID:CHATTYPE:Nome
+-- Name hyperlink, in Blizzard's format, so a click opens the player /
+-- whisper menu (SetItemRef). nil for NPC, secret or no sender.
+--   player:Name:lineID:CHATTYPE:target     (target = channel number in CHANNEL)
+--   BNplayer:Name:bnSenderID:lineID:CHATTYPE:Name
 function Message.PlayerLink(msg, display)
     if msg.secret or msg.isNPC or msg.noLink or not msg.sender or not msg.chatType then return nil end
     local lineID = msg.lineID or 0
@@ -190,8 +190,8 @@ function Message.PlayerLink(msg, display)
     return ("|Hplayer:%s:%d:%s:%s|h%s|h"):format(msg.sender, lineID, msg.chatType, target, display)
 end
 
--- Dois balões seguidos devem ficar colados (nome só no primeiro)?
--- Nunca compara campos de mensagens secretas.
+-- Should two consecutive bubbles stick together (name only on the first)?
+-- Never compares fields of secret messages.
 function Message.CanGroup(prev, cur, window)
     if not prev or not cur then return false end
     if prev.secret or cur.secret then return false end
@@ -200,7 +200,7 @@ function Message.CanGroup(prev, cur, window)
     if (prev.isSelf == true) ~= (cur.isSelf == true) then return false end
     if prev.channelIndex ~= cur.channelIndex then return false end
     if cur.isSelf then
-        -- Minhas mensagens: em sussurro, só agrupa se for para a mesma pessoa.
+        -- My messages: in whispers, only groups if sent to the same person.
         if prev.target ~= cur.target then return false end
     else
         if not prev.sender or prev.sender ~= cur.sender then return false end

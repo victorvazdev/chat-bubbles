@@ -1,14 +1,14 @@
 -- UI/Tabs.lua
--- Barra de abas no cabeçalho. As abas não são janelas: só trocam o filtro
--- da lista única (MessageList.SetTab). Cada aba mostra um selo com as não
--- lidas (menos a ativa e Geral); sussurro novo também destaca o botão.
--- Arrastar uma aba move o frame, como o resto do cabeçalho.
--- Formato de aba: topo arredondado e base reta, apoiada na borda de cima
--- da janela (o cabeçalho não tem fundo).
+-- Tab bar in the header. Tabs are not windows: they only switch the filter
+-- of the single list (MessageList.SetTab). Each tab shows a badge with its
+-- unread count (except the active one and General); a new whisper also highlights the button.
+-- Dragging a tab moves the frame, like the rest of the header.
+-- Tab shape: rounded top and flat bottom, resting on the window's top
+-- edge (the header has no background).
 --
--- Quais abas aparecem: Geral sempre; as fixas conforme as opções
--- (db.tabsEnabled); e os filtros criados pelo botão direito na etiqueta de
--- um canal (db.customTabs), que viram visões do store.
+-- Which tabs show: General always; the fixed ones per the options
+-- (db.tabsEnabled); and the filters created by right-clicking a channel's
+-- tag (db.customTabs), which become store views.
 
 local _, ns = ...
 local Config, Rows, TabState = ns.Config, ns.Rows, ns.TabState
@@ -17,23 +17,23 @@ local L = ns.L
 local Tabs = {}
 ns.Tabs = Tabs
 
--- MARGIN tira a primeira aba de cima da curva do canto da janela (raio 16)
+-- MARGIN keeps the first tab clear of the window's corner curve (radius 16)
 local PAD_MAX, PAD_MIN, SPACING, MARGIN = 10, 4, 2, 12
 local TAB_H, BADGE_H, BADGE_GAP = 24, 14, 4
-local TAB_SLICE = 7   -- margem do 9-slice de Tab.png (raio 6)
--- Abas um pouco menores que as mensagens; nomes têm pelo menos MIN_TEXT
--- antes de virar "..."
+local TAB_SLICE = 7   -- 9-slice margin of Tab.png (radius 6)
+-- Tabs slightly smaller than the messages; names keep at least MIN_TEXT
+-- before turning into "..."
 local FONT, BADGE_FONT = -2, -4
 local MIN_TEXT = 18
 
--- Cores das abas vêm do tema (Config.COLORS.tab*, Core/Themes.lua).
+-- Tab colors come from the theme (Config.COLORS.tab*, Core/Themes.lua).
 local C = Config.COLORS
 
 local header
-local buttons = {}       -- na ordem da barra
-local byKey = {}         -- chave da aba -> botão (inclusive ocultos)
+local buttons = {}       -- in bar order
+local byKey = {}         -- tab key -> button (hidden ones included)
 
--- Definição de um filtro criado pelo usuário, ou nil.
+-- Definition of a user-created filter, or nil.
 local function customSpec(key)
     for _, f in ipairs(ns.db.customTabs or {}) do
         if f.key == key then return f end
@@ -41,7 +41,7 @@ local function customSpec(key)
     return nil
 end
 
--- Nome mostrado na aba / no menu.
+-- Name shown on the tab / in the menu.
 function Tabs.Label(key)
     local spec = type(key) == "table" and key or customSpec(key)
     if spec then
@@ -55,7 +55,7 @@ function Tabs.Label(key)
 end
 
 local function isVisible(b)
-    if customSpec(b.tab) then return true end   -- filtro criado: sempre na barra
+    if customSpec(b.tab) then return true end   -- created filter: always in the bar
     return TabState.Visible(ns.store, b.tab)
         and (b.tab ~= ns.CombatLog.TAB or ns.CombatLog.Available())
 end
@@ -76,7 +76,7 @@ local function paint(b)
     elseif b:IsMouseOver() then
         bg, text = C.tabHoverBg, C.tabActiveText
     else
-        bg, text = C.tabIdleBg, C.tabIdleText   -- tabIdleBg false = sem fundo
+        bg, text = C.tabIdleBg, C.tabIdleText   -- tabIdleBg false = no background
     end
     if bg then
         Rows.Paint(b.bg, bg)
@@ -85,7 +85,7 @@ local function paint(b)
         b.bg:Hide()
     end
     b.text:SetTextColor(text[1], text[2], text[3], text[4] or 1)
-    -- Sublinhado na aba ativa (tema EllesmereUI)
+    -- Underline on the active tab (Minimal theme)
     local ul = C.tabUnderline
     if active and ul then
         b.underline:SetColorTexture(ul[1], ul[2], ul[3], ul[4] or 1)
@@ -103,10 +103,10 @@ local function paint(b)
     b.count = count
 end
 
--- Posiciona os botões no espaço do cabeçalho.
+-- Positions the buttons in the header space.
 function Tabs.Layout()
     if not header then return end
-    -- Só as abas visíveis (filtros sem mensagem ficam ocultos).
+    -- Only visible tabs (filters without messages stay hidden).
     local shown = {}
     for _, b in ipairs(buttons) do
         b.visible = isVisible(b)
@@ -115,8 +115,8 @@ function Tabs.Layout()
     end
     local texts, badges = {}, {}
     for i, b in ipairs(shown) do
-        -- medido a cada layout: a fonte (Lato) pode terminar de carregar
-        -- depois da primeira medida
+        -- measured on every layout: the font (Lato) may finish loading
+        -- after the first measurement
         b.textW = Rows.TextWidth(Tabs.Label(b.tab), FONT)
         texts[i] = b.textW
         badges[i] = badgeWidth(b.count or 0)
@@ -127,11 +127,11 @@ function Tabs.Layout()
     for i, b in ipairs(shown) do
         local w = widths[i]
         b:ClearAllPoints()
-        -- apoiadas na borda de cima da janela (Tab.png tem a base reta)
+        -- resting on the window's top edge (Tab.png has a flat bottom)
         b:SetPoint("BOTTOMLEFT", header, "BOTTOMLEFT", x, 0)
         b:SetSize(w, TAB_H)
-        -- nome + contador centralizados juntos no botão; o nome tem largura
-        -- fixa, então um nome encurtado termina em "..."
+        -- name + counter centered together in the button; the name has a fixed
+        -- width, so a shortened name ends in "..."
         local bw = badges[i]
         local tw = textWidths[i]
         b.text:ClearAllPoints()
@@ -155,7 +155,7 @@ function Tabs.Refresh()
     if relayout then Tabs.Layout() end
 end
 
--- Tamanho de fonte mudou nas opções.
+-- Font size changed in the options.
 function Tabs.ApplyFonts()
     for _, b in ipairs(buttons) do
         Rows.SetFont(b.text, FONT)
@@ -228,7 +228,7 @@ local function createButton(tab)
     return b
 end
 
--- Refaz a barra a partir das opções e dos filtros criados.
+-- Rebuilds the bar from the options and the created filters.
 function Tabs.Rebuild()
     if not header then return end
     local list = currentList()
@@ -244,7 +244,7 @@ function Tabs.Rebuild()
     for key, b in pairs(byKey) do
         if not inList[key] then b.visible = false; b:Hide() end
     end
-    -- aba ativa desligada/removida: volta para Geral
+    -- active tab turned off/removed: back to General
     if not inList[ns.store.activeTab] then
         Tabs.Select("GERAL")
         return
@@ -255,26 +255,26 @@ end
 
 local function create(frame)
     header = frame.header
-    if header.title then header.title:Hide() end   -- as abas ocupam o lugar do título
+    if header.title then header.title:Hide() end   -- the tabs take the title's place
     header:HookScript("OnSizeChanged", Tabs.Layout)
     Tabs.Rebuild()
 end
 
 ------------------------------------------------------------------------
--- Filtros criados pelo usuário
+-- User-created filters
 ------------------------------------------------------------------------
 local function addView(spec)
     ns.store:AddView(spec.key, TabState.Predicate(spec, Rows.BattleNetTag))
 end
 
--- Filtro sugerido para uma mensagem (sussurro: só aquela conversa).
+-- Suggested filter for a message (whisper: only that conversation).
 function Tabs.FilterFor(msg)
     return TabState.FilterFor(msg, Rows.BattleNetTag)
 end
 
--- Cria (ou abre, se já existe) o filtro de um canal e seleciona a aba.
--- quiet: criado automaticamente (sussurro novo): sem aviso no chat e sem
--- trocar de aba.
+-- Creates (or opens, if it exists) a channel filter and selects the tab.
+-- quiet: created automatically (new whisper): no chat notice and no
+-- tab switch.
 function Tabs.AddFilter(spec, quiet)
     if not spec then return end
     if not customSpec(spec.key) then
@@ -288,9 +288,9 @@ function Tabs.AddFilter(spec, quiet)
     if not quiet then Tabs.Select(spec.key) end
 end
 
--- Sussurro (recebido ou enviado) de uma conversa que ainda não tem aba:
--- cria a aba daquela pessoa (opção autoWhisperTabs). A mensagem que abriu
--- a conversa entra na aba e, se foi recebida, conta como não lida.
+-- Whisper (received or sent) from a conversation that has no tab yet:
+-- creates that person's tab (autoWhisperTabs option). The message that opened
+-- the conversation goes into the tab and, if received, counts as unread.
 local function autoWhisperTab(msg)
     if not ns.db.autoWhisperTabs or msg.test or msg.restored or msg.secret then return end
     local spec = Tabs.FilterFor(msg)
@@ -318,7 +318,7 @@ function Tabs.HasFilter(key)
     return customSpec(key) ~= nil
 end
 
--- Menu do botão direito na etiqueta de um balão (UI/Rows/Bubble.lua).
+-- Right-click menu on a bubble's tag (UI/Rows/Bubble.lua).
 function Tabs.ShowFilterMenu(owner, msg)
     local spec = Tabs.FilterFor(msg)
     if not spec then return end
@@ -337,8 +337,8 @@ function Tabs.ShowFilterMenu(owner, msg)
     ns.Menu.Open(owner, label, entries)
 end
 
--- As visões existem antes do histórico restaurado e das mensagens do login
--- (AddView também indexa o que já estiver no store).
+-- The views exist before the restored history and the login messages
+-- (AddView also indexes whatever is already in the store).
 ns.On("DB_READY", function(db)
     db.customTabs = type(db.customTabs) == "table" and db.customTabs or {}
     for i = #db.customTabs, 1, -1 do
@@ -351,8 +351,8 @@ ns.On("DB_READY", function(db)
     end
 end)
 
--- Zera os contadores de todas as abas: chamado ao rolar a aba Geral (ver
--- MessageList) e quando eu envio uma mensagem.
+-- Clears the counters of every tab: called when scrolling the General tab (see
+-- MessageList) and when I send a message.
 function Tabs.ClearUnread()
     if not header then return end
     ns.store:ClearUnread()
@@ -361,8 +361,8 @@ end
 
 ns.On("MESSAGE_ADDED", function(msg)
     if not header then return end
-    -- Minha mensagem (sai pelo chat e volta como evento): já li o resto.
-    -- As de /cb test não contam, para o exemplo mostrar os contadores.
+    -- My message (goes out through the chat and comes back as an event): I read the rest.
+    -- The /cb test ones do not count, so the sample shows the counters.
     if msg.isSelf and not msg.test and not msg.restored then
         ns.store:ClearUnread()
     end
@@ -378,7 +378,7 @@ ns.On("THEME_CHANGED", function()
     end
 end)
 
--- Histórico cortado pode esvaziar uma aba.
+-- A trimmed history can empty a tab.
 ns.On("MESSAGES_TRIMMED", function()
     if header then Tabs.Refresh() end
 end)
@@ -387,8 +387,8 @@ ns.On("ENABLE", function()
     ns.store:SetActiveTab(TabState.Valid(ns.db.activeTab, currentList()))
     ns.db.activeTab = ns.store.activeTab
     create(ns.MainFrame.Get())
-    -- Uma fonte de addon (Lato) pode carregar depois das primeiras medidas;
-    -- mede tudo de novo pouco depois do login.
+    -- An addon font (Lato) may load after the first measurements;
+    -- measures everything again shortly after login.
     C_Timer.After(1, function()
         Rows.BumpFonts()
         Tabs.ApplyFonts()

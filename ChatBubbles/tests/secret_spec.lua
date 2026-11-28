@@ -16,7 +16,7 @@ describe("Valores secretos: recuperação e caminho completo", function()
         return ns.Message.FromEvent(event, a, WowEnv.secret("fmt"), 1, 1, 1, 100, ctx)
     end
 
-    -- API falsa de C_ChatInfo: lines[lineID] = { text, sender, guid }
+    -- Fake C_ChatInfo API: lines[lineID] = { text, sender, guid }
     local function api(lines)
         return {
             GetChatLineText = function(id) return lines[id] and lines[id][1] end,

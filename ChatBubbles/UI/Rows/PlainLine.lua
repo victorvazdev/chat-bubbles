@@ -1,24 +1,24 @@
 -- UI/Rows/PlainLine.lua
--- Linha simples, sem balão: sistema, saque, dinheiro, XP, reputação,
--- conquistas e print de addons. Texto menor, na cor original da linha.
+-- Plain line, no bubble: system, loot, money, XP, reputation,
+-- achievements and addon prints. Smaller text, in the line's original color.
 
 local _, ns = ...
 local Config, Rows, Hyperlinks = ns.Config, ns.Rows, ns.Hyperlinks
 local L = ns.L
 local KIND, LAYOUT, C = Config.KIND, Config.LAYOUT, Config.COLORS
 
-local PAD_X, PAD_Y = 2, 3   -- PAD_Y acima e abaixo: espaço entre linhas simples
--- Logo abaixo de um balão (ou faixa de chefe), a linha simples desce um pouco.
+local PAD_X, PAD_Y = 2, 3   -- PAD_Y above and below: space between plain lines
+-- Right below a bubble (or boss banner), the plain line moves down a little.
 local function topPad(item)
     return PAD_Y + Rows.ExtraTop(item)
 end
 
 local SECRET_LINES = 2
 
--- Linha secreta: mostrada como chegou (msg.raw), igual ao chat nativo.
+-- Secret line: shown as it came (msg.raw), like the native chat.
 local function bodyText(msg)
     if msg.secret then
-        -- IsSecret antes de comparar: comparar um valor secreto dá erro.
+        -- IsSecret before comparing: comparing a secret value raises an error.
         if not ns.Compat.IsSecret(msg.raw) and msg.raw == nil then return L.SECRET_PLACEHOLDER end
         return msg.raw
     end
@@ -65,7 +65,7 @@ local function init(frame, item)
     fs:SetWidth(lay.textW)
     if fs.SetMaxLines then fs:SetMaxLines(lay.maxLines or 0) end
     Rows.SetFont(fs, LAYOUT.fontPlain, bodyText(msg))
-    Rows.StrongShadow(fs)   -- fora do balão: direto sobre o cenário
+    Rows.StrongShadow(fs)   -- outside a bubble: straight over the scenery
     fs:SetTextColor(msg.r or 1, msg.g or 1, msg.b or 1)
     if msg.secret then
         Rows.SafeSetText(fs, bodyText(msg), L.SECRET_PLACEHOLDER)

@@ -1,5 +1,5 @@
--- Locales/esMX.lua - Español (Latinoamérica): parte de esES, con los términos
--- del cliente latinoamericano.
+-- Locales/esMX.lua - Spanish (Latin America): starts from esES, with the
+-- Latin American client's terms.
 local _, ns = ...
 local t = {}
 for k, v in pairs(ns.LocaleStrings.esES) do t[k] = v end

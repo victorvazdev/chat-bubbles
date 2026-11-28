@@ -24,7 +24,7 @@ describe("Fase 6", function()
             local opt = Config.Option("bubbleWidth")
             assert.are.equal(0.78, Config.GetOption(db, opt))
             Config.SetOption(db, opt, 0.85)
-            assert.are.equal(0.86, db.appearance.bubbleWidth) -- passo 0.02 a partir de 0.6
+            assert.are.equal(0.86, db.appearance.bubbleWidth) -- step 0.02 starting at 0.6
         end)
 
         it("Sanitize corrige SavedVariables fora dos limites", function()
@@ -112,7 +112,7 @@ describe("Fase 6", function()
             local store = ns.MessageStore.New()
             fill(store)
             local rows = History.Serialize(store, 10)
-            assert.are.equal(3, #rows)   -- sem como saber a BattleTag, o sussurro BN fica de fora
+            assert.are.equal(3, #rows)   -- with no way to know the BattleTag, the BN whisper is left out
             assert.are.same({ "a", "sys", "b" }, { rows[1].text, rows[2].text, rows[3].text })
             assert.is_nil(rows[1].lineID)
         end)
@@ -148,7 +148,7 @@ describe("Fase 6", function()
             assert.are.equal(5, #rows)
             local incoming, outgoing = rows[2], rows[5]
             assert.are.equal("bn", incoming.text)
-            assert.are.equal("Reiver", incoming.sender)      -- sem o código |K
+            assert.are.equal("Reiver", incoming.sender)      -- without the |K code
             assert.are.equal("Reiver#1234", incoming.bnTag)
             assert.are.equal("Reiver", outgoing.target)
             assert.is_nil(incoming.bnSenderID)
@@ -158,7 +158,7 @@ describe("Fase 6", function()
             for _, m in ipairs(restored) do s2:Add(m) end
             local m = s2:Get("GERAL", 2)
             assert.is_true(m.noLink)
-            assert.is_nil(ns.Message.PlayerLink(m, "x"))       -- sem link até religar
+            assert.is_nil(ns.Message.PlayerLink(m, "x"))       -- no link until relinked
 
             local n = History.Relink(s2, function(tag)
                 if tag == "Reiver#1234" then return 77, "|Knovo|k" end

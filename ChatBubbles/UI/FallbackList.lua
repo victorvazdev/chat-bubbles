@@ -1,7 +1,7 @@
 -- UI/FallbackList.lua
--- Lista de reserva: o MessageStore em texto simples num
--- ScrollingMessageFrame, com um prefixo de diagnóstico (horário, aba, tipo).
--- Usada só se o cliente não tiver ScrollBox (ver UI/MessageList.lua).
+-- Fallback list: the MessageStore as plain text in a
+-- ScrollingMessageFrame, with a diagnostic prefix (time, tab, kind).
+-- Used only if the client has no ScrollBox (see UI/MessageList.lua).
 
 local _, ns = ...
 local Config = ns.Config
@@ -24,7 +24,7 @@ local function label(msg)
     return msg.chatType and L["LABEL_" .. msg.chatType] or "?"
 end
 
--- Texto de diagnóstico de uma mensagem não secreta.
+-- Diagnostic text of a non-secret message.
 function MessageList.Describe(msg)
     local hhmm = date("%H:%M", msg.time)
     local tag = "|cff888888" .. hhmm .. " " .. (msg.tab or "GERAL") .. "|r "
@@ -47,8 +47,8 @@ end
 local function render(msg)
     if not smf then return end
     if msg.secret then
-        -- O caminho secreto completo (SetText numa FontString) chega na
-        -- Fase 5; o SMF não pode receber o valor secreto a partir do nosso código.
+        -- The full secret path (SetText on a FontString) came in
+        -- Phase 5; the SMF cannot receive the secret value from our code.
         smf:AddMessage(L.SECRET_PLACEHOLDER, 0.6, 0.6, 0.6)
         return
     end
@@ -79,7 +79,7 @@ local function create(body)
     end)
 end
 
--- Chamado pela MessageList quando o ScrollBox não existe.
+-- Called by MessageList when the ScrollBox does not exist.
 function MessageList.Start(body)
     create(body)
     for _, msg in ns.store:Iterate("GERAL") do render(msg) end

@@ -1,6 +1,6 @@
 -- UI/Rows/BossBanner.lua
--- Emote de chefe (CHAT_MSG_RAID_BOSS_EMOTE): faixa destacada na largura
--- toda da lista.
+-- Boss emote (CHAT_MSG_RAID_BOSS_EMOTE): highlighted banner across the full
+-- width of the list.
 
 local _, ns = ...
 local Config, Rows, Hyperlinks = ns.Config, ns.Rows, ns.Hyperlinks

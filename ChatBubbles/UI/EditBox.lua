@@ -1,12 +1,12 @@
 -- UI/EditBox.lua
--- Reaproveita a ChatFrame1EditBox da Blizzard dentro do rodapé do nosso frame.
--- Só ela executa comandos protegidos (/cast, /target) e todos os slash
--- commands; por isso não criamos uma caixa própria.
+-- Reuses Blizzard's ChatFrame1EditBox inside our frame's footer.
+-- Only it runs protected commands (/cast, /target) and every slash
+-- command; that is why we do not create a box of our own.
 --
--- O que fazemos: SetParent + SetPoint (não protegidos), alpha 0 nas texturas
--- de borda da Blizzard e um fundo nosso por trás. Nenhum script da caixa é
--- substituído (só HookScript/hooksecurefunc), então o envio de texto continua
--- rodando com o código seguro da Blizzard.
+-- What we do: SetParent + SetPoint (not protected), alpha 0 on Blizzard's
+-- border textures and a background of ours behind it. No script of the box is
+-- replaced (only HookScript/hooksecurefunc), so sending text keeps
+-- running through Blizzard's secure code.
 
 local _, ns = ...
 local Compat = ns.Compat
@@ -18,13 +18,13 @@ ns.EditBox = EditBox
 
 local editBox            -- ChatFrame1EditBox
 local original           -- { parent, points = { {GetPoint(i)}... }, strata, level }
-local hiddenTextures = {} -- textura -> alpha original
+local hiddenTextures = {} -- texture -> original alpha
 local attached = false
-local anchoring = false   -- evita recursão no hook de SetPoint
+local anchoring = false   -- avoids recursion in the SetPoint hook
 local bg, hint
 local originalFonts = {}  -- FontString/EditBox -> { path, size, flags }
 
--- Texturas de borda conhecidas (variam entre versões; todas opcionais).
+-- Known border textures (they vary between versions; all optional).
 local TEXTURE_SUFFIXES = { "Left", "Mid", "Right", "FocusLeft", "FocusMid", "FocusRight" }
 local TEXTURE_KEYS = { "Left", "Mid", "Right", "focusLeft", "focusMid", "focusRight" }
 
@@ -81,8 +81,8 @@ local function ensureBackground(footer)
     bg:SetAllPoints(footer)
     ns.MainFrame.RoundedBox(bg, C.editBg, C.editBorder)
 
-    -- No estilo "IM" a Blizzard esconde a caixa quando ela perde o foco;
-    -- mostramos uma dica no lugar para o rodapé não ficar vazio.
+    -- In the "IM" style Blizzard hides the box when it loses focus;
+    -- we show a hint in its place so the footer is not empty.
     hint = bg:CreateFontString(nil, "ARTWORK")
     ns.Rows.SetFont(hint, -1)
     hint:SetTextColor(C.muted[1], C.muted[2], C.muted[3], 0.8)
@@ -90,7 +90,7 @@ local function ensureBackground(footer)
     hint:SetText(L.TYPE_HINT)
 end
 
--- Borda azul de destaque enquanto se digita.
+-- Highlight border while typing.
 local function paintFocus()
     if not bg then return end
     local C = Config.COLORS
@@ -98,12 +98,12 @@ local function paintFocus()
     ns.Rows.Paint(bg.cbBorder, focused and C.editBorderFocus or C.editBorder)
 end
 
--- Fonte da caixa e do prefixo ("Guilda:") na mesma fonte das mensagens.
--- A fonte original é guardada para o Detach devolver.
--- A caixa e o prefixo ("Guilda:") são frames da Blizzard e ficam com a
--- fonte dela (família com todos os alfabetos: dá para digitar em coreano
--- ou chinês). Trocar a fonte deles pela nossa entrou na suspeita do crash
--- do /cb native; só a dica "Pressione Enter" usa a fonte do addon.
+-- Font of the box and of the prefix ("Guild:") in the same font as the messages.
+-- The original font is stored so Detach can give it back.
+-- The box and the prefix ("Guild:") are Blizzard frames and keep
+-- Blizzard's font (a family with every alphabet: you can type in Korean
+-- or Chinese). Swapping their font for ours was a suspect in the
+-- /cb native crash; only the "Press Enter" hint uses the addon's font.
 local function fontTargets()
     return {}
 end
@@ -114,8 +114,8 @@ function EditBox.ApplyFonts()
     for _, obj in ipairs(fontTargets()) do
         if obj and obj.GetFont and obj.SetFont then
             if not originalFonts[obj] then
-                -- guarda o objeto de fonte (família da Blizzard, com todos
-                -- os alfabetos) e também o arquivo, como reserva
+                -- stores the font object (Blizzard family, with every
+                -- alphabet) and also the file, as a fallback
                 local fontObject = obj.GetFontObject and obj:GetFontObject() or nil
                 local path, size, flags = obj:GetFont()
                 if fontObject or path then
@@ -162,8 +162,8 @@ local hooksInstalled = false
 local function installHooks()
     if hooksInstalled then return end
     hooksInstalled = true
-    -- Se a Blizzard reposicionar ou reparentar a caixa (dock, troca de
-    -- estilo de chat, etc.), devolvemos ao nosso rodapé.
+    -- If Blizzard repositions or reparents the box (dock, chat style
+    -- change, etc.), we put it back in our footer.
     hooksecurefunc(editBox, "SetPoint", function()
         if attached and not anchoring then anchor() end
     end)
@@ -186,8 +186,8 @@ local function installHooks()
     editBox:HookScript("OnEditFocusLost", paintFocus)
 end
 
--- Seleciona ChatFrame1 no dock para que Enter abra a ChatFrame1EditBox (a
--- Blizzard escolhe a caixa da janela selecionada/última ativa).
+-- Selects ChatFrame1 in the dock so Enter opens ChatFrame1EditBox (Blizzard
+-- picks the box of the selected/last active window).
 local function selectPrimaryWindow()
     local selectWindow = Compat.Resolve("FCFDock_SelectWindow")
     if selectWindow and _G.GENERAL_CHAT_DOCK and _G.ChatFrame1 then
@@ -233,7 +233,7 @@ function EditBox.Detach()
     if bg then bg:Hide() end
 end
 
--- Tema mudou: fundo e borda da caixa com as cores novas.
+-- Theme changed: box background and border with the new colors.
 ns.On("THEME_CHANGED", function()
     if not bg then return end
     ns.Rows.Paint(bg.cbFill, Config.COLORS.editBg)

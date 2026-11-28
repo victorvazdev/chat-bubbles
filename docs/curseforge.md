@@ -8,7 +8,7 @@ Textos para o projeto no CurseForge, seguindo as [regras de moderação](https:/
 - link do Discord no fim da descrição, sem links de download;
 - avatar de 400x400 em PNG: [`assets/curseforge-avatar.png`](../assets/curseforge-avatar.png) (gerado por `tools/make_media.py`). Se o envio do PNG falhar (aconteceu no projeto Vanguarda da Luz), converta para JPG: `sips -s format jpeg assets/curseforge-avatar.png --out assets/curseforge-avatar.jpg`;
 - changelog em cada arquivo enviado;
-- nada de marcas de terceiros no nome do addon ou dos temas (o tema inspirado no EllesmereUI se chama "Minimal"; o EllesmereUI só aparece como crédito e no aviso de compatibilidade).
+- nada de marcas de terceiros no nome do addon ou dos temas (o tema inspirado no EllesmereUI se chama "Minimal" e a descrição não cita o EllesmereUI).
 
 Ao criar o projeto, escolha o editor em **Markdown** e cole a descrição abaixo.
 
@@ -55,7 +55,7 @@ Replaces the chat window with messenger-style bubbles, class-colored names, filt
 ### Window
 - Movable and resizable, with the chat input box at the bottom. It is Blizzard's own box, so every command, macro and `/cast` keeps working.
 - **Side bar** with Blizzard's chat buttons: Social (friends and Quick Join, with the online count), channels and voice, and the chat menu (emotes, languages). It can be turned off.
-- **Themes**, chosen with a preview: **Modern** (warm grays, rounded corners, transparent background like Blizzard's chat) and **Minimal** (dark panel, square corners, teal accent).
+- **Themes**, chosen with a preview: **Modern** (bubbles lightly tinted with the channel color, rounded corners, transparent background like Blizzard's chat) and **Minimal** (dark glass bubbles, square corners, teal accent). In both, a stripe on the side of each bubble shows the channel color.
 - Optional **fade when idle**.
 
 ### History
@@ -78,17 +78,12 @@ Settings > AddOns > Chat Bubbles (or `/cb config`): theme, font size, modern fon
 
 `/chatbubbles` works too.
 
-## Compatibility
-- Made for **WoW Forever**.
-- Other addons that also replace the chat window (such as EllesmereUI Chat or Prat) draw their own chat on top, so both show. Chat Bubbles warns once at login when EllesmereUI Chat is active. Keep only one of them, or use `/cb native` to go back to Blizzard's chat.
-
 ## Privacy and network
 - The addon never accesses the internet and sends nothing to other players.
 - History between sessions is saved locally, as plain text, in the addon's SavedVariables. Turn it off in the options if you don't want chat saved to disk.
 
 ## Credits
 - Font **Lato** by Łukasz Dziedzic, under the SIL Open Font License 1.1 (license included with the addon).
-- Ideas from **WhisperMessenger** (restoring protected messages after combat) and the look of **EllesmereUI** (the Minimal theme). No code was copied from either.
 
 ## Feedback
 Found a bug or have a suggestion? Tell us on Discord. For chat issues, `/cb debug` output and a screenshot help a lot.

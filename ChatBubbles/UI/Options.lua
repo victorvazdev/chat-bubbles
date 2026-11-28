@@ -1,13 +1,13 @@
 -- UI/Options.lua
--- Opções montadas a partir de Config.OPTIONS dentro do painel nativo do
--- jogo (Opções > AddOns > Chat Bubbles); /cb config abre direto nele. Só
--- num cliente sem a API de Settings as opções abrem numa janela própria.
--- Toda mudança vale na hora e fica em ChatBubblesDB.
+-- Options built from Config.OPTIONS inside the game's native panel
+-- (Options > AddOns > Chat Bubbles); /cb config opens it directly. Only
+-- on a client without the Settings API do the options open in their own window.
+-- Every change applies immediately and is stored in ChatBubblesDB.
 --
--- Controles próprios (slider e caixa de seleção simples) para não depender
--- de templates de opções que mudam entre versões do cliente; só
--- UICheckButtonTemplate, UIPanelButtonTemplate e UIPanelCloseButton, que
--- existem há muitas versões (com checagem).
+-- Our own controls (slider and plain checkbox) so we do not depend
+-- on option templates that change between client versions; only
+-- UICheckButtonTemplate, UIPanelButtonTemplate and UIPanelCloseButton, which
+-- have existed for many versions (with checks).
 
 local _, ns = ...
 local Compat, Config, Rows = ns.Compat, ns.Config, ns.Rows
@@ -20,7 +20,7 @@ local WIDTH, PAD, ROW_SLIDER, ROW_CHECK = 380, 16, 42, 26
 local controls = {}
 
 ------------------------------------------------------------------------
--- Aplicar mudanças
+-- Applying changes
 ------------------------------------------------------------------------
 local pendingApply = {}
 local applyScheduled = false
@@ -39,7 +39,7 @@ local APPLIERS = {
     sidebar = function() ns.SideBar.Apply() end,
     tabs = function() ns.Tabs.Rebuild() end,
     theme = function()
-        ns.Themes.Apply()      -- também sugere a opacidade do tema
+        ns.Themes.Apply()      -- also suggests the theme's opacity
         Options.Refresh()
     end,
     list = function() ns.MessageList.Rebuild() end,
@@ -48,8 +48,8 @@ local APPLIERS = {
     none = function() end,
 }
 
--- Junta as mudanças de um arraste de slider: refazer a lista a cada passo
--- do slider seria pesado.
+-- Merges the changes of a slider drag: rebuilding the list on every slider
+-- step would be heavy.
 local function scheduleApply(kind)
     pendingApply[kind] = true
     if applyScheduled then return end
@@ -72,7 +72,7 @@ local function formatValue(opt, v)
 end
 
 ------------------------------------------------------------------------
--- Controles
+-- Controls
 ------------------------------------------------------------------------
 local function label(parent, text, template)
     local fs = parent:CreateFontString(nil, "OVERLAY", template or "GameFontHighlightSmall")
@@ -100,8 +100,8 @@ local function makeSlider(parent, opt)
     s:SetMinMaxValues(opt.min, opt.max)
     s:SetValueStep(opt.step)
     if s.SetObeyStepOnDrag then s:SetObeyStepOnDrag(true) end
-    -- Sem roda do mouse: dentro da área com rolagem, girar a roda com o
-    -- cursor sobre um slider mudava o valor sem querer em vez de rolar.
+    -- No mouse wheel: inside the scroll area, turning the wheel with the
+    -- cursor over a slider changed the value by accident instead of scrolling.
     if s.EnableMouseWheel then s:EnableMouseWheel(false) end
     s:SetScript("OnValueChanged", function(_, value)
         if row.updating then return end
@@ -134,7 +134,7 @@ local function makeCheck(parent, opt)
     row.title = label(row, L["OPT_" .. opt.key])
     row.title:SetPoint("LEFT", cb, "RIGHT", 2, 0)
     row.title:SetPoint("RIGHT", row, "RIGHT", 0, 0)
-    row.title:SetWordWrap(false)   -- coluna estreita: corta com "..." em vez de quebrar
+    row.title:SetWordWrap(false)   -- narrow column: truncates with "..." instead of wrapping
     cb:SetScript("OnClick", function(self)
         Config.SetOption(ns.db, opt, self:GetChecked() == true)
         scheduleApply(opt.apply)
@@ -158,12 +158,12 @@ local function makeButton(parent, text, onClick)
     return b
 end
 
--- Seletor com um botão por opção (temas). O da opção escolhida fica com o
--- realce travado.
--- Seletor de tema: um cartão por opção, com a prévia do tema (imagem em
--- Media/Themes) e o botão com o nome embaixo. Clicar na imagem ou no botão
--- escolhe; o cartão escolhido ganha uma moldura clara.
-local PREVIEW_W, PREVIEW_H = 176, 88      -- imagens 512x256 (2:1)
+-- Selector with one button per option (themes). The chosen option's button keeps
+-- its highlight locked.
+-- Theme selector: one card per option, with the theme preview (image in
+-- Media/Themes) and the button with the name below. Clicking the image or the button
+-- picks it; the chosen card gets a light frame.
+local PREVIEW_W, PREVIEW_H = 176, 88      -- 512x256 images (2:1)
 local CHOICE_H = 18 + PREVIEW_H + 6 + 22 + 8
 
 local function makeChoice(parent, opt)
@@ -211,7 +211,7 @@ local function makeChoice(parent, opt)
             local selected = card.value == current
             if card.SetBackdropBorderColor then
                 if selected then
-                    card:SetBackdropBorderColor(1, 0.82, 0, 1)        -- dourado, como os títulos
+                    card:SetBackdropBorderColor(1, 0.82, 0, 1)        -- gold, like the titles
                 elseif card.hover then
                     card:SetBackdropBorderColor(1, 1, 1, 0.5)
                 else
@@ -232,12 +232,12 @@ end
 
 
 ------------------------------------------------------------------------
--- Conteúdo (montado no painel nativo; numa janela própria só se o cliente
--- não tiver a API de Settings)
+-- Content (built in the native panel; in its own window only if the client
+-- lacks the Settings API)
 ------------------------------------------------------------------------
--- Duas colunas para caber no painel sem rolagem.
--- Uma coluna só (seções uma embaixo da outra); o painel rola se faltar
--- altura.
+-- Layout of the sections:
+-- a single column (sections one below the other); the panel scrolls if
+-- height runs out.
 local SECTIONS = {
     { title = "SECTION_LOOK", keys = { "theme", "fontSize", "modernFont", "bgAlpha", "bubbleWidth", "sideBar" } },
     { title = "SECTION_TABS", keys = { "tab_COMBATE", "tab_LOCAL", "tab_GUILDA", "tab_GRUPO",
@@ -261,11 +261,11 @@ local function restoreDefaults()
 end
 
 local COL_MIN, COL_MAX = 260, 520
-local BOX_PAD_X, BOX_PAD_Y = 14, 10   -- espaço interno da caixa de cada seção
+local BOX_PAD_X, BOX_PAD_Y = 14, 10   -- inner padding of each section box
 local HEAD_H, SECTION_GAP = 20, 16
 
--- Caixa de seção no estilo das opções do Questie (grupo "inline" do
--- AceGUI): fundo escuro translúcido com a borda de tooltip da Blizzard.
+-- Section box in the style of Questie's options (AceGUI "inline"
+-- group): translucent dark background with Blizzard's tooltip border.
 local function makeBox(parent)
     local box = CreateFrame("Frame", nil, parent, "BackdropTemplate")
     if box.SetBackdrop then
@@ -281,8 +281,8 @@ local function makeBox(parent)
     return box
 end
 
--- Largura das caixas e dos controles acompanha o espaço disponível (o
--- painel da Blizzard muda com a resolução e a escala da interface).
+-- Box and control widths follow the available space (Blizzard's
+-- panel changes with the resolution and the UI scale).
 local function layoutBoxes(parent, boxes, left)
     local boxW = math.floor((parent:GetWidth() or 0) - 2 * left)
     local colW = boxW - 2 * BOX_PAD_X
@@ -300,7 +300,7 @@ local function rowHeight(opt)
     return ROW_SLIDER
 end
 
--- Título da seção + caixa com fundo. Devolve a caixa e o y logo abaixo.
+-- Section title + box with background. Returns the box and the y right below.
 local function section(parent, title, left, y)
     local head = label(parent, title, "GameFontNormal")
     head:SetPoint("TOPLEFT", left + 4, y)
@@ -310,7 +310,7 @@ local function section(parent, title, left, y)
     return box, y - HEAD_H
 end
 
--- Monta tudo em `parent` a partir de (left, top). Devolve largura e altura.
+-- Builds everything in `parent` starting at (left, top). Returns width and height.
 local function buildContent(parent, left, top)
     local boxes = {}
     local y = top
@@ -338,7 +338,7 @@ local function buildContent(parent, left, top)
         y = boxTop - h - SECTION_GAP
     end
 
-    -- Botões do chat, também numa caixa.
+    -- Chat buttons, also in a box.
     local box, boxTop = section(parent, L.SECTION_CHAT, left, y)
     local actions = {
         { L.BTN_NATIVE, function() ns.NativeChat.Toggle() end },
@@ -371,7 +371,7 @@ local function buildContent(parent, left, top)
 end
 
 ------------------------------------------------------------------------
--- Painel em Opções > AddOns
+-- Panel in Options > AddOns
 ------------------------------------------------------------------------
 local category, panel, window
 
@@ -390,8 +390,8 @@ local function createPanel()
     local desc = label(panel, L.OPTIONS_DESC)
     desc:SetPoint("TOPLEFT", title, "BOTTOMLEFT", 0, -6)
 
-    -- Conteúdo numa área com rolagem (a altura do painel varia com a
-    -- resolução; numa coluna só as opções podem não caber).
+    -- Content in a scroll area (the panel height varies with the
+    -- resolution; in a single column the options may not fit).
     local template = (Compat.HasTemplate("ScrollFrameTemplate") and "ScrollFrameTemplate")
         or (Compat.HasTemplate("UIPanelScrollFrameTemplate") and "UIPanelScrollFrameTemplate") or nil
     local scroll = CreateFrame("ScrollFrame", nil, panel, template)
@@ -404,7 +404,7 @@ local function createPanel()
     content:SetHeight(height + 16)
     scroll:HookScript("OnSizeChanged", function(_, w) content:SetWidth(w or 0) end)
     if not template then
-        -- sem template: rola só pela roda do mouse
+        -- no template: scrolls only with the mouse wheel
         scroll:EnableMouseWheel(true)
         scroll:SetScript("OnMouseWheel", function(self, delta)
             local max = self:GetVerticalScrollRange() or 0
@@ -420,7 +420,7 @@ local function createPanel()
     return true
 end
 
--- Reserva: janela própria (cliente sem Settings).
+-- Fallback: own window (client without Settings).
 local function createWindow()
     local C = Config.COLORS
     window = CreateFrame("Frame", ns.GlobalName("Options"), UIParent, "BackdropTemplate")
@@ -447,7 +447,7 @@ local function createWindow()
     window:Hide()
 end
 
--- /cb config: abre o painel nativo na página do addon.
+-- /cb config: opens the native panel on the addon's page.
 function Options.Show()
     if category then
         local id = (category.GetID and category:GetID()) or category.ID

@@ -1,4 +1,4 @@
--- Locales/ruRU.lua - Русский
+-- Locales/ruRU.lua - Russian
 local _, ns = ...
 ns.LocaleStrings.ruRU = {
     TITLE = "Chat Bubbles",

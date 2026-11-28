@@ -11,7 +11,7 @@ describe("Ingestão", function()
     end)
     after_each(WowEnv.remove_secret_stub)
 
-    -- Simula a chamada do hook: (self já removido) text, r, g, b, id, access, type, event, eventArgs
+    -- Simulates the hook call: (self already removed) text, r, g, b, id, access, type, event, eventArgs
     local function process(frame, primary, clock, text, event, eventArgs)
         return Hook.Process(cache, frame, primary, clock, 1000, ctx,
             text, 1, 1, 1, 1, 1, 1, event, eventArgs)
@@ -58,7 +58,7 @@ describe("Ingestão", function()
             for _ in pairs(small.seen) do n = n + 1 end
             assert.are.equal(4, n)
             assert.is_false(small:MarkSeen(10))
-            assert.is_true(small:MarkSeen(1)) -- já saiu do anel
+            assert.is_true(small:MarkSeen(1)) -- already left the ring
         end)
     end)
 
@@ -70,7 +70,7 @@ describe("Ingestão", function()
             local m = process(F1, true, 0, "A diz: FILTRADO", "CHAT_MSG_SAY", pre)
             assert.are.equal("FILTRADO", m.text)
             assert.is_false(m.prefiltered)
-            assert.is_nil(cache.pending[20]) -- retirado uma vez só
+            assert.is_nil(cache.pending[20]) -- taken out only once
         end)
 
         it("sem observador, cai para o eventArgs e marca prefiltered", function()

@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
-# Gera o pacote (tools/package.sh) e instala no jogo: apaga a pasta antiga
-# do addon em Interface/AddOns e extrai o zip novo no lugar.
-# Depois é só /reload no jogo. Se o .toc mudou (arquivo novo), feche e
-# abra o jogo: o .toc só é lido quando o cliente abre.
+# Builds the package (tools/package.sh) and installs it in the game: deletes the old
+# addon folder in Interface/AddOns and extracts the new zip in its place.
+# Then just /reload in game. If the .toc changed (new file), close and
+# reopen the game: the .toc is only read when the client starts.
 #
-# A pasta AddOns vem de CB_ADDONS_DIR ou do arquivo tools/.addons-dir
-# (uma linha, fora do git), por exemplo:
+# The AddOns folder comes from CB_ADDONS_DIR or the tools/.addons-dir file
+# (one line, outside git), for example:
 #   .../World of Warcraft/_forever_/Interface/AddOns
 set -euo pipefail
 cd "$(dirname "$0")/.."
@@ -25,7 +25,7 @@ if [ ! -d "$DIR" ] || [ "$(basename "$DIR")" != "AddOns" ]; then
 fi
 
 ZIP="$(tools/package.sh)"
-# O zip precisa ter só a pasta do addon na raiz.
+# The zip must have only the addon folder at its root.
 if unzip -Z1 "$ZIP" | grep -qv "^$ADDON/"; then
   echo "O pacote $ZIP tem arquivos fora de $ADDON/." >&2
   exit 1

@@ -1,10 +1,10 @@
--- Ambiente mínimo para carregar os módulos puros fora do jogo.
--- Cada arquivo do addon é um chunk que recebe (addonName, ns), igual ao WoW.
+-- Minimal environment to load the pure modules outside the game.
+-- Each addon file is a chunk that receives (addonName, ns), as in WoW.
 
 local M = {}
 
--- Valores marcados como secretos pelo stub de issecretvalue.
--- Use M.secret("texto") para criar um valor "secreto" de teste.
+-- Values marked as secret by the issecretvalue stub.
+-- Use M.secret("text") to create a "secret" test value.
 local secrets = setmetatable({}, { __mode = "k" })
 
 function M.secret(label)
@@ -25,7 +25,7 @@ function M.remove_secret_stub()
     _G.issecretvalue = nil
 end
 
--- Carrega uma lista de arquivos do addon num namespace novo.
+-- Loads a list of addon files into a new namespace.
 function M.load(files, ns)
     ns = ns or {}
     for _, path in ipairs(files) do
@@ -36,7 +36,7 @@ function M.load(files, ns)
 end
 
 
--- Módulos puros na ordem do .toc.
+-- Pure modules in .toc order.
 M.PURE = {
     "Core/Compat.lua", "Core/Config.lua", "Core/Themes.lua", "Model/Message.lua",
     "Model/MessageStore.lua", "Model/Timeline.lua", "Model/TabState.lua", "Model/History.lua", "UI/Fade.lua", "Ingest/LineCache.lua",
@@ -47,7 +47,7 @@ function M.load_pure()
     return M.load(M.PURE, { ReportError = function(e) error(e) end })
 end
 
--- eventArgs no formato do cliente 16001 (n = 18).
+-- eventArgs in the client 16001 format (n = 18).
 function M.args(t)
     local a = { n = 18 }
     a[1] = t.text or ""

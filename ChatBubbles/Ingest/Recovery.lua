@@ -1,16 +1,16 @@
 -- Ingest/Recovery.lua
--- Recupera mensagens que chegaram com valores secretos (combate, instância,
--- encontro de chefe). Durante a restrição elas aparecem como vieram (balão
--- tracejado); depois, C_ChatInfo.GetChatLineText / GetChatLineSenderName /
--- GetChatLineSenderGUID devolvem os valores legíveis pelo lineID, e a
--- mensagem vira um balão normal. Ideia do WhisperMessenger (MIT), que faz o
--- mesmo para sussurros (LockdownReplay).
+-- Recovers messages that arrived with secret values (combat, instance,
+-- boss encounter). During the restriction they show as they came (dashed
+-- bubble); afterwards, C_ChatInfo.GetChatLineText / GetChatLineSenderName /
+-- GetChatLineSenderGUID return the readable values by lineID, and the
+-- message becomes a regular bubble. Idea from WhisperMessenger (MIT), which does
+-- the same for whispers (LockdownReplay).
 --
--- A fila é limitada. Em combate não tentamos nada. Enquanto a API ainda
--- devolver valores secretos (restrição ativa, ex.: dentro de uma instância),
--- a tentativa não conta; só contam as respostas vazias (linha que o jogo já
--- esqueceu), até MAX_TRIES.
--- O núcleo (New/Track/Tick) é Lua pura; o relógio (C_Timer) é do jogo.
+-- The queue is bounded. Nothing is tried in combat. While the API still
+-- returns secret values (restriction active, e.g. inside an instance),
+-- the attempt does not count; only empty answers count (a line the game has
+-- already forgotten), up to MAX_TRIES.
+-- The core (New/Track/Tick) is pure Lua; the clock (C_Timer) comes from the game.
 
 local _, ns = ...
 local Compat, Message = ns.Compat, ns.Message
@@ -19,11 +19,11 @@ local Recovery = {}
 Recovery.__index = Recovery
 ns.Recovery = Recovery
 
-Recovery.CAP = 200          -- mensagens esperando recuperação
-Recovery.MAX_TRIES = 40     -- tentativas fora de combate (1 por segundo)
+Recovery.CAP = 200          -- messages waiting for recovery
+Recovery.MAX_TRIES = 40     -- attempts out of combat (1 per second)
 Recovery.TICK = 1
 
--- api: tabela com GetChatLineText/SenderName/SenderGUID (C_ChatInfo).
+-- api: table with GetChatLineText/SenderName/SenderGUID (C_ChatInfo).
 function Recovery.New(api, ctx)
     return setmetatable({ api = api, ctx = ctx or {}, queue = {} }, Recovery)
 end
@@ -56,13 +56,13 @@ function Recovery:TryOne(msg)
     return false, restricted
 end
 
--- Uma rodada. Retorna quantas mensagens foram recuperadas.
+-- One round. Returns how many messages were recovered.
 function Recovery:Tick(inCombat)
     if inCombat or #self.queue == 0 then return 0 end
     local keep, upgraded = {}, 0
     for _, entry in ipairs(self.queue) do
         if not entry.msg.secret then
-            -- já resolvida por outro caminho
+            -- already resolved another way
         else
             local ok, restricted = self:TryOne(entry.msg)
             if ok then
@@ -78,7 +78,7 @@ function Recovery:Tick(inCombat)
 end
 
 ------------------------------------------------------------------------
--- No jogo
+-- In game
 ------------------------------------------------------------------------
 if ns.On then
     local recovery, ticker

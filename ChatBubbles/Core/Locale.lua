@@ -1,9 +1,9 @@
 -- Core/Locale.lua
--- Tabela L simples. en-US e pt-BR ficam aqui; os outros idiomas do WoW
--- (deDE, esES, esMX, frFR, itIT, koKR, ruRU, zhCN, zhTW) ficam em Locales/,
--- carregados logo depois pelo .toc. enGB usa o en-US.
--- Ordem de busca: idioma do jogo -> en-US -> a própria chave (um texto
--- esquecido aparece na tela em vez de dar erro).
+-- Simple L table. en-US and pt-BR live here; the other WoW languages
+-- (deDE, esES, esMX, frFR, itIT, koKR, ruRU, zhCN, zhTW) live in Locales/,
+-- loaded right after by the .toc. enGB uses en-US.
+-- Lookup order: game language -> en-US -> the key itself (a forgotten
+-- text shows on screen instead of raising an error).
 
 local _, ns = ...
 
@@ -132,7 +132,7 @@ local function build(locale)
     local base = strings.enUS
     return setmetatable({}, {
         __index = function(_, key)
-            -- busca na hora: os arquivos de Locales/ carregam depois deste
+            -- looked up on demand: the Locales/ files load after this one
             local chosen = strings[locale] or base
             local v = chosen[key]
             if v == nil then v = base[key] end
@@ -142,6 +142,6 @@ local function build(locale)
     })
 end
 
-ns.LocaleStrings = strings   -- exposto para os testes
+ns.LocaleStrings = strings   -- exposed for the tests
 ns.BuildLocale = build
 ns.L = build(type(GetLocale) == "function" and GetLocale() or "enUS")

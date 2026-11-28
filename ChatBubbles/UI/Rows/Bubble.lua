@@ -1,19 +1,19 @@
 -- UI/Rows/Bubble.lua
--- Balão de conversa (jogadores e NPCs) e balão neutro de valor secreto.
+-- Conversation bubble (players and NPCs) and neutral bubble for secret values.
 --
 --  ┌────────────────────────────────────┐
---  │ Nome [Etiqueta]                    │  cabeçalho: só no 1º balão do grupo
---  │ Texto quebrado na largura máxima   │
---  │ do balão (78% da lista)      14:02 │  horário no canto, espaço reservado
+--  │ Name [Tag]                         │  header: only on the group's 1st bubble
+--  │ Text wrapped at the bubble's       │
+--  │ maximum width (78% of list)  14:02 │  time in the corner, space reserved
 --  └────────────────────────────────────┘
 --
--- Minhas mensagens: à direita, verde-escuro, sem nome (só a etiqueta).
--- NPC: fundo pergaminho, nome em cor fixa, etiqueta "NPC".
--- Secreto: balão neutro com borda tracejada, cadeado e "em combate". O texto
--- é a linha formatada como chegou (msg.raw, possivelmente secreta), sem nome
--- separado, sem agrupar, sem cor de classe. Se não der para medir, a altura
--- é fixa em SECRET_LINES linhas. Depois do combate, Ingest/Recovery.lua
--- transforma a mensagem em balão normal.
+-- My messages: on the right, no name (only the tag).
+-- NPC: parchment background, fixed name color, "NPC" tag.
+-- Secret: neutral bubble with a dashed border, a lock and "in combat". The text
+-- is the formatted line as it came (msg.raw, possibly secret), with no separate
+-- name, no grouping, no class color. If it cannot be measured, the height
+-- is fixed at SECRET_LINES lines. After combat, Ingest/Recovery.lua
+-- turns the message into a regular bubble.
 
 local _, ns = ...
 local Config, Rows, Hyperlinks = ns.Config, ns.Rows, ns.Hyperlinks
@@ -29,7 +29,7 @@ local SECRET_LINES = 3
 
 local function bodyText(msg)
     if msg.secret then
-        -- IsSecret antes de comparar: comparar um valor secreto dá erro.
+        -- IsSecret before comparing: comparing a secret value raises an error.
         if not ns.Compat.IsSecret(msg.raw) and msg.raw == nil then return L.SECRET_PLACEHOLDER end
         return msg.raw
     end
@@ -40,12 +40,28 @@ local function textDelta(msg)
     return YELL[msg.event] and LAYOUT.fontYell or 0
 end
 
+local tinted = {}
+
 local function bgColor(msg)
     if msg.secret then return C.bubbleSecret end
-    if msg.isSelf then return C.bubbleSelf end
     if msg.isNPC then return C.bubbleNPC end
+    -- themes with tint: the gray leans slightly toward the channel color
+    local tint = ns.Themes.BubbleStyle().tint
+    if tint then
+        local base = msg.isSelf and C.bubbleSelf or C.bubbleOther
+        return ns.Themes.Tint(base, Rows.TypeColor(msg), tint, tinted)
+    end
+    if msg.isSelf then return C.bubbleSelf end
     if INCOMING_WHISPER[msg.event] then return C.bubbleWhisper end
     return C.bubbleOther
+end
+
+-- Outline (themes with an outline): same logic as the background.
+local function borderColor(msg)
+    if msg.isSelf then return C.bubbleBorderSelf end
+    if msg.isNPC then return C.bubbleBorderNPC end
+    if INCOMING_WHISPER[msg.event] then return C.bubbleBorderWhisper end
+    return C.bubbleBorder
 end
 
 local function nameColor(msg)
@@ -58,7 +74,7 @@ local function labelColor(msg)
     return Rows.TypeColor(msg)
 end
 
--- Cabeçalho do balão, ou nil.
+-- Bubble header, or nil.
 local function header(item)
     local msg = item.msg
     if msg.secret then
@@ -122,23 +138,46 @@ end
 
 local function build(frame)
     local b = Hyperlinks.CreateLinkFrame(frame)
-    -- Três fundos, um visível por vez: todos os cantos iguais (mensagem
-    -- agrupada) ou, na primeira mensagem do remetente, o canto superior do
-    -- lado de quem fala mais fechado (esquerdo para os outros, direito
-    -- para as minhas), como no protótipo.
-    b.round = Rows.Themed(b, "bubble")
-    b.round:SetAllPoints()
-    b.tailLeft = Rows.Themed(b, "tailLeft")
-    b.tailLeft:SetAllPoints()
-    b.tailRight = Rows.Themed(b, "tailRight")
-    b.tailRight:SetAllPoints()
+    -- Three backgrounds, one visible at a time: all corners equal (grouped
+    -- message) or, on the sender's first message, the top corner on the
+    -- speaker's side tighter (left for others, right
+    -- for mine), as in the prototype.
+    -- Each shape has its own style layers (Themes.BubbleStyle):
+    -- shadow underneath, fill, depth sheen, outline and channel stripe.
+    b.shadow = Rows.Themed(b, "shadow", "BACKGROUND", -8)
+    -- the shadow shape sits 8 px inside the texture: here it ends up
+    -- 2 px inside the bubble and 1 px below it, so only the blur shows
+    b.shadow:SetPoint("TOPLEFT", b, "TOPLEFT", -6, 5)
+    b.shadow:SetPoint("BOTTOMRIGHT", b, "BOTTOMRIGHT", 6, -7)
+    b.shapes = {}
+    for _, shape in ipairs({
+        { key = "round", fill = "bubble", sheen = "sheen", outline = "outline",
+          stripeLeft = "stripeLeft", stripeRight = "stripeRight" },
+        { key = "tailLeft", fill = "tailLeft", sheen = "sheenTailLeft", outline = "outlineTailLeft",
+          stripeLeft = "stripeLeftTail" },
+        { key = "tailRight", fill = "tailRight", sheen = "sheenTailRight", outline = "outlineTailRight",
+          stripeRight = "stripeRightTail" },
+    }) do
+        local set = {}
+        for _, part in ipairs({ { "fill", 0 }, { "sheen", 1 }, { "outline", 2 }, { "stripeLeft", 3 }, { "stripeRight", 3 } }) do
+            local role = shape[part[1]]
+            if role then
+                local tex = Rows.Themed(b, role, "BACKGROUND", part[2])
+                tex:SetAllPoints()
+                set[part[1]] = tex
+            end
+        end
+        b.shapes[shape.key] = set
+    end
+    -- old names (fill of each shape)
+    b.round, b.tailLeft, b.tailRight = b.shapes.round.fill, b.shapes.tailLeft.fill, b.shapes.tailRight.fill
     b.dash = Rows.Themed(b, "dashed", "BORDER")
     b.dash:SetAllPoints()
     b.pill = Rows.Themed(b, "pill", "BORDER")
     b.name = Rows.FontString(b, LAYOUT.fontName)
     b.name:SetWordWrap(false)
-    -- Área clicável sobre a etiqueta (canal/tipo): botão direito abre o
-    -- menu de filtro; esquerdo abre o filtro, se já existir.
+    -- Clickable area over the tag (channel/type): right-click opens the
+    -- filter menu; left-click opens the filter, if it already exists.
     b.labelHit = CreateFrame("Button", nil, b)
     b.labelHit:RegisterForClicks("LeftButtonUp", "RightButtonUp")
     b.labelHit:SetScript("OnClick", function(self, button)
@@ -177,16 +216,42 @@ local function init(frame, item)
     else
         b:SetPoint("TOPLEFT", frame, "TOPLEFT", 0, -lay.gap)
     end
-    -- Balão secreto fica com todos os cantos iguais: o contorno tracejado
-    -- (BubbleDashed.png) só existe nesse formato.
-    local bg = b.round
+    -- A secret bubble keeps all corners equal: the dashed outline
+    -- (BubbleDashed.png) only exists in that shape.
+    local key = "round"
     if not item.continued and not msg.secret then
-        bg = msg.isSelf and b.tailRight or b.tailLeft
+        key = msg.isSelf and "tailRight" or "tailLeft"
     end
-    b.round:SetShown(bg == b.round)
-    b.tailLeft:SetShown(bg == b.tailLeft)
-    b.tailRight:SetShown(bg == b.tailRight)
-    Rows.Paint(bg, bgColor(msg))
+    local style = ns.Themes.BubbleStyle()
+    for k, set in pairs(b.shapes) do
+        for _, tex in pairs(set) do tex:Hide() end
+        if k == key then
+            set.fill:Show()
+            Rows.Paint(set.fill, bgColor(msg))
+            if style.sheen then
+                set.sheen:SetVertexColor(1, 1, 1, 1)
+                set.sheen:Show()
+            end
+            if style.outline and not msg.secret then
+                Rows.Paint(set.outline, borderColor(msg))
+                set.outline:Show()
+            end
+            -- channel-colored stripe: on the speaker's side
+            local stripe = msg.isSelf and set.stripeRight or set.stripeLeft
+            if style.stripe and stripe and not msg.secret then
+                local tc = Rows.TypeColor(msg)
+                if msg.isNPC then tc = C.npcName end
+                stripe:SetVertexColor(tc[1], tc[2], tc[3], C.stripeAlpha[4])
+                stripe:Show()
+            end
+        end
+    end
+    if style.shadow then
+        Rows.Paint(b.shadow, C.bubbleShadow)
+        b.shadow:Show()
+    else
+        b.shadow:Hide()
+    end
     if msg.secret then
         Rows.Paint(b.dash, C.muted)
         b.dash:Show()
@@ -234,8 +299,8 @@ local function init(frame, item)
     end
 
     Rows.SetFont(b.text, textDelta(msg), bodyText(msg))
-    local tc = (YELL[msg.event] and not msg.secret) and Rows.TypeColor(msg) or C.bubbleText
-    if msg.secret then tc = C.muted end
+    -- a yell is only larger; the text color is the bubble's normal one
+    local tc = msg.secret and C.muted or C.bubbleText
     b.text:SetTextColor(tc[1], tc[2], tc[3])
     b.text:ClearAllPoints()
     b.text:SetPoint("TOPLEFT", b, "TOPLEFT", LAYOUT.padX, top)

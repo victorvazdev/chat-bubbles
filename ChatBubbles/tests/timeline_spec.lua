@@ -1,7 +1,7 @@
 describe("Timeline", function()
     local ns, Timeline, KIND
-    -- 2026-11-27 12:00 (horário local da máquina de teste, tanto faz: só
-    -- comparamos dias relativos)
+    -- 2026-11-27 12:00 (local time of the test machine, does not matter: we only
+    -- compare relative days)
     local base = os.time({ year = 2026, month = 11, day = 27, hour = 12 })
 
     before_each(function()
@@ -71,10 +71,10 @@ describe("Timeline", function()
         s:Add(bubble("X", base + 5, { tab = "LOCAL", event = "CHAT_MSG_SAY" }))
         s:Add(bubble("A", base + 10))
         local geral = Timeline.Build(s, "GERAL")
-        assert.is_false(geral[4].continued)          -- em Geral, X ficou no meio
+        assert.is_false(geral[4].continued)          -- in General, X sat in the middle
         local guilda = Timeline.Build(s, "GUILDA")
         assert.are.equal(3, #guilda)
-        assert.is_true(guilda[3].continued)          -- na aba Guilda, ficam colados
+        assert.is_true(guilda[3].continued)          -- in the Guild tab, they stick together
     end)
 
     it("mensagem secreta nunca agrupa", function()

@@ -1,4 +1,4 @@
--- Locales/itIT.lua - Italiano
+-- Locales/itIT.lua - Italian
 local _, ns = ...
 ns.LocaleStrings.itIT = {
     TITLE = "Chat Bubbles",

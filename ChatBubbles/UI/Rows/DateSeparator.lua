@@ -1,6 +1,6 @@
 -- UI/Rows/DateSeparator.lua
--- Separador de data ("Hoje", "Ontem", dd/mm/aaaa) quando o dia muda.
--- O rótulo é calculado ao desenhar, então continua certo depois da meia-noite.
+-- Date separator ("Today", "Yesterday", dd/mm/yyyy) when the day changes.
+-- The label is computed at draw time, so it stays right after midnight.
 
 local _, ns = ...
 local Rows, Timeline = ns.Rows, ns.Timeline

@@ -1,30 +1,30 @@
 -- Ingest/AddMessageHook.lua
--- Fonte única das mensagens: hooksecurefunc no AddMessage de cada janela de
--- chat (menos o combat log). Nada é substituído; rodamos depois da Blizzard.
+-- Single source of messages: hooksecurefunc on the AddMessage of each chat
+-- window (except the combat log). Nothing is replaced; we run after Blizzard.
 --
--- Argumentos recebidos (validados no cliente 16001):
+-- Arguments received (validated on client 16001):
 --   self, text, r, g, b, chatTypeID, accessID, typeID, event, eventArgs, formatter
---   eventArgs = { n = 18, [1] texto, [2] remetente, ..., [11] lineID, [12] GUID, ... }
---   print/AddMessage de addons chegam só com (self, text[, r, g, b]).
+--   eventArgs = { n = 18, [1] text, [2] sender, ..., [11] lineID, [12] GUID, ... }
+--   addon print/AddMessage calls arrive with only (self, text[, r, g, b]).
 --
--- Decisão por linha (Process, Lua pura e testada):
---   1. Deduplicação entre janelas
---      - com lineID legível: só a primeira janela conta (LineCache:MarkSeen);
---      - sem lineID e texto legível: descarta se o mesmo texto veio de OUTRA
---        janela há menos de Config.TEXT_DEDUP_WINDOW segundos;
---      - sem lineID e texto secreto: aceita só da janela principal.
---   2. Evento estruturado (Config.EVENT_KIND): usa os argumentos filtrados
---      que o observador guardou para o lineID; se não houver, cai para o
---      eventArgs (antes dos filtros) e marca prefiltered.
---   3. Qualquer outra coisa vira linha simples, na aba do evento ou em Log.
+-- Per-line decision (Process, pure Lua and tested):
+--   1. Deduplication across windows
+--      - with a readable lineID: only the first window counts (LineCache:MarkSeen);
+--      - no lineID and readable text: dropped if the same text came from ANOTHER
+--        window less than Config.TEXT_DEDUP_WINDOW seconds ago;
+--      - no lineID and secret text: accepted only from the main window.
+--   2. Structured event (Config.EVENT_KIND): uses the filtered arguments
+--      the observer kept for the lineID; if there are none, falls back to the
+--      eventArgs (before the filters) and marks it prefiltered.
+--   3. Anything else becomes a plain line, in the event's tab or in Log.
 --
--- Casos-limite documentados:
---   * Canal/tipo que o jogador tirou de TODAS as janelas nativas não aparece
---     (a Blizzard não chama AddMessage). É o mesmo que o chat nativo mostraria.
---   * Mensagem descartada por filtro de terceiro: não há AddMessage, não
---     aparece. Os argumentos guardados saem do anel do LineCache sozinhos.
---   * Janela temporária de sussurro: mesma linha (mesmo lineID) que já veio
---     pelo ChatFrame1; descartada pela deduplicação.
+-- Documented edge cases:
+--   * A channel/type the player removed from ALL native windows does not show
+--     (Blizzard never calls AddMessage). Same as what the native chat would show.
+--   * A message dropped by a third-party filter: there is no AddMessage, so it
+--     does not show. The stored arguments fall out of the LineCache ring on their own.
+--   * Temporary whisper window: same line (same lineID) that already came
+--     through ChatFrame1; dropped by deduplication.
 
 local _, ns = ...
 local Compat, Config, Message = ns.Compat, ns.Config, ns.Message
@@ -34,9 +34,9 @@ ns.AddMessageHook = Hook
 
 local LINE_ID = Message.ARG.LINE_ID
 
--- Lua pura. clock = segundos monotônicos (GetTime), now = epoch (time()).
--- Retorna (registro, motivo, evento, lineID). Registro nil = linha ignorada;
--- o motivo (para /cb debug) diz por quê, ou de onde vieram os argumentos.
+-- Pure Lua. clock = monotonic seconds (GetTime), now = epoch (time()).
+-- Returns (record, reason, event, lineID). A nil record = line ignored;
+-- the reason (for /cb debug) says why, or where the arguments came from.
 function Hook.Process(cache, frameKey, isPrimary, clock, now, ctx,
                       text, r, g, b, _chatTypeID, _accessID, _typeID, event, eventArgs)
     if Compat.IsSecret(event) or type(event) ~= "string" then event = nil end
@@ -45,7 +45,7 @@ function Hook.Process(cache, frameKey, isPrimary, clock, now, ctx,
     local lineID = eventArgs and eventArgs[LINE_ID]
     if Compat.IsSecret(lineID) or type(lineID) ~= "number" then lineID = nil end
 
-    -- 1. Deduplicação
+    -- 1. Deduplication
     local textSecret = Compat.IsSecret(text)
     if lineID then
         if not cache:MarkSeen(lineID) then return nil, "lineID repetido", event, lineID end
@@ -57,7 +57,7 @@ function Hook.Process(cache, frameKey, isPrimary, clock, now, ctx,
         return nil, "texto repetido de outra janela", event, lineID
     end
 
-    -- 2. Estruturado
+    -- 2. Structured
     if event and Config.IsStructured(event) then
         local args = lineID and cache:TakeArgs(lineID, event)
         local prefiltered = false
@@ -71,24 +71,24 @@ function Hook.Process(cache, frameKey, isPrimary, clock, now, ctx,
         end
     end
 
-    -- 3. Linha simples
+    -- 3. Plain line
     return Message.FromPlain(text, r, g, b, event, now, lineID), "linha simples", event, lineID
 end
 
 ------------------------------------------------------------------------
--- Parte que só roda no jogo
+-- In-game only
 ------------------------------------------------------------------------
 local cache
 local ctx = {}
 local hooked = {}
-local busy = false   -- reentrância: um print nosso durante o processamento
+local busy = false   -- reentrancy: one of our own prints during processing
 
 local function emit(msg)
     if not msg then return end
-    ns.store:Add(msg)   -- o store dispara MESSAGE_ADDED (ver Core/Init)
+    ns.store:Add(msg)   -- the store fires MESSAGE_ADDED (see Core/Init)
 end
 
--- Linha de /cb debug. Só usa campos já sanitizados (nada secreto).
+-- /cb debug line. Only uses already sanitized fields (nothing secret).
 local function debugLine(frame, msg, reason, event, lineID)
     local name = frame.GetName and frame:GetName() or "?"
     local id = lineID and tostring(lineID) or "-"
@@ -142,7 +142,7 @@ function Hook.HookAllWindows()
     end
 end
 
--- Linhas que já estavam no ChatFrame1 antes do login terminar.
+-- Lines that were already in ChatFrame1 before login finished.
 function Hook.Backfill(source)
     if type(source.GetNumMessages) ~= "function" or type(source.GetMessageInfo) ~= "function" then
         return
@@ -162,7 +162,7 @@ function Hook.Install(lineCache)
     ctx.playerName = Compat.Readable(UnitName("player"), nil)
     if _G.DEFAULT_CHAT_FRAME then Hook.Backfill(_G.DEFAULT_CHAT_FRAME) end
     Hook.HookAllWindows()
-    -- Janelas novas (sussurro temporário, "Nova janela").
+    -- New windows (temporary whisper, "New Window").
     for _, fname in ipairs({ "FCF_OpenTemporaryWindow", "FCF_OpenNewWindow" }) do
         if type(_G[fname]) == "function" then
             hooksecurefunc(fname, Hook.HookAllWindows)
@@ -170,8 +170,8 @@ function Hook.Install(lineCache)
     end
 end
 
--- Liga a ingestão. Ordem: observador primeiro (precisa estar na fila de
--- filtros antes da primeira mensagem), depois os hooks.
+-- Turns ingestion on. Order: observer first (it must be in the filter
+-- queue before the first message), then the hooks.
 if ns.On then
     ns.On("ENABLE", function()
         local lineCache = ns.LineCache.New(Config.LINE_CACHE_SIZE)

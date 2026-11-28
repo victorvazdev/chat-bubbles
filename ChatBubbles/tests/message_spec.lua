@@ -75,7 +75,7 @@ describe("Message", function()
             assert.are.equal(KIND.SECRET, m.kind)
             assert.is_nil(m.sender)
             assert.is_nil(m.text)
-            assert.are.equal(raw, m.raw) -- passa adiante sem ler
+            assert.are.equal(raw, m.raw) -- passes it on without reading
             assert.are.equal("GRUPO", m.tab)
             assert.are.equal(7, m.lineID)
         end)

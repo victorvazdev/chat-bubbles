@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-# Gera dist/ChatBubbles-<versão>.zip, pronto para extrair na pasta
-# _forever_/Interface/AddOns do jogo. Testes e arquivos de desenvolvimento
-# ficam fora do pacote.
+# Builds dist/ChatBubbles-<version>.zip, ready to extract into the game's
+# _forever_/Interface/AddOns folder. Tests and development files
+# stay out of the package.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 

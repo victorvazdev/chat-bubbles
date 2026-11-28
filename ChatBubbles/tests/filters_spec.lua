@@ -41,7 +41,7 @@ describe("Filtros e abas ligadas", function()
             assert.is_false(accepts({ chatType = "WHISPER", sender = "Outro" }))
             assert.is_false(accepts({ chatType = "WHISPER_INFORM", isOutgoing = true, target = "Outro" }))
             assert.is_false(accepts({ chatType = "GUILD", sender = "Sanner" }))
-            -- a partir de uma mensagem minha, o filtro é do destinatário
+            -- from a message of mine, the filter is the recipient's
             local mine = TabState.FilterFor({ chatType = "WHISPER_INFORM", isOutgoing = true, target = "Sanner" })
             assert.are.equal("WH:sanner", mine.key)
         end)
@@ -55,7 +55,7 @@ describe("Filtros e abas ligadas", function()
             local accepts = TabState.Predicate(spec, bnTag)
             assert.is_true(accepts({ chatType = "BN_WHISPER_INFORM", bnSenderID = 7 }))
             assert.is_false(accepts({ chatType = "BN_WHISPER", bnSenderID = 8 }))
-            -- sem como saber a BattleTag, não oferece filtro
+            -- with no way to know the BattleTag, no filter is offered
             assert.is_nil(TabState.FilterFor({ chatType = "BN_WHISPER", bnSenderID = 7 }))
         end)
 
@@ -77,7 +77,7 @@ describe("Filtros e abas ligadas", function()
             store:Add(channel("Comércio"))
             assert.are.equal(2, store:Count(spec.key))
             assert.are.equal(1, store:Unread(spec.key))
-            -- a mensagem continua na aba fixa também
+            -- the message stays in the fixed tab too
             assert.are.equal(3, store:Count("CANAIS"))
         end)
 
@@ -87,7 +87,7 @@ describe("Filtros e abas ligadas", function()
             store:AddView(spec.key, TabState.Predicate(spec))
             store:Add(channel("Comércio"))
             local items, state = Timeline.Build(store, spec.key)
-            assert.are.equal(2, #items)   -- data + mensagem
+            assert.are.equal(2, #items)   -- date + message
             assert.are.equal(0, #Timeline.Append(state, channel("Geral")))
             assert.are.equal(1, #Timeline.Append(state, channel("Comércio")))
         end)

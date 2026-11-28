@@ -1,19 +1,19 @@
 -- Model/History.lua
--- Histórico entre sessões (opcional, DESLIGADO por padrão: ChatBubblesDB
--- fica no disco, em texto). Ao sair do jogo guardamos as últimas
--- `persistCount` mensagens; ao entrar, elas voltam para a lista antes das
--- mensagens novas, sem contar como não lidas.
+-- History between sessions (optional, ON by default; ChatBubblesDB
+-- is stored on disk as text). On logout we keep the last
+-- `persistCount` messages; on login they go back into the list before the
+-- new messages, without counting as unread.
 --
--- O que NÃO é guardado:
---   * mensagens secretas (não dá para ler o conteúdo);
---   * linhas de /cb debug e de /cb test;
---   * o nome |K...|k dos sussurros de Battle.net (um código que só vale na
---     sessão em que chegou): no lugar dele guardamos a BattleTag e o nome
---     legível. Na sessão seguinte a mensagem volta com o nome legível e,
---     quando a lista de amigos do Battle.net carrega, é religada ao amigo
---     (History.Relink) para o clique e os filtros funcionarem de novo.
--- Só os campos necessários para desenhar são guardados; lineID não (muda a
--- cada sessão). Serialize/Restore são Lua pura.
+-- What is NOT stored:
+--   * secret messages (their content cannot be read);
+--   * /cb debug and /cb test lines;
+--   * the |K...|k name of Battle.net whispers (a code that is only valid in
+--     the session it arrived in): we store the BattleTag and the readable
+--     name instead. In the next session the message comes back with the readable
+--     name and, once the Battle.net friend list loads, is relinked to the friend
+--     (History.Relink) so clicks and filters work again.
+-- Only the fields needed for drawing are stored; not lineID (it changes
+-- every session). Serialize/Restore are pure Lua.
 
 local _, ns = ...
 local Config = ns.Config
@@ -39,20 +39,20 @@ local function keep(msg)
     return true
 end
 
--- Linha do histórico para uma mensagem de Battle.net, ou nil se não der
--- para saber quem é (sem BattleTag não há como religar depois).
+-- History row for a Battle.net message, or nil if there is no way
+-- to know who it is (without a BattleTag it cannot be relinked later).
 local function battleNetRow(msg, row, bnResolve)
     local tag, name = msg.bnTag, msg.bnName
     if not tag and bnResolve and msg.bnSenderID then tag, name = bnResolve(msg.bnSenderID) end
     if type(tag) ~= "string" or tag == "" then return nil end
     row.bnTag = tag
     row.bnName = (type(name) == "string" and name ~= "") and name or (string.match(tag, "^(.-)#") or tag)
-    -- o nome |K...|k não serve na próxima sessão
+    -- the |K...|k name is useless in the next session
     if msg.isOutgoing or msg.isSelf then row.target = row.bnName else row.sender = row.bnName end
     return row
 end
 
--- Últimas `count` mensagens guardáveis do store, da mais antiga para a mais nova.
+-- Last `count` storable messages in the store, oldest to newest.
 function History.Serialize(store, count, bnResolve)
     local picked = {}
     for i = store:Count("GERAL"), 1, -1 do
@@ -65,13 +65,13 @@ function History.Serialize(store, count, bnResolve)
             if row then picked[#picked + 1] = row end
         end
     end
-    -- inverte: mais antiga primeiro
+    -- reverse: oldest first
     local out = {}
     for i = #picked, 1, -1 do out[#out + 1] = picked[i] end
     return out
 end
 
--- Registros de volta, validados (SavedVariables podem ter sido editadas).
+-- Records back, validated (SavedVariables may have been edited).
 function History.Restore(rows)
     local out = {}
     if type(rows) ~= "table" then return out end
@@ -84,7 +84,7 @@ function History.Restore(rows)
             msg.restored = true
             msg.noUnread = true
             if type(row.bnTag) == "string" then
-                -- Battle.net: nome legível até religar ao amigo
+                -- Battle.net: readable name until relinked to the friend
                 msg.bnTag, msg.bnName = row.bnTag, row.bnName
                 msg.noLink = true
             end
@@ -94,8 +94,8 @@ function History.Restore(rows)
     return out
 end
 
--- Religa mensagens de Battle.net restauradas ao amigo da sessão atual.
--- lookup(battleTag) -> bnID, nomeK. Devolve quantas foram religadas.
+-- Relinks restored Battle.net messages to the friend in the current session.
+-- lookup(battleTag) -> bnID, kName. Returns how many were relinked.
 function History.Relink(store, lookup)
     local n = 0
     for _, msg in store:Iterate("GERAL") do
@@ -115,11 +115,11 @@ function History.Relink(store, lookup)
 end
 
 ------------------------------------------------------------------------
--- No jogo
+-- In game
 ------------------------------------------------------------------------
 if ns.On and ns.RegisterEvent then
-    -- Depois que o store existe (MessageStore registra DB_READY antes, pela
-    -- ordem do .toc) e antes do backfill do login (ENABLE).
+    -- After the store exists (MessageStore registers DB_READY earlier, by
+    -- .toc order) and before the login backfill (ENABLE).
     ns.On("DB_READY", function(db)
         if not db.persistHistory then
             db.history = nil
@@ -128,7 +128,7 @@ if ns.On and ns.RegisterEvent then
         for _, msg in ipairs(History.Restore(db.history)) do ns.store:Add(msg) end
     end)
 
-    -- BattleTag -> (bnID, nome |K) dos amigos desta sessão.
+    -- BattleTag -> (bnID, |K name) of this session's friends.
     local function friendLookup()
         local map = {}
         local count = type(BNGetNumFriends) == "function" and (BNGetNumFriends()) or 0
@@ -147,8 +147,8 @@ if ns.On and ns.RegisterEvent then
         end
     end
 
-    -- A lista de amigos do Battle.net chega depois do login: tenta religar
-    -- quando ela muda, até não sobrar nada pendente.
+    -- The Battle.net friend list arrives after login: try relinking
+    -- whenever it changes, until nothing is left pending.
     local pending = true
     local function relink()
         if not pending or not ns.store then return end

@@ -1,4 +1,4 @@
--- Locales/frFR.lua - Français
+-- Locales/frFR.lua - French
 local _, ns = ...
 ns.LocaleStrings.frFR = {
     TITLE = "Chat Bubbles",

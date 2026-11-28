@@ -1,16 +1,16 @@
 -- UI/Rows/Common.lua
--- Peças compartilhadas pelas linhas da lista: registro de tipos de linha,
--- fontes, medição de texto, fundo 9-slice, cores (classe e tipo de chat),
--- rótulos e horário. Arquivo extra em relação à estrutura proposta: evita
--- repetir isso em cada UI/Rows/*.lua.
+-- Pieces shared by the list rows: row type registry,
+-- fonts, text measuring, 9-slice backgrounds, colors (class and chat type),
+-- labels and time. Kept in its own file to avoid
+-- repeating this in every UI/Rows/*.lua.
 --
--- Contrato de um tipo de linha (Rows.Register):
---   template            nome do template XML (pool do ScrollBox)
---   Measure(item, w)    altura da linha para a largura w; guarda o layout
---                       calculado em item._layout (cache por largura)
---   Init(frame, item)   desenha o item no frame (frame reaproveitado)
--- Medir é o único trabalho pesado, e só acontece quando o ScrollBox pede a
--- altura do item; o resultado fica em cache até a largura mudar.
+-- Contract of a row type (Rows.Register):
+--   template            XML template name (ScrollBox pool)
+--   Measure(item, w)    row height for width w; stores the computed
+--                       layout in item._layout (cached per width)
+--   Init(frame, item)   draws the item in the frame (reused frame)
+-- Measuring is the only heavy work, and only happens when the ScrollBox asks for
+-- the item's height; the result is cached until the width changes.
 
 local _, ns = ...
 local Compat, Config, Message = ns.Compat, ns.Config, ns.Message
@@ -31,12 +31,12 @@ function Rows.Get(kind)
 end
 
 ------------------------------------------------------------------------
--- Fontes
+-- Fonts
 ------------------------------------------------------------------------
 local gameFont
 local MODERN_FONT = "Interface\\AddOns\\" .. ns.name .. "\\Media\\Fonts\\Lato-Regular.ttf"
 
--- Fonte do jogo (reserva): a do chat, ou a padrão do cliente.
+-- Game font (fallback): the chat's, or the client's default.
 local function gameFontPath()
     if not gameFont then
         local path = ChatFontNormal and ChatFontNormal:GetFont()
@@ -45,10 +45,10 @@ local function gameFontPath()
     return gameFont
 end
 
--- Lato (OFL, Media/Fonts) cobre o alfabeto latino com acentos; para nomes
--- com outros alfabetos, a opção "Fonte moderna" volta para a do jogo.
--- Idiomas cujo alfabeto a Lato não tem (cirílico, coreano, chinês): aí a
--- interface e as mensagens sempre usam a fonte do jogo.
+-- Lato (OFL, Media/Fonts) covers the Latin alphabet with accents; for names
+-- in other alphabets, the "Modern font" option goes back to the game's.
+-- Languages whose alphabet Lato lacks (Cyrillic, Korean, Chinese): there the
+-- interface and the messages always use the game font.
 local NO_LATO = { ruRU = true, koKR = true, zhCN = true, zhTW = true }
 local clientLocale = type(GetLocale) == "function" and GetLocale() or "enUS"
 
@@ -64,29 +64,29 @@ function Rows.FontSize(delta)
 end
 
 ------------------------------------------------------------------------
--- Outros alfabetos (coreano, chinês, cirílico)
+-- Other alphabets (Korean, Chinese, Cyrillic)
 --
--- Uma FontString com um arquivo fixo (SetFont) não troca de fonte por
--- alfabeto: letras que o arquivo não tem viram quadrados. O chat da
--- Blizzard usa uma "família" (CreateFontFamily): um arquivo por alfabeto, e
--- o jogo escolhe por letra.
+-- A FontString with a fixed file (SetFont) does not switch fonts per
+-- alphabet: letters the file lacks become squares. Blizzard's chat
+-- uses a "family" (CreateFontFamily): one file per alphabet, and
+-- the game picks per letter.
 --
--- A Lato NUNCA entra numa família: com ela dentro de uma família o cliente
--- do WoW Forever fechou sozinho (crash nativo no /cb native, com o caminho
--- da Lato nos registradores). Por isso:
---   * texto só com letras latinas -> Lato (ou a fonte do jogo), SetFont;
---   * texto com coreano, chinês ou cirílico (ou secreto, que não dá para
---     inspecionar) -> família montada só com as fontes do próprio jogo.
+-- Lato NEVER goes into a family: with it inside a family the WoW Forever
+-- client closed on its own (native crash on /cb native, with the Lato
+-- path in the registers). So:
+--   * text with Latin letters only -> Lato (or the game font), plain font object;
+--   * text with Korean, Chinese or Cyrillic (or secret, which cannot be
+--     inspected) -> a family built only from the game's own fonts.
 ------------------------------------------------------------------------
 local ALPHABETS = {
-    -- alfabeto -> arquivo de reserva, se a família da Blizzard não informar
+    -- alphabet -> fallback file, if Blizzard's family does not report one
     korean = "Fonts\\2002.TTF",
     simplifiedchinese = "Fonts\\ARKai_T.ttf",
     traditionalchinese = "Fonts\\blei00d.TTF",
     russian = "Fonts\\FRIZQT___CYR.TTF",
 }
 
--- Arquivo que o chat da Blizzard usa para um alfabeto, neste cliente.
+-- File Blizzard's chat uses for an alphabet, on this client.
 local blizzardFiles = {}
 local function blizzardFile(alphabet)
     if blizzardFiles[alphabet] == nil then
@@ -101,8 +101,8 @@ local function blizzardFile(alphabet)
     return blizzardFiles[alphabet] or nil
 end
 
--- Bytes iniciais UTF-8 de cirílico (D0-D3), jamo/hangul e CJK (E1, E3-ED).
--- E2 (pontuação como “ ” …) fica de fora: a Lato tem.
+-- UTF-8 lead bytes of Cyrillic (D0-D3), jamo/hangul and CJK (E1, E3-ED).
+-- E2 (punctuation such as “ ” …) is left out: Lato has it.
 local OTHER_SCRIPT = "[\208-\211\225\227-\237]"
 
 function Rows.NeedsGameFamily(text)
@@ -113,7 +113,7 @@ end
 
 local families = {}
 
--- Família só com as fontes do jogo, para um tamanho; nil sem a API.
+-- Family with only the game's fonts, for one size; nil without the API.
 local function gameFamily(size)
     if families[size] ~= nil then return families[size] or nil end
     families[size] = false
@@ -130,7 +130,7 @@ local function gameFamily(size)
     return families[size] or nil
 end
 
--- A Lato carregou? (addon instalado sem a pasta Fonts -> não)
+-- Did Lato load? (addon installed without the Fonts folder -> no)
 local latoOK
 local function latoLoads()
     if latoOK == nil then
@@ -141,8 +141,8 @@ local function latoLoads()
     return latoOK
 end
 
--- Objeto de fonte simples (um arquivo só) por arquivo e tamanho: o jeito
--- comum de um addon usar fonte própria. A Lato só entra assim.
+-- Plain font object (a single file) per file and size: the usual
+-- way for an addon to use its own font. Lato only goes in this way.
 local plainFonts = {}
 local function plainFont(size)
     local path = Rows.FontPath()
@@ -164,11 +164,11 @@ local function plainFont(size)
     return f or nil, path
 end
 
--- Aplica a fonte do addon, SEMPRE por objeto de fonte (SetFontObject):
--- uma fonte aplicada direto com SetFont tem prioridade sobre qualquer
--- objeto aplicado depois e impediria a troca para a família do jogo.
--- Com `text`, escolhe pelo conteúdo: outro alfabeto -> família do jogo;
--- senão a Lato (ou a fonte do jogo, se a opção estiver desligada).
+-- Applies the addon font, ALWAYS through a font object (SetFontObject):
+-- a font applied directly with SetFont takes priority over any
+-- object applied later and would prevent switching to the game family.
+-- With `text`, picks by content: another alphabet -> game family;
+-- otherwise Lato (or the game font, if the option is off).
 function Rows.SetFont(fs, delta, text)
     local size = Rows.FontSize(delta)
     local obj = text ~= nil and Rows.NeedsGameFamily(text) and gameFamily(size) or nil
@@ -177,7 +177,7 @@ function Rows.SetFont(fs, delta, text)
     if obj and fs.SetFontObject then
         fs:SetFontObject(obj)
     else
-        -- cliente sem CreateFont: arquivo direto, como antes
+        -- client without CreateFont: the file directly, as before
         local ok = fs:SetFont(path or Rows.FontPath(), size, "")
         if ok == false then fs:SetFont(gameFontPath(), size, "") end
     end
@@ -185,18 +185,18 @@ function Rows.SetFont(fs, delta, text)
     fs:SetShadowColor(0, 0, 0, 0.5)
 end
 
--- Sombra forte, como a do chat da Blizzard, para texto que fica direto
--- sobre o cenário (linhas simples, emotes, abas): com o fundo translúcido
--- do tema Moderno, a sombra leve some em cenários claros. Chame depois de
--- Rows.SetFont (que volta a sombra leve).
+-- Strong shadow, like Blizzard's chat, for text drawn straight
+-- over the scenery (plain lines, emotes, tabs): with the translucent background
+-- of the Moderno theme, a light shadow disappears on bright scenery. Call after
+-- Rows.SetFont (which restores the light shadow).
 function Rows.StrongShadow(fs)
     fs:SetShadowOffset(1, -1)
     fs:SetShadowColor(0, 0, 0, 1)
 end
 
--- Versão das fontes: sobe quando o tamanho muda nas opções. Cada container
--- guarda as FontStrings que criou e reaplica as fontes ao ser reusado
--- (Rows.EnsureFonts), sem precisar recriar os frames.
+-- Font version: goes up when the size changes in the options. Each container
+-- keeps the FontStrings it created and reapplies the fonts when reused
+-- (Rows.EnsureFonts), without recreating the frames.
 Rows.fontVersion = 1
 
 function Rows.BumpFonts()
@@ -211,7 +211,7 @@ function Rows.EnsureFonts(container)
     container._cbFontVersion = Rows.fontVersion
 end
 
--- Cria uma FontString já configurada (e registrada no container).
+-- Creates an already configured FontString (registered in the container).
 function Rows.FontString(parent, delta, justify)
     local fs = parent:CreateFontString(nil, "ARTWORK")
     Rows.SetFont(fs, delta)
@@ -226,11 +226,11 @@ function Rows.FontString(parent, delta, justify)
 end
 
 ------------------------------------------------------------------------
--- Medição de texto: uma FontString escondida (alpha 0, fora da tela).
+-- Text measuring: a hidden FontString (alpha 0, off screen).
 ------------------------------------------------------------------------
 local measureFS, measureKey
 
--- GetUnboundedStringWidth = largura do texto sem quebra (retail moderno).
+-- GetUnboundedStringWidth = text width without wrapping (modern retail).
 local function unbounded(fs)
     if fs.GetUnboundedStringWidth then return fs:GetUnboundedStringWidth() end
     return fs:GetStringWidth()
@@ -254,7 +254,7 @@ local function measurer(delta, text)
     return measureFS
 end
 
--- Largura e altura do texto quebrado em maxWidth.
+-- Width and height of the text wrapped at maxWidth.
 function Rows.Measure(text, delta, maxWidth)
     local fs = measurer(delta, text)
     fs:SetWidth(maxWidth)
@@ -264,26 +264,26 @@ function Rows.Measure(text, delta, maxWidth)
     return math.min(w, maxWidth), h
 end
 
--- Medição à prova de valor secreto: o texto pode ser secreto (exibido como
--- chegou) e as medidas devolvidas também. Retorna w, h ou nil se não deu
--- para medir; quem chama usa uma altura fixa e limita as linhas.
+-- Secret-proof measuring: the text may be secret (shown as it
+-- came) and so may the returned sizes. Returns w, h or nil if it could not
+-- measure; the caller uses a fixed height and limits the lines.
 function Rows.SafeMeasure(text, delta, maxWidth)
     local ok, w, h = pcall(Rows.Measure, text, delta, maxWidth)
     if not ok or Compat.AnySecret(w, h) or type(w) ~= "number" or type(h) ~= "number" then
-        -- limpa a FontString de medição para o próximo uso
+        -- clears the measuring FontString for the next use
         pcall(measurer(delta).SetText, measurer(delta), "")
         return nil
     end
     return w, h
 end
 
--- SetText que nunca derruba a linha: se o valor (secreto) não puder ser
--- exibido, mostra o texto de reserva.
+-- SetText that never breaks the row: if the (secret) value cannot be
+-- shown, shows the fallback text.
 function Rows.SafeSetText(fs, text, fallback)
     if not pcall(fs.SetText, fs, text) then fs:SetText(fallback or "") end
 end
 
--- Largura de um texto de uma linha (nome, etiqueta, horário).
+-- Width of a single-line text (name, tag, time).
 function Rows.TextWidth(text, delta)
     local fs = measurer(delta, text)
     fs:SetWidth(2000)
@@ -291,7 +291,7 @@ function Rows.TextWidth(text, delta)
     return math.ceil(unbounded(fs)) + 1
 end
 
--- Altura de uma linha de texto no tamanho dado.
+-- Height of one line of text at the given size.
 function Rows.LineHeight(delta)
     local fs = measurer(delta)
     fs:SetWidth(2000)
@@ -300,14 +300,14 @@ function Rows.LineHeight(delta)
 end
 
 ------------------------------------------------------------------------
--- Fundo arredondado (9-slice). Sem SetTextureSliceMargins no cliente, cai
--- para um retângulo liso.
+-- Rounded background (9-slice). Without SetTextureSliceMargins in the client,
+-- falls back to a plain rectangle.
 ------------------------------------------------------------------------
--- tiled = true repete as bordas em vez de esticar (borda tracejada).
+-- tiled = true repeats the edges instead of stretching (dashed border).
 function Rows.Background(parent, file, margin, layer, tiled)
     local tex = parent:CreateTexture(nil, layer or "BACKGROUND")
     if tex.SetTextureSliceMargins then
-        -- A extensão é obrigatória: sem ela o jogo só procura .blp/.tga.
+        -- The extension is required: without it the game only looks for .blp/.tga.
         tex:SetTexture(Rows.MEDIA .. file .. ".png")
         tex:SetTextureSliceMargins(margin, margin, margin, margin)
         if tex.SetTextureSliceMode then
@@ -316,17 +316,17 @@ function Rows.Background(parent, file, margin, layer, tiled)
             tex:SetTextureSliceMode(mode)
         end
     elseif tiled then
-        tex:SetColorTexture(0, 0, 0, 0)   -- sem 9-slice, sem borda tracejada
+        tex:SetColorTexture(0, 0, 0, 0)   -- no 9-slice, no dashed border
     else
         tex:SetColorTexture(1, 1, 1, 1)
     end
     return tex
 end
 
--- Textura de um PAPEL (bubble, window, tab, pill...): o arquivo e a forma
--- vêm do tema atual (Core/Themes.lua) e são trocados na hora ao mudar de
--- tema (Rows.ApplyTheme). Use no lugar de Rows.Background para tudo que o
--- tema desenha.
+-- Texture of a ROLE (bubble, window, tab, pill...): the file and the shape
+-- come from the current theme (Core/Themes.lua) and are swapped right away on a theme
+-- change (Rows.ApplyTheme). Use it instead of Rows.Background for everything the
+-- theme draws.
 local themed = setmetatable({}, { __mode = "k" })
 
 local function applyRole(tex)
@@ -346,8 +346,8 @@ local function applyRole(tex)
     end
 end
 
-function Rows.Themed(parent, role, layer)
-    local tex = parent:CreateTexture(nil, layer or "BACKGROUND")
+function Rows.Themed(parent, role, layer, sublevel)
+    local tex = parent:CreateTexture(nil, layer or "BACKGROUND", nil, sublevel or 0)
     tex.cbRole = role
     themed[tex] = true
     applyRole(tex)
@@ -364,13 +364,13 @@ function Rows.Paint(tex, color, alphaMul)
 end
 
 ------------------------------------------------------------------------
--- Cores
+-- Colors
 ------------------------------------------------------------------------
 local classCache, classCacheSize = {}, 0
 
--- Cor da classe a partir do GUID, ou nil se ainda não dá para saber.
--- Só guardamos acertos: GetPlayerInfoByGUID pode responder nil antes de o
--- jogo ter os dados do personagem, e uma nova tentativa depois funciona.
+-- Class color from the GUID, or nil if it cannot be known yet.
+-- We only cache hits: GetPlayerInfoByGUID may answer nil before the
+-- game has the character's data, and a later retry works.
 function Rows.ClassColor(guid)
     if not guid then return nil end
     local cached = classCache[guid]
@@ -391,7 +391,7 @@ function Rows.ClassColor(guid)
     return cached
 end
 
--- Cor do tipo de chat: a da própria linha (veio do AddMessage) ou ChatTypeInfo.
+-- Chat type color: the line's own (from AddMessage) or ChatTypeInfo.
 function Rows.TypeColor(msg)
     if msg.r then return { msg.r, msg.g, msg.b, 1 } end
     local key = msg.chatType
@@ -407,12 +407,12 @@ function Rows.Hex(color)
 end
 
 ------------------------------------------------------------------------
--- Textos
+-- Texts
 ------------------------------------------------------------------------
 function Rows.Label(msg)
     if msg.isNPC then return L.LABEL_NPC end
     if msg.chatType == "CHANNEL" then
-        -- O jogo manda "Geral - Ventobravo": a etiqueta fica só com "Geral".
+        -- The game sends "Geral - Ventobravo": the tag keeps only "Geral".
         local name = msg.channelName and (string.match(msg.channelName, "^(.-) %- ") or msg.channelName)
         if msg.channelIndex and name then
             return msg.channelIndex .. ". " .. name
@@ -426,7 +426,7 @@ function Rows.TimeText(msg)
     return msg.time and date("%H:%M", msg.time) or ""
 end
 
--- Nome sem o reino quando o reino é o nosso (Ambiguate faz isso).
+-- Name without the realm when the realm is ours (Ambiguate does that).
 function Rows.ShortName(name)
     if type(Ambiguate) == "function" then
         local ok, short = pcall(Ambiguate, name, "none")
@@ -435,11 +435,11 @@ function Rows.ShortName(name)
     return name
 end
 
--- Nome de amigo Battle.net em texto comum. O evento traz o nome como um
--- código protegido (|K...|k) que o jogo desenha como o nome real, mas que
--- não dá para medir: o balão calculava a largura errada e nome e etiqueta
--- se sobrepunham. Usamos o personagem em que o amigo está no WoW, senão a
--- BattleTag sem o "#1234", senão "Battle.net".
+-- Battle.net friend name as plain text. The event carries the name as a
+-- protected code (|K...|k) that the game draws as the real name, but that
+-- cannot be measured: the bubble computed the wrong width and the name and tag
+-- overlapped. We use the friend's current WoW character, else the
+-- BattleTag without the "#1234", else "Battle.net".
 local function plain(v)
     return type(v) == "string" and not Compat.IsSecret(v) and v ~= "" and v or nil
 end
@@ -465,8 +465,8 @@ local function battleNetName(bnID)
     return nil
 end
 
--- BattleTag de um amigo Battle.net (estável entre sessões, ao contrário do
--- nome |K...|k e do id). Usada nos filtros de conversa.
+-- BattleTag of a Battle.net friend (stable across sessions, unlike the
+-- |K...|k name and the id). Used in the conversation filters.
 function Rows.BattleNetTag(bnID)
     if not bnID then return nil end
     if C_BattleNet and C_BattleNet.GetAccountInfoByID then
@@ -487,7 +487,7 @@ function Rows.BattleNetName(bnID)
     return bnID and battleNetName(bnID) or nil
 end
 
--- Nome para exibir (sem reino quando é o nosso; Battle.net em texto comum).
+-- Display name (no realm when it is ours; Battle.net as plain text).
 function Rows.DisplayName(name, bnID)
     if type(name) == "string" and not Compat.IsSecret(name) and string.find(name, "|K", 1, true) then
         return (bnID and battleNetName(bnID)) or L.LABEL_BN_WHISPER or "Battle.net"
@@ -495,16 +495,16 @@ function Rows.DisplayName(name, bnID)
     return Rows.ShortName(name)
 end
 
--- Nome colorido e clicável (menu de jogador / sussurro). O link continua
--- com o nome original (o código |K) para o clique funcionar.
+-- Colored, clickable name (player menu / whisper). The link keeps
+-- the original name (the |K code) so the click works.
 function Rows.SenderMarkup(msg, color)
     local display = Rows.Hex(color) .. Rows.DisplayName(msg.sender, msg.bnSenderID) .. "|r"
     return Message.PlayerLink(msg, display) or display
 end
 
--- Espaço extra em cima de uma linha sem balão (linha simples, emote) que
--- vem logo depois de um balão ou da faixa de chefe; Timeline marca o tipo
--- do item acima em item.prevKind.
+-- Extra space above a row without a bubble (plain line, emote) that
+-- comes right after a bubble or a boss banner; Timeline marks the kind
+-- of the item above in item.prevKind.
 local BLOCK_KINDS = { BUBBLE = true, SECRET = true, BOSS = true }
 local AFTER_BLOCK = 4
 
@@ -512,12 +512,12 @@ function Rows.ExtraTop(item)
     return BLOCK_KINDS[item.prevKind or ""] and AFTER_BLOCK or 0
 end
 
--- Largura máxima do balão (fração da lista), das opções.
+-- Maximum bubble width (fraction of the list), from the options.
 function Rows.BubbleRatio()
     return (ns.db and ns.db.appearance.bubbleWidth) or LAYOUT.bubbleMaxRatio
 end
 
--- Largura da lista disponível para as linhas.
+-- List width available to the rows.
 function Rows.ContentWidth(listWidth)
     return listWidth - LAYOUT.listPadLeft - LAYOUT.listPadRight
 end

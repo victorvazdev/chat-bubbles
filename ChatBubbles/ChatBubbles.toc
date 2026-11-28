@@ -7,8 +7,8 @@
 ## Version: 1.0.0
 ## SavedVariables: ChatBubblesDB
 
-# Ordem importa: Init cria o namespace e o despachante de eventos;
-# os demais módulos só se registram nele. A ativação acontece em PLAYER_LOGIN.
+# Order matters: Init creates the namespace and the event dispatcher;
+# the other modules only register with it. Activation happens on PLAYER_LOGIN.
 Core\Init.lua
 Core\Compat.lua
 Core\Config.lua

@@ -1,13 +1,13 @@
 -- UI/CombatLog.lua
--- Aba "Combate": mostra a janela de registro de combate da Blizzard
--- (ChatFrame2, com a barra de filtros CombatLogQuickButtonFrame_Custom)
--- dentro do corpo do nosso frame.
+-- "Combat" tab: shows Blizzard's combat log window
+-- (ChatFrame2, with the CombatLogQuickButtonFrame_Custom filter bar)
+-- inside our frame's body.
 --
--- O registro de combate não passa pela nossa lista (o volume é enorme e ele
--- tem filtros próprios): os frames ORIGINAIS são reparentados para cá
--- enquanto a aba está aberta, como a caixa de digitação e a barra lateral.
--- Ao sair da aba (ou com /cb native) tudo volta ao lugar e o chat nativo
--- volta a escondê-los.
+-- The combat log does not go through our list (the volume is huge and it
+-- has its own filters): the ORIGINAL frames are reparented here
+-- while the tab is open, like the input box and the side bar.
+-- When leaving the tab (or with /cb native) everything goes back and the native
+-- chat hides them again.
 
 local _, ns = ...
 local Compat = ns.Compat
@@ -22,7 +22,7 @@ local container
 local owned = {}        -- frame -> { parent, points, strata, level, shown }
 local hooked = {}
 local active = false
-local busy = 0          -- > 0 enquanto nós mesmos mexemos (hooks ignoram)
+local busy = 0          -- > 0 while we ourselves are changing things (hooks ignore it)
 
 local function quietly(fn, ...)
     busy = busy + 1
@@ -42,7 +42,7 @@ function CombatLog.Available()
     return logFrame() ~= nil
 end
 
--- O registro de combate é um addon da Blizzard carregado sob demanda.
+-- The combat log is a Blizzard addon loaded on demand.
 local function ensureLoaded()
     if quickBar() then return end
     local load = Compat.Resolve("C_AddOns.LoadAddOn", "LoadAddOn")
@@ -72,8 +72,8 @@ end
 local function installHooks(f)
     if hooked[f] then return end
     hooked[f] = true
-    -- O dock da Blizzard reposiciona/esconde a janela (ela não é a janela
-    -- selecionada do dock); enquanto a aba estiver aberta, devolvemos.
+    -- Blizzard's dock repositions/hides the window (it is not the dock's
+    -- selected window); while the tab is open, we put it back.
     hooksecurefunc(f, "SetPoint", function()
         if active and owned[f] and busy == 0 then layout() end
     end)
@@ -94,7 +94,7 @@ end
 
 local function adopt(f)
     if not f or owned[f] then return end
-    -- escondido pelo chat nativo: o pai original está lá
+    -- hidden by the native chat: the original parent is stored there
     local info = ns.NativeChat.Unstash(f)
     local points = {}
     for i = 1, f:GetNumPoints() do points[i] = { f:GetPoint(i) } end
@@ -131,7 +131,7 @@ local function create()
     container:SetAllPoints(main.body)
     container:SetFrameLevel(main.body:GetFrameLevel() + 10)
     container:Hide()
-    -- arrastar e roda do mouse ficam com a janela da Blizzard
+    -- dragging and the mouse wheel stay with Blizzard's window
 end
 
 function CombatLog.Show()
@@ -156,11 +156,11 @@ function CombatLog.Hide()
         owned[e[1]] = nil
     end
     if container then container:Hide() end
-    -- de volta ao esconderijo do chat nativo
+    -- back into the native chat's hiding place
     if ns.NativeChat.IsHidden() then ns.NativeChat.Apply() end
 end
 
--- Chamado pelas abas a cada troca.
+-- Called by the tabs on every switch.
 function CombatLog.OnTab(tab)
     if tab == CombatLog.TAB then CombatLog.Show() else CombatLog.Hide() end
 end
@@ -173,7 +173,7 @@ ns.On("NATIVE_TOGGLED", function(nativeShown)
     end
 end)
 
--- Aba salva era Combate: abre depois que tudo está montado.
+-- Saved tab was Combat: open it once everything is built.
 ns.On("ENABLE", function()
     if ns.store.activeTab == CombatLog.TAB then
         C_Timer.After(0, function() CombatLog.OnTab(ns.store.activeTab) end)

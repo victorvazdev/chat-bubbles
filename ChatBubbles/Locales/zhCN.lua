@@ -1,4 +1,4 @@
--- Locales/zhCN.lua - 简体中文
+-- Locales/zhCN.lua - Simplified Chinese
 local _, ns = ...
 ns.LocaleStrings.zhCN = {
     TITLE = "Chat Bubbles",

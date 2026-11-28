@@ -1,11 +1,11 @@
 -- Ingest/TestMessages.lua
--- /cb test: mensagens de exemplo de todos os tipos, inclusive NPC, emote de
--- chefe e uma SIMULAÇÃO de valor secreto. Entram direto no store (não vão
--- para o chat nativo nem para outros addons). Build é Lua pura.
+-- /cb test: sample messages of every kind, including NPC, boss
+-- emote and a SIMULATED secret value. They go straight into the store (not
+-- to the native chat nor to other addons). Build is pure Lua.
 --
--- A simulação de valor secreto não usa um valor secreto de verdade (addons
--- não conseguem criar um): é um registro marcado secret = true com a linha
--- formatada em raw, que segue o mesmo caminho de desenho do caso real.
+-- The secret value simulation does not use a real secret value (addons
+-- cannot create one): it is a record marked secret = true with the
+-- formatted line in raw, which follows the same drawing path as the real case.
 
 local _, ns = ...
 local Config, Message = ns.Config, ns.Message
@@ -24,7 +24,7 @@ end
 function TestMessages.Build(now, ctx, color)
     color = color or function() return 1, 1, 1 end
     local out = {}
-    local t = now - 600   -- ~20 mensagens com 10–20 s entre elas, terminando antes de agora
+    local t = now - 600   -- ~20 messages 10–20 s apart, ending before now
 
     local function event(ev, text, sender, extra, dt)
         t = t + (dt or 20)
@@ -48,7 +48,7 @@ function TestMessages.Build(now, ctx, color)
     event("CHAT_MSG_GUILD", "Alguém pra raid hoje às 21h? Falta healer.", "Thalyria")
     event("CHAT_MSG_GUILD", "Eu vou! Levo meu paladino.", me, { [12] = ctx.playerGUID })
     event("CHAT_MSG_GUILD", "Olha o que caiu agora: " .. link, "Brokkar")
-    event("CHAT_MSG_GUILD", "Ainda nem acredito.", "Brokkar", nil, 15)  -- agrupada
+    event("CHAT_MSG_GUILD", "Ainda nem acredito.", "Brokkar", nil, 15)  -- grouped
     plain("Brokkar recebeu a conquista |cffffff00|Hachievement:2136:0:0:0:0:0:0:0:0|h[Glória do Herói]|h|r!",
         1, 1, 0, "CHAT_MSG_GUILD_ACHIEVEMENT")
     plain("|cff4fc3f7[MeuAddon]|r Configurações carregadas.", 1, 1, 1, nil)
@@ -66,7 +66,7 @@ function TestMessages.Build(now, ctx, color)
     event("CHAT_MSG_RAID_WARNING", "Todos fora do fogo!", "Kael")
     event("CHAT_MSG_PARTY", "Puxo em 3.", "Kael")
 
-    -- Simulação de valor secreto (combate)
+    -- Secret value simulation (combat)
     t = t + 15
     out[#out + 1] = {
         test = true, secret = true, kind = KIND.SECRET,
@@ -77,7 +77,7 @@ function TestMessages.Build(now, ctx, color)
     return out
 end
 
--- Injeta no store do jogo.
+-- Injects into the game's store.
 function TestMessages.Inject()
     local ctx = {
         playerName = UnitName("player"),

@@ -1,27 +1,27 @@
 -- UI/Fade.lua
--- Fade de inatividade (opcional, desligado por padrão): sem interação por
--- `fadeDelay` segundos, o frame vai para `fadeAlpha`. Volta a 100% com o
--- mouse em cima, a caixa de digitação aberta ou uma mensagem nova.
+-- Idle fade (optional, off by default): with no interaction for
+-- `fadeDelay` seconds, the frame goes to `fadeAlpha`. It goes back to 100% with the
+-- mouse over it, the input box open or a new message.
 --
--- Usamos um OnUpdate próprio, não UIFrameFadeIn/Out: essas funções da
--- Blizzard guardam os frames numa tabela global compartilhada, e mexer nela
--- a partir de addon é uma fonte conhecida de taint.
--- Fade.Target é Lua pura (testada); o resto só roda no jogo.
+-- We use our own OnUpdate, not UIFrameFadeIn/Out: those Blizzard
+-- functions keep frames in a shared global table, and touching it
+-- from an addon is a known source of taint.
+-- Fade.Target is pure Lua (tested); the rest only runs in game.
 
 local _, ns = ...
 
 local Fade = {}
 ns.Fade = Fade
 
--- Alpha desejado agora.
--- opts: { enabled, alpha, delay }; engaged: mouse em cima / digitando.
+-- Desired alpha right now.
+-- opts: { enabled, alpha, delay }; engaged: mouse over it / typing.
 function Fade.Target(now, lastActive, opts, engaged)
     if not opts.enabled or engaged then return 1 end
     if now - lastActive < opts.delay then return 1 end
     return opts.alpha
 end
 
--- Um passo da animação em direção ao alvo (velocidade = alpha por segundo).
+-- One animation step toward the target (speed = alpha per second).
 function Fade.Step(current, target, elapsed, speed)
     local delta = speed * elapsed
     if current < target then return math.min(target, current + delta) end
@@ -30,7 +30,7 @@ function Fade.Step(current, target, elapsed, speed)
 end
 
 ------------------------------------------------------------------------
--- No jogo
+-- In game
 ------------------------------------------------------------------------
 if ns.On then
     local FADE_OUT_SPEED, FADE_IN_SPEED = 1.5, 6
@@ -63,7 +63,7 @@ if ns.On then
         local new = Fade.Step(current, target, acc, speed)
         if new ~= current then frame:SetAlpha(new) end
         acc = 0
-        -- Desligado e já opaco: para de rodar até a opção mudar.
+        -- Off and already opaque: stops running until the option changes.
         if not db.fadeWhenIdle and new >= 1 then driver:SetScript("OnUpdate", nil) end
     end
 

@@ -1,18 +1,18 @@
 -- UI/NativeChat.lua
--- Esconde e restaura o chat nativo sem destruí-lo.
+-- Hides and restores the native chat without destroying it.
 --
--- Técnica: reparentar os frames para um "hider" (frame sempre oculto).
---   * Não chamamos Hide(): a Blizzard chama Show() nos chat frames e abas em
---     vários pontos (dock, abas, janelas temporárias de sussurro); brigar com
---     isso exige hook em Show e gera loops Show/Hide.
---   * Não usamos só alpha 0: o frame continua recebendo mouse (hyperlinks
---     invisíveis clicáveis) e o fade das abas da Blizzard mexe no alpha.
---   * Com o pai oculto, IsShown() continua true para o código da Blizzard,
---     IsVisible() fica false, nada é desenhado nem recebe clique. Eventos e
---     AddMessage continuam funcionando normalmente (o histórico fica no frame).
---   * SetParent não substitui nenhuma função da Blizzard, então não espalha
---     taint em código seguro. Frames protegidos (se houver) vão pela fila de
---     combate. Restaurar é só devolver o pai original: funciona sem /reload.
+-- Technique: reparent the frames to a "hider" (an always hidden frame).
+--   * We do not call Hide(): Blizzard calls Show() on chat frames and tabs in
+--     many places (dock, tabs, temporary whisper windows); fighting
+--     that needs a hook on Show and causes Show/Hide loops.
+--   * We do not rely on alpha 0 alone: the frame keeps getting the mouse (invisible
+--     clickable hyperlinks) and Blizzard's tab fade changes the alpha.
+--   * With a hidden parent, IsShown() stays true for Blizzard's code,
+--     IsVisible() becomes false, nothing is drawn or clickable. Events and
+--     AddMessage keep working normally (the history stays in the frame).
+--   * SetParent replaces no Blizzard function, so it does not spread
+--     taint into secure code. Protected frames (if any) go through the combat
+--     queue. Restoring is just giving back the original parent: works without /reload.
 
 local _, ns = ...
 local Compat = ns.Compat
@@ -25,11 +25,11 @@ local hider = CreateFrame("Frame", nil, UIParent)
 hider:Hide()
 
 local saved = {}        -- frame -> { parent, strata, level }
-local hooked = {}       -- frame -> true (hook de SetParent já instalado)
-local active = false    -- chat nativo escondido?
+local hooked = {}       -- frame -> true (SetParent hook already installed)
+local active = false    -- native chat hidden?
 local restoring = false
 
--- Frames fixos, fora dos ChatFrameN.
+-- Fixed frames, outside the ChatFrameN.
 local STATIC_FRAMES = {
     "GeneralDockManager",
     "GeneralDockManagerOverflowButton",
@@ -42,7 +42,7 @@ local STATIC_FRAMES = {
     "CombatLogQuickButtonFrame_Custom",
 }
 
--- Frames de cada janela de chat. A EditBox é tratada por UI/EditBox.lua.
+-- Frames of each chat window. The EditBox is handled by UI/EditBox.lua.
 local PER_WINDOW_SUFFIXES = { "", "Tab", "ButtonFrame" }
 
 local function stash(frame)
@@ -61,8 +61,8 @@ local function stash(frame)
     }
     frame:SetParent(hider)
 
-    -- Se alguém (Blizzard ou addon) reparentar o frame enquanto estamos
-    -- ativos, guardamos o novo pai e devolvemos o frame ao hider.
+    -- If someone (Blizzard or an addon) reparents the frame while we are
+    -- active, we store the new parent and put the frame back in the hider.
     if not hooked[frame] then
         hooked[frame] = true
         hooksecurefunc(frame, "SetParent", function(f, parent)
@@ -77,8 +77,8 @@ local function stash(frame)
     end
 end
 
--- Lista dos nomes de janelas de chat existentes agora (inclui as temporárias
--- de sussurro, que ficam além de NUM_CHAT_WINDOWS).
+-- Names of the chat windows that exist now (includes the temporary
+-- whisper ones, which go beyond NUM_CHAT_WINDOWS).
 local function chatFrameNames()
     local names, seen = {}, {}
     local n = tonumber(NUM_CHAT_WINDOWS) or 10
@@ -98,7 +98,7 @@ local function chatFrameNames()
     return names
 end
 
--- Esconde tudo o que existe agora. Pode ser chamado várias vezes.
+-- Hides everything that exists now. Can be called many times.
 function NativeChat.Apply()
     if not active then return end
     for _, name in ipairs(STATIC_FRAMES) do
@@ -119,8 +119,8 @@ end
 function NativeChat.Restore()
     active = false
     if Compat.InCombat() then
-        -- Restaurar não depende do hider estar ativo; tentamos agora e
-        -- deixamos os protegidos para depois.
+        -- Restoring does not depend on the hider being active; we try now and
+        -- leave the protected ones for later.
         Compat.RunOutOfCombat("native-restore", function()
             if not active then NativeChat.Restore() end
         end)
@@ -135,13 +135,13 @@ function NativeChat.Restore()
         end
     end
     restoring = false
-    -- Pede ao dock para refazer o layout das abas, se a função existir.
+    -- Asks the dock to redo the tab layout, if the function exists.
     local dockUpdate = Compat.Resolve("FCF_DockUpdate")
     if dockUpdate then pcall(dockUpdate) end
 end
 
--- Entrega um frame escondido para outro módulo (a barra lateral): devolve
--- o pai/estrato originais e esquece o frame, sem reparentar.
+-- Hands a hidden frame to another module (the side bar): restores
+-- the original parent/strata and forgets the frame, without reparenting.
 function NativeChat.Unstash(frame)
     local info = saved[frame]
     saved[frame] = nil
@@ -152,7 +152,7 @@ function NativeChat.IsHidden()
     return active
 end
 
--- /cb native: alterna e persiste a escolha.
+-- /cb native: toggles and saves the choice.
 function NativeChat.Toggle()
     local db = ns.db
     db.hideNative = not db.hideNative
@@ -160,7 +160,7 @@ function NativeChat.Toggle()
     ns.Print(db.hideNative and L.NATIVE_HIDDEN or L.NATIVE_SHOWN)
 end
 
--- Liga/desliga o addon inteiro (nosso frame + EditBox + chat nativo).
+-- Turns the whole addon on/off (our frame + EditBox + native chat).
 function NativeChat.SetEnabled(enabled)
     if enabled then
         ns.EditBox.Attach()
@@ -174,8 +174,8 @@ function NativeChat.SetEnabled(enabled)
     ns.Fire("NATIVE_TOGGLED", not enabled)
 end
 
--- Janelas novas (sussurro temporário, "Nova janela") são criadas depois do
--- login: escondemos assim que a Blizzard termina de montá-las.
+-- New windows (temporary whisper, "New Window") are created after
+-- login: we hide them as soon as Blizzard finishes building them.
 local function hookWindowCreation()
     for _, fname in ipairs({ "FCF_OpenTemporaryWindow", "FCF_OpenNewWindow", "FCF_DockFrame" }) do
         if type(_G[fname]) == "function" then
@@ -186,8 +186,8 @@ local function hookWindowCreation()
     end
 end
 
--- Outros addons que também substituem o chat. Com dois ativos, os dois
--- aparecem; avisamos uma vez (por SavedVariables) como ficar com um só.
+-- Other addons that also replace the chat. With both active, both
+-- show; we explain once (via SavedVariables) how to keep only one.
 local OTHER_CHATS = {
     { addon = "EllesmereUIChat", key = "NOTICE_ELLESMERE" },
 }

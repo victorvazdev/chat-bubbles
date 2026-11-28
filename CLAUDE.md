@@ -2,7 +2,7 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
-Addon **Chat Bubbles** para **World of Warcraft Forever** (cliente da família retail, `## Interface: 16001`, build 16000–16999): substitui visualmente o chat por balões estilo WhatsApp. O usuário fala português; código, comentários e mensagens de commit/README são em português (pt-BR).
+Addon **Chat Bubbles** para **World of Warcraft Forever** (cliente da família retail, `## Interface: 16001`, build 16000–16999): substitui visualmente o chat por balões estilo mensageiro. O usuário fala português; mensagens de commit, `docs/` e textos de teste (`describe`/`it`) são em português (pt-BR), mas **comentários no código e o README são em inglês** (Lua, Python, shell, XML, `.toc`). O README fica na raiz do repositório.
 
 ## Comandos
 
@@ -71,4 +71,4 @@ Ordem de carga e de eventos importa: veja `ChatBubbles.toc`. Ciclo de vida em `C
 ## Outros
 
 - `Media/` é gerado por `tools/make_media.py` (inclui `Logo.png`); prévias de tema em `Media/Themes/` são prints do usuário. Lato (OFL) em `Media/Fonts/` com aviso em `THIRD_PARTY_NOTICES`.
-- Repositório git em https://github.com/victorvazdev/chat-bubbles (branch `main`). Ideias de WhisperMessenger e EllesmereUI foram usadas sem copiar código (créditos no README); se um dia copiar código MIT, registre em `THIRD_PARTY_NOTICES`.
+- Repositório git em https://github.com/victorvazdev/chat-bubbles (branch `main`). Ideias de WhisperMessenger e EllesmereUI foram usadas sem copiar código (sem créditos no README nem na página do CurseForge, por escolha do usuário); se um dia copiar código MIT, registre em `THIRD_PARTY_NOTICES`.

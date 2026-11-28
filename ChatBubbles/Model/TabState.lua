@@ -1,9 +1,9 @@
 -- Model/TabState.lua
--- Regras das abas que não dependem de frames (Lua pura):
---   * memória de rolagem por aba: ao sair, guarda "no fim" ou a posição;
---     ao voltar, restaura. Aba nunca visitada abre no fim.
---   * selo de não lidas e destaque (sussurro novo destaca a aba).
---   * distribuição da largura da barra entre as abas.
+-- Tab rules that do not depend on frames (pure Lua):
+--   * scroll memory per tab: on leaving, stores "at the end" or the position;
+--     on returning, restores it. A tab never visited opens at the end.
+--   * unread badge and highlight (a new whisper highlights the tab).
+--   * splitting the bar width among the tabs.
 
 local _, ns = ...
 local Config = ns.Config
@@ -14,14 +14,14 @@ ns.TabState = TabState
 
 TabState.END = "END"
 
--- Abas cujas mensagens novas destacam o botão, além do contador.
+-- Tabs whose new messages highlight the button, besides the counter.
 TabState.HIGHLIGHT = { SUSSURROS = true }
 
 function TabState.New()
     return setmetatable({ scroll = {} }, TabState)
 end
 
--- Saindo da aba: atEnd (bool) e pct (0..1) vêm do ScrollBox.
+-- Leaving the tab: atEnd (bool) and pct (0..1) come from the ScrollBox.
 function TabState:Leave(tab, atEnd, pct)
     if atEnd or type(pct) ~= "number" then
         self.scroll[tab] = TabState.END
@@ -30,39 +30,39 @@ function TabState:Leave(tab, atEnd, pct)
     end
 end
 
--- Entrando na aba: TabState.END ou a porcentagem guardada.
--- `wasAtEnd` é o estado da aba que está sendo deixada: estando no fim,
--- a nova aba também abre no fim (requisito da Fase 4).
+-- Entering the tab: TabState.END or the stored percentage.
+-- `wasAtEnd` is the state of the tab being left: if it was at the end,
+-- the new tab also opens at the end (Phase 4 requirement).
 function TabState:Enter(tab, wasAtEnd)
     if wasAtEnd then return TabState.END end
     return self.scroll[tab] or TabState.END
 end
 
--- Selo da aba: (contador, destacar?). Nada na aba ativa nem em Geral.
+-- Tab badge: (counter, highlight?). Nothing on the active tab or on General.
 function TabState.Badge(store, tab)
     local n = store:Unread(tab)
     return n, n > 0 and (TabState.HIGHLIGHT[tab] == true or TabState.IsConversation(tab))
 end
 
--- Aba de uma conversa de sussurro (filtro de uma pessoa)?
+-- Tab of a whisper conversation (filter for one person)?
 function TabState.IsConversation(tab)
     return type(tab) == "string" and (string.sub(tab, 1, 3) == "WH:" or string.sub(tab, 1, 3) == "BN:")
 end
 
--- Aba aparece na barra? Geral sempre; as de filtro só quando têm alguma
--- mensagem (ou estão selecionadas, para não sumir debaixo do usuário).
+-- Does the tab show in the bar? General always; filter tabs only when they have
+-- a message (or are selected, so they do not vanish under the user).
 function TabState.Visible(store, tab)
     if tab == "GERAL" or tab == "COMBATE" or tab == store.activeTab then return true end
     return store:Count(tab) > 0
 end
 
--- Larguras das abas para caber em `available`.
---   texts   largura natural do nome de cada aba
---   badges  largura do contador de cada aba (0 sem contador)
--- Ordem de corte: primeiro o espaçamento interno (padMax -> padMin); se
--- ainda não couber, os nomes mais longos são encurtados por igual (o jogo
--- põe "..." no fim) até no mínimo `minText`. Os contadores nunca encolhem.
--- Devolve as larguras dos botões e as larguras dos nomes.
+-- Tab widths to fit in `available`.
+--   texts   natural width of each tab name
+--   badges  width of each tab's counter (0 without a counter)
+-- Cutting order: first the inner padding (padMax -> padMin); if it
+-- still does not fit, the longest names are shortened evenly (the game
+-- adds "..." at the end) down to `minText` at least. Counters never shrink.
+-- Returns the button widths and the name widths.
 function TabState.Fit(texts, badges, available, padMax, padMin, spacing, minText)
     local n = #texts
     if n == 0 then return {}, {} end
@@ -78,8 +78,8 @@ function TabState.Fit(texts, badges, available, padMax, padMin, spacing, minText
         pad = math.max(padMin, math.floor((available - gaps - sumBadge - sumText) / (2 * n)))
     end
 
-    -- Teto comum para os nomes: o maior L em que a soma de min(texto, L)
-    -- cabe no que sobrou.
+    -- Common cap for the names: the largest L for which the sum of min(text, L)
+    -- fits in what is left.
     local budget = available - gaps - sumBadge - 2 * pad * n
     local longest = 0
     for i = 1, n do longest = math.max(longest, texts[i]) end
@@ -106,8 +106,8 @@ function TabState.Fit(texts, badges, available, padMax, padMin, spacing, minText
     return widths, textWidths
 end
 
--- Aba salva válida, ou GERAL. Com `list` (TabState.List), só vale o que
--- está na barra agora (abas desligadas e filtros removidos voltam a Geral).
+-- Valid saved tab, or GERAL. With `list` (TabState.List), only what is in
+-- the bar now counts (tabs turned off and removed filters go back to General).
 function TabState.Valid(tab, list)
     for _, t in ipairs(list or Config.TABS) do
         if t == tab then return tab end
@@ -116,17 +116,17 @@ function TabState.Valid(tab, list)
 end
 
 ------------------------------------------------------------------------
--- Abas ligadas e filtros criados pelo usuário
+-- Enabled tabs and user-created filters
 ------------------------------------------------------------------------
--- Aba fixa ligada nas opções? (Geral sempre.)
+-- Fixed tab turned on in the options? (General always.)
 function TabState.Enabled(db, tab)
     if tab == "GERAL" then return true end
     local t = db and db.tabsEnabled
     return type(t) == "table" and t[tab] == true
 end
 
--- Abas na ordem da barra: Geral, Registro de combate, filtros fixos
--- ligados e, por último, os filtros criados pelo usuário.
+-- Tabs in bar order: General, Combat Log, enabled fixed filters
+-- and, last, the user-created filters.
 function TabState.List(db, store)
     local out = { "GERAL" }
     for _, tab in ipairs(Config.TABS) do
@@ -140,20 +140,20 @@ function TabState.List(db, store)
     return out
 end
 
--- "Geral - Ventobravo" -> "Geral" (o nome do canal sem a zona).
+-- "Geral - Ventobravo" -> "Geral" (the channel name without the zone).
 function TabState.ChannelBase(name)
     if type(name) ~= "string" then return nil end
     return string.match(name, "^(.-) %- ") or name
 end
 
--- Tipo de chat sem a variante de envio (WHISPER_INFORM -> WHISPER), para o
--- filtro juntar o que recebo e o que mando.
+-- Chat type without the sending variant (WHISPER_INFORM -> WHISPER), so the
+-- filter joins what I receive and what I send.
 local function baseType(chatType)
     if type(chatType) ~= "string" then return nil end
     return (string.gsub(chatType, "_INFORM$", ""))
 end
 
--- Nome sem o reino, em minúsculas ("Sanner-Azralon" -> "sanner").
+-- Name without the realm, lowercase ("Sanner-Azralon" -> "sanner").
 local function personKey(name)
     if type(name) ~= "string" or name == "" then return nil end
     return string.lower(string.match(name, "^([^%-]+)") or name)
@@ -162,7 +162,7 @@ end
 local WHISPER = { WHISPER = true, WHISPER_INFORM = true }
 local BN_WHISPER = { BN_WHISPER = true, BN_WHISPER_INFORM = true }
 
--- Com quem é a conversa: quem mandou (recebido) ou o destinatário (enviado).
+-- Who the conversation is with: the sender (received) or the recipient (sent).
 local function partner(msg)
     if msg.isOutgoing or (msg.chatType and string.find(msg.chatType, "_INFORM$")) then
         return msg.target
@@ -170,13 +170,13 @@ local function partner(msg)
     return msg.sender
 end
 
--- Filtro para "este canal", a partir de uma mensagem. Devolve a definição
--- guardada em db.customTabs: { key, chatType, channel?, person?, label? },
--- ou nil.
+-- Filter for "this channel", from a message. Returns the definition
+-- stored in db.customTabs: { key, chatType, channel?, person?, label? },
+-- or nil.
 --
--- Sussurro vira filtro DAQUELA conversa (só aquela pessoa, recebidos e
--- enviados). No Battle.net o nome vem num código que só vale na sessão; o
--- filtro usa a BattleTag, que `bnTag(bnID)` devolve (lado do jogo).
+-- A whisper becomes a filter for THAT conversation (only that person, received and
+-- sent). On Battle.net the name comes as a code that is only valid in the session; the
+-- filter uses the BattleTag, which `bnTag(bnID)` returns (game side).
 function TabState.FilterFor(msg, bnTag)
     if type(msg) ~= "table" or msg.secret then return nil end
     if WHISPER[msg.chatType] then
@@ -202,7 +202,7 @@ function TabState.FilterFor(msg, bnTag)
     return { key = "CT:" .. t, chatType = t }
 end
 
--- Predicado de um filtro criado pelo usuário.
+-- Predicate of a user-created filter.
 function TabState.Predicate(spec, bnTag)
     if spec.chatType == "WHISPER" and spec.person then
         return function(msg)

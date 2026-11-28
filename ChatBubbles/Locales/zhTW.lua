@@ -1,4 +1,4 @@
--- Locales/zhTW.lua - 繁體中文
+-- Locales/zhTW.lua - Traditional Chinese
 local _, ns = ...
 ns.LocaleStrings.zhTW = {
     TITLE = "Chat Bubbles",

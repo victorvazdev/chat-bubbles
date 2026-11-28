@@ -1,13 +1,13 @@
 -- UI/Hyperlinks.lua
--- Clique e tooltip de hyperlinks nos frames do addon.
--- O clique vai para o fluxo padrão da Blizzard (SetItemRef), que trata item,
--- jogador (menu com botão direito, sussurro com o esquerdo), missão,
--- conquista, canal etc. Passamos o DEFAULT_CHAT_FRAME como chatFrame porque
--- o menu de jogador e o "responder" dependem dele.
+-- Hyperlink clicks and tooltips in the addon's frames.
+-- Clicks go to Blizzard's standard flow (SetItemRef), which handles item,
+-- player (menu on right-click, whisper on left), quest,
+-- achievement, channel etc. We pass DEFAULT_CHAT_FRAME as chatFrame because
+-- the player menu and "reply" depend on it.
 --
--- Em combate, clique simples em item/feitiço abre o ItemRefTooltip direto
--- (ideia do WhisperMessenger, MIT): evita passar pelo SetItemRef a partir de
--- código de addon durante o lockdown.
+-- In combat, a plain click on an item/spell opens ItemRefTooltip directly
+-- (idea from WhisperMessenger, MIT): avoids going through SetItemRef from
+-- addon code during lockdown.
 
 local _, ns = ...
 local Compat = ns.Compat
@@ -15,7 +15,7 @@ local Compat = ns.Compat
 local Hyperlinks = {}
 ns.Hyperlinks = Hyperlinks
 
--- Tipos que GameTooltip:SetHyperlink sabe mostrar no hover.
+-- Types GameTooltip:SetHyperlink can show on hover.
 local TOOLTIP_TYPES = {
     item = true, spell = true, enchant = true, quest = true, achievement = true,
     talent = true, currency = true, battlepet = true, instancelock = true,
@@ -47,8 +47,8 @@ local function tryCombatPin(link)
 end
 
 ------------------------------------------------------------------------
--- Menu de contexto (botão direito). Usa o MenuUtil do cliente moderno; sem
--- ele, o EasyMenu antigo; sem nenhum, executa a primeira opção.
+-- Context menu (right-click). Uses the modern client's MenuUtil; without
+-- it, the old EasyMenu; without either, runs the first option.
 -- entries: { { text = "...", fn = function() end }, ... }
 ------------------------------------------------------------------------
 local Menu = {}
@@ -80,10 +80,10 @@ function Menu.Open(owner, title, entries)
 end
 
 ------------------------------------------------------------------------
--- Menu de jogador (botão direito no nome): o mesmo do chat da Blizzard
--- (Interagir, Convidar, Sussurrar, Ignorar, Denunciar...). Chamamos a
--- função do menu direto, com a janela de chat principal como contexto
--- (o "Sussurrar" usa a caixa de digitação dela, que é a nossa).
+-- Player menu (right-click on the name): the same as in Blizzard's chat
+-- (Interact, Invite, Whisper, Ignore, Report...). We call the
+-- menu function directly, with the main chat window as context
+-- ("Whisper" uses its input box, which is ours).
 ------------------------------------------------------------------------
 local function playerMenu(link)
     local kind = linkType(link)
@@ -147,8 +147,8 @@ function Hyperlinks.OnLeave()
     GameTooltip:Hide()
 end
 
--- Liga os três scripts num frame cujas FontStrings têm links.
--- (Os links só funcionam em FontStrings que são regiões do próprio frame.)
+-- Hooks the three scripts on a frame whose FontStrings have links.
+-- (Links only work in FontStrings that are regions of the frame itself.)
 function Hyperlinks.Enable(frame)
     if frame.SetHyperlinksEnabled then frame:SetHyperlinksEnabled(true) end
     frame:SetScript("OnHyperlinkClick", Hyperlinks.OnClick)
@@ -156,16 +156,16 @@ function Hyperlinks.Enable(frame)
     frame:SetScript("OnHyperlinkLeave", Hyperlinks.OnLeave)
 end
 
--- Frame filho pronto para receber FontStrings com links.
+-- Child frame ready to hold FontStrings with links.
 --
--- Usamos o InlineHyperlinkFrameTemplate da Blizzard quando existe: o clique
--- no link fica com o handler DELA (chama SetItemRef a partir de código
--- seguro), como num chat da Blizzard. Assim o botão direito no nome abre o
--- menu de jogador e o "Sussurrar" desse menu abre a caixa sem taint. Com um
--- OnHyperlinkClick nosso, o clique vem de código de addon e, no WoW
--- Forever, o menu não abre. (Achado documentado e testado no Forever pelo
--- EllesmereUI_FriendsList.lua; só a ideia, sem código copiado.)
--- Só trocamos o hover (tooltip), que não executa nada protegido.
+-- We use Blizzard's InlineHyperlinkFrameTemplate when it exists: the link
+-- click stays with ITS handler (it calls SetItemRef from secure
+-- code), as in a Blizzard chat. That way right-clicking a name opens the
+-- player menu and that menu's "Whisper" opens the box without taint. With an
+-- OnHyperlinkClick of our own, the click comes from addon code and, on WoW
+-- Forever, the menu does not open. (Finding documented and tested on Forever by
+-- EllesmereUI_FriendsList.lua; only the idea, no code copied.)
+-- We only replace the hover (tooltip), which runs nothing protected.
 local INLINE_TEMPLATE = "InlineHyperlinkFrameTemplate"
 
 function Hyperlinks.CreateLinkFrame(parent)

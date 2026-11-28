@@ -1,13 +1,13 @@
 -- Model/Timeline.lua
--- Transforma a sequência de mensagens de uma aba na lista de ITENS exibidos:
--- separadores de data + mensagens, com a marca de agrupamento ("continued":
--- balão colado no anterior, sem nome). Lua pura.
+-- Turns a tab's message sequence into the list of displayed ITEMS:
+-- date separators + messages, with the grouping mark ("continued":
+-- bubble stuck to the previous one, no name). Pure Lua.
 --
--- Item de data:     { kind = "DATE", time = epoch, day = "AAAAMMDD" }
--- Item de mensagem: { kind = msg.kind, msg = msg, continued = bool }
+-- Date item:    { kind = "DATE", time = epoch, day = "YYYYMMDD" }
+-- Message item: { kind = msg.kind, msg = msg, continued = bool }
 --
--- O rótulo ("Hoje", "Ontem", data) NÃO é guardado no item: é calculado na
--- hora de desenhar, para continuar certo depois da meia-noite.
+-- The label ("Today", "Yesterday", date) is NOT stored in the item: it is computed
+-- at draw time, so it stays right after midnight.
 
 local _, ns = ...
 local Config, Message = ns.Config, ns.Message
@@ -17,19 +17,19 @@ ns.Timeline = Timeline
 
 Timeline.DATE = "DATE"
 
--- `date` existe no WoW (alias de os.date); nos testes usamos os.date.
+-- `date` exists in WoW (alias of os.date); tests use os.date.
 local dateFn = _G.date or (os and os.date)
 
 function Timeline.DayKey(t)
     return dateFn("%Y%m%d", t)
 end
 
--- filter: predicado de uma visão (filtro criado pelo usuário), ou nil.
+-- filter: predicate of a view (user-created filter), or nil.
 function Timeline.New(tab, filter)
     return { tab = tab or "GERAL", filter = filter, lastMsg = nil, lastDay = nil, count = 0 }
 end
 
--- A mensagem aparece nesta aba?
+-- Does the message show in this tab?
 function Timeline.Accepts(state, msg)
     if state.tab == "GERAL" then return true end
     if state.filter then
@@ -39,7 +39,7 @@ function Timeline.Accepts(state, msg)
     return msg.tab == state.tab
 end
 
--- Itens novos para uma mensagem (0, 1 ou 2: data + mensagem).
+-- New items for a message (0, 1 or 2: date + message).
 function Timeline.Append(state, msg)
     if not Timeline.Accepts(state, msg) then return {} end
     local out = {}
@@ -52,7 +52,7 @@ function Timeline.Append(state, msg)
         kind = msg.kind,
         msg = msg,
         continued = (not newDay) and Message.CanGroup(state.lastMsg, msg, Config.GROUP_WINDOW),
-        -- tipo do item logo acima (para o espaçamento entre tipos diferentes)
+        -- kind of the item right above (for spacing between different kinds)
         prevKind = (newDay and day) and Timeline.DATE or (state.lastMsg and state.lastMsg.kind) or nil,
     }
     state.lastMsg = msg
@@ -61,7 +61,7 @@ function Timeline.Append(state, msg)
     return out
 end
 
--- Lista completa de uma aba a partir do store.
+-- Full list of a tab from the store.
 function Timeline.Build(store, tab)
     local state = Timeline.New(tab, store.Filter and store:Filter(tab) or nil)
     local items = {}
@@ -73,7 +73,7 @@ function Timeline.Build(store, tab)
     return items, state
 end
 
--- Rótulo do separador. now = epoch atual; labels = { today, yesterday, fmt }.
+-- Separator label. now = current epoch; labels = { today, yesterday, fmt }.
 function Timeline.DayLabel(t, now, labels)
     local key = Timeline.DayKey(t)
     if key == Timeline.DayKey(now) then return labels.today end

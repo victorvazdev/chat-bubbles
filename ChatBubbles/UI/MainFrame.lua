@@ -1,12 +1,12 @@
 -- UI/MainFrame.lua
--- Frame principal: ocupa o lugar do chat, movível pelo cabeçalho e
--- redimensionável pela alça no canto inferior direito. Posição e tamanho
--- ficam em ChatBubblesDB.frame (não usamos o layout-cache da Blizzard).
+-- Main frame: takes the chat's place, movable by the header and
+-- resizable by the grip in the bottom right corner. Position and size
+-- live in ChatBubblesDB.frame (we do not use Blizzard's layout cache).
 --
--- Áreas internas (outros módulos se ancoram nelas):
---   frame.header  - barra do topo (abas a partir da Fase 4)
---   frame.body    - área da lista de mensagens
---   frame.footer  - área da caixa de digitação
+-- Inner areas (other modules anchor to them):
+--   frame.header  - top bar (tabs since Phase 4)
+--   frame.body    - message list area
+--   frame.footer  - input box area
 
 local _, ns = ...
 local Config = ns.Config
@@ -24,26 +24,26 @@ local frame
 
 local function savePosition()
     local db = ns.db.frame
-    -- Normaliza para BOTTOMLEFT em relação ao UIParent, independente de
-    -- onde o frame foi solto (GetPoint depois de StartMoving é instável).
+    -- Normalizes to BOTTOMLEFT relative to UIParent, regardless of
+    -- where the frame was dropped (GetPoint after StartMoving is unstable).
     local left, bottom = frame:GetLeft(), frame:GetBottom()
     if not left or not bottom then return end
-    -- Coordenadas ficam nas unidades do próprio frame (já consideram a
-    -- escala dele), que são as mesmas usadas pelo SetPoint em applyLayout.
+    -- Coordinates stay in the frame's own units (they already account for its
+    -- scale), which are the same ones SetPoint uses in applyLayout.
     db.point, db.relativePoint = "BOTTOMLEFT", "BOTTOMLEFT"
     db.x, db.y = left, bottom
     db.width, db.height = frame:GetWidth(), frame:GetHeight()
 end
 
-local leftClamp = 0   -- espaço reservado à esquerda (barra lateral)
+local leftClamp = 0   -- space reserved on the left (side bar)
 
 local function applyLayout()
     local db = ns.db.frame
     frame:SetScale(db.scale or 1)
     frame:ClearAllPoints()
     local x = db.x
-    -- O clamp da tela só age ao mover; ao posicionar pelo valor salvo, a
-    -- barra lateral (fora da janela, à esquerda) poderia ficar fora da tela.
+    -- The screen clamp only acts while moving; when positioning from the saved value, the
+    -- side bar (outside the window, on the left) could end up off screen.
     if db.point == "BOTTOMLEFT" and db.relativePoint == "BOTTOMLEFT" then
         x = math.max(x, leftClamp)
     end
@@ -56,7 +56,7 @@ local function setResizeBounds(f)
         f:SetResizeBounds(Config.FRAME_MIN_WIDTH, Config.FRAME_MIN_HEIGHT,
             Config.FRAME_MAX_WIDTH, Config.FRAME_MAX_HEIGHT)
     else
-        -- APIs antigas, por garantia.
+        -- Old APIs, just in case.
         if f.SetMinResize then f:SetMinResize(Config.FRAME_MIN_WIDTH, Config.FRAME_MIN_HEIGHT) end
         if f.SetMaxResize then f:SetMaxResize(Config.FRAME_MAX_WIDTH, Config.FRAME_MAX_HEIGHT) end
     end
@@ -73,10 +73,10 @@ local function solidBackdrop(f, bg, border)
 end
 MainFrame.SolidBackdrop = solidBackdrop
 
--- Fundo com contorno: preenchimento + borda, ambos 9-slice com a forma do
--- tema (Core/Themes.lua). shape "window" é a janela; "small" a caixa de
--- digitação e a barra lateral. Sem 9-slice no cliente, o contorno some e o
--- fundo vira um retângulo.
+-- Background with outline: fill + border, both 9-slice with the theme's
+-- shape (Core/Themes.lua). shape "window" is the window; "small" the input
+-- box and the side bar. Without 9-slice in the client, the outline goes away and the
+-- background becomes a rectangle.
 local SHAPES = {
     window = { fill = "window", border = "windowBorder" },
     small = { fill = "box", border = "boxBorder" },
@@ -93,7 +93,7 @@ function MainFrame.RoundedBox(f, fill, border, shape)
     Rows.Paint(f.cbBorder, border)
 end
 
--- Onde o fundo da janela começa: abaixo das abas, ou atrás delas (tema).
+-- Where the window background starts: below the tabs, or behind them (theme).
 local function anchorPanel()
     local top = (ns.theme and ns.theme.panelBehindTabs) and 0 or -(HEADER_HEIGHT + 1)
     for _, tex in ipairs({ frame.cbFill, frame.cbBorder }) do
@@ -106,7 +106,7 @@ MainFrame.PanelTop = function()
     return (ns.theme and ns.theme.panelBehindTabs) and 0 or -(HEADER_HEIGHT + 1)
 end
 
--- Arrastar pelo cabeçalho (e pelas abas, que repassam o arraste).
+-- Drag by the header (and by the tabs, which pass the drag along).
 function MainFrame.StartMove()
     frame:StartMoving()
 end
@@ -114,13 +114,13 @@ end
 function MainFrame.StopMove()
     frame:StopMovingOrSizing()
     savePosition()
-    applyLayout()   -- reancora no ponto normalizado
+    applyLayout()   -- re-anchors at the normalized point
 end
 
 local function create()
     local C = Config.COLORS
     frame = CreateFrame("Frame", ns.GlobalName("Frame"), UIParent)
-    frame:SetFrameStrata("LOW")       -- mesmo estrato do chat nativo
+    frame:SetFrameStrata("LOW")       -- same strata as the native chat
     frame:SetClampedToScreen(true)
     frame:SetMovable(true)
     frame:SetResizable(true)
@@ -130,9 +130,9 @@ local function create()
         { C.frameBg[1], C.frameBg[2], C.frameBg[3], ns.db.appearance.bgAlpha },
         C.frameBorder, "window")
 
-    -- Cabeçalho (alça de arrastar)
-    -- Sem fundo próprio. No tema Chat Bubbles o fundo da janela começa logo
-    -- abaixo dele (abas "soltas" em cima); no EllesmereUI vai por trás.
+    -- Header (drag handle)
+    -- No background of its own. In the Moderno theme the window background starts right
+    -- below it ("floating" tabs on top); in Minimal it goes behind.
     local header = CreateFrame("Frame", nil, frame)
     header:SetPoint("TOPLEFT", 1, -1)
     header:SetPoint("TOPRIGHT", -1, -1)
@@ -148,22 +148,22 @@ local function create()
     title:SetText(L.TITLE)
     header.title = title
 
-    -- Rodapé (EditBox)
+    -- Footer (EditBox)
     local footer = CreateFrame("Frame", nil, frame)
     footer:SetPoint("BOTTOMLEFT", PADDING, PADDING)
-    footer:SetPoint("BOTTOMRIGHT", -PADDING - 14, PADDING) -- espaço para a alça
+    footer:SetPoint("BOTTOMRIGHT", -PADDING - 14, PADDING) -- room for the grip
     footer:SetHeight(FOOTER_HEIGHT - PADDING)
 
-    -- Corpo (lista)
+    -- Body (list)
     local body = CreateFrame("Frame", nil, frame)
     body:SetPoint("TOPLEFT", header, "BOTTOMLEFT", PADDING, -PADDING)
     body:SetPoint("BOTTOMRIGHT", frame, "BOTTOMRIGHT", -PADDING, FOOTER_HEIGHT + PADDING)
 
-    -- Alça de redimensionar
+    -- Resize grip
     local grip = CreateFrame("Button", nil, frame)
     grip:SetSize(16, 16)
     grip:SetPoint("BOTTOMRIGHT", -5, 5)
-    -- Dois traços discretos (Media/Grip.png) no lugar da alça da Blizzard.
+    -- Two subtle strokes (Media/Grip.png) in place of Blizzard's grip.
     grip.tex = grip:CreateTexture(nil, "ARTWORK")
     grip.tex:SetAllPoints()
     grip.tex:SetTexture(ns.Rows.MEDIA .. "Grip.png")
@@ -181,7 +181,7 @@ local function create()
         savePosition()
         applyLayout()
     end)
-    -- Durante o redimensionamento a lista precisa saber da nova largura.
+    -- While resizing, the list needs to know the new width.
     frame:SetScript("OnSizeChanged", function(_, w, h)
         ns.Fire("FRAME_RESIZED", w, h)
     end)
@@ -201,7 +201,7 @@ end
 function MainFrame.Show() MainFrame.Get():Show() end
 function MainFrame.Hide() if frame then frame:Hide() end end
 
--- Reaplica as opções de aparência do frame (opacidade do fundo).
+-- Reapplies the frame's appearance options (background opacity).
 function MainFrame.ApplyAppearance()
     if not frame then return end
     local C = Config.COLORS
@@ -213,8 +213,8 @@ end
 
 ns.On("THEME_CHANGED", function() MainFrame.ApplyAppearance() end)
 
--- A barra lateral fica fora da janela, à esquerda: o limite da tela passa
--- a contar com ela para não sair pela borda.
+-- The side bar sits outside the window, on the left: the screen limit
+-- takes it into account so it does not go past the edge.
 function MainFrame.SetLeftClamp(width)
     leftClamp = width or 0
     if not frame then return end
@@ -229,6 +229,6 @@ function MainFrame.ResetLayout()
     if frame then applyLayout() end
 end
 
--- Cria o frame antes do NativeChat.SetEnabled (que roda também no ENABLE),
--- pois a EditBox precisa de onde se ancorar.
+-- Creates the frame before NativeChat.SetEnabled (which also runs on ENABLE),
+-- since the EditBox needs something to anchor to.
 ns.On("DB_READY", function() MainFrame.Get() end)

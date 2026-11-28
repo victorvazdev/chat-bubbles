@@ -1,4 +1,4 @@
--- Locales/deDE.lua - Deutsch
+-- Locales/deDE.lua - German
 local _, ns = ...
 ns.LocaleStrings.deDE = {
     TITLE = "Chat Bubbles",

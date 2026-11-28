@@ -1,17 +1,17 @@
 -- Model/MessageStore.lua
--- Lista única de mensagens, com índice por aba, limite de histórico e
--- contagem de não lidas. Lua pura.
+-- Single message list, with a per-tab index, a history limit and
+-- unread counts. Pure Lua.
 --
--- As mensagens ficam em items[id], com ids crescentes. Remover as mais
--- antigas é só avançar `first` (O(1) por mensagem, sem table.remove).
--- Cada aba guarda os ids dela numa fila com head/tail explícitos (o operador
--- # não é confiável em tabelas com buracos no começo).
--- GERAL não tem índice: é a lista inteira.
+-- Messages live in items[id], with increasing ids. Removing the oldest
+-- ones just advances `first` (O(1) per message, no table.remove).
+-- Each tab keeps its ids in a queue with explicit head/tail (the #
+-- operator is unreliable on tables with holes at the start).
+-- GERAL has no index: it is the whole list.
 --
--- Visões (filtros criados pelo usuário, ex.: só o canal Comércio) são
--- índices como os das abas, mas a mensagem entra pelo predicado da visão,
--- não pelo campo msg.tab. Uma mensagem pode estar numa aba e em várias
--- visões ao mesmo tempo.
+-- Views (user-created filters, e.g. only the Trade channel) are
+-- indexes like the tabs', but messages enter through the view's predicate,
+-- not through msg.tab. A message can be in one tab and in several
+-- views at the same time.
 
 local _, ns = ...
 local Config = ns.Config
@@ -29,14 +29,14 @@ function MessageStore.New(opts)
         first = 1,
         nextId = 1,
         limit = opts.limit or 2000,
-        -- Folga: só corta quando passa de limit + trimSlack, e aí volta a
-        -- limit de uma vez. Assim a lista na tela é refeita a cada
-        -- `trimSlack` mensagens, não a cada mensagem.
+        -- Slack: only trims after exceeding limit + trimSlack, then goes back to
+        -- limit at once. That way the on-screen list is rebuilt every
+        -- `trimSlack` messages, not on every message.
         trimSlack = opts.trimSlack or 0,
         activeTab = opts.activeTab or ALL,
         tabs = {},
         unread = {},
-        views = {},              -- chave -> predicado(msg)
+        views = {},              -- key -> predicate(msg)
         onAdd = opts.onAdd,      -- function(msg)
         onTrim = opts.onTrim,    -- function(removedCount)
     }, MessageStore)
@@ -68,19 +68,19 @@ function MessageStore:Add(msg)
     return msg
 end
 
--- Põe a mensagem no índice da aba/visão e conta como não lida.
+-- Puts the message in the tab/view index and counts it as unread.
 function MessageStore:Push(tab, msg)
     local index = self.tabs[tab]
     index.tail = index.tail + 1
     index.ids[index.tail] = msg.id
-    -- Não lida: fora da aba ativa; nunca as minhas mensagens nem as de debug.
+    -- Unread: outside the active tab; never my own messages nor debug ones.
     if tab ~= self.activeTab and not msg.isSelf and not msg.noUnread then
         self.unread[tab] = self.unread[tab] + 1
     end
 end
 
--- Cria uma visão e já indexa as mensagens existentes (sem contar como não
--- lidas). Recriar com a mesma chave troca o predicado.
+-- Creates a view and indexes the existing messages right away (without
+-- counting them as unread). Recreating with the same key swaps the predicate.
 function MessageStore:AddView(key, accepts)
     self.views[key] = accepts
     local index = { ids = {}, head = 1, tail = 0 }
@@ -105,12 +105,12 @@ function MessageStore:RemoveView(key)
     if self.activeTab == key then self.activeTab = ALL end
 end
 
--- Predicado da visão (nil para abas comuns).
+-- View predicate (nil for regular tabs).
 function MessageStore:Filter(tab)
     return self.views[tab]
 end
 
--- Aplica o limite de histórico. Retorna quantas mensagens saíram.
+-- Applies the history limit. Returns how many messages were removed.
 function MessageStore:Trim()
     local removed = 0
     if (self.nextId - self.first) <= self.limit + self.trimSlack then return 0 end
@@ -125,7 +125,7 @@ function MessageStore:Trim()
                 index.ids[index.head] = nil
                 index.head = index.head + 1
             end
-            -- Não lidas nunca passam do que ainda existe na aba.
+            -- Unread never exceeds what still exists in the tab.
             local count = index.tail - index.head + 1
             if self.unread[tab] > count then self.unread[tab] = count end
         end
@@ -146,7 +146,7 @@ function MessageStore:Count(tab)
     return index.tail - index.head + 1
 end
 
--- i-ésima mensagem visível na aba (1 = mais antiga).
+-- i-th visible message in the tab (1 = oldest).
 function MessageStore:Get(tab, i)
     if tab == nil or tab == ALL then
         return self.items[self.first + i - 1]
@@ -161,7 +161,7 @@ function MessageStore:Last(tab)
     return self:Get(tab, self:Count(tab))
 end
 
--- Iterador na ordem de chegada: for i, msg in store:Iterate("GUILDA") do
+-- Iterator in arrival order: for i, msg in store:Iterate("GUILDA") do
 function MessageStore:Iterate(tab)
     local i, n = 0, self:Count(tab)
     return function()
@@ -175,7 +175,7 @@ function MessageStore:SetActiveTab(tab)
     if self.unread[tab] then self.unread[tab] = 0 end
 end
 
--- Zera as não lidas de todas as abas (rolou a Geral ou enviou mensagem).
+-- Clears unread on every tab (scrolled General or sent a message).
 function MessageStore:ClearUnread()
     for tab in pairs(self.unread) do self.unread[tab] = 0 end
 end
@@ -194,8 +194,8 @@ function MessageStore:Clear()
     end
 end
 
--- No jogo: um store só, criado quando as SavedVariables ficam prontas.
--- Os outros módulos ouvem MESSAGE_ADDED / MESSAGES_TRIMMED.
+-- In game: a single store, created when the SavedVariables are ready.
+-- Other modules listen to MESSAGE_ADDED / MESSAGES_TRIMMED.
 if ns.On then
     ns.On("DB_READY", function(db)
         ns.store = MessageStore.New({

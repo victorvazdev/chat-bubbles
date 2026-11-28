@@ -1,4 +1,4 @@
--- Locales/koKR.lua - 한국어
+-- Locales/koKR.lua - Korean
 local _, ns = ...
 ns.LocaleStrings.koKR = {
     TITLE = "Chat Bubbles",

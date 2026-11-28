@@ -80,16 +80,16 @@ describe("TabState", function()
         end)
 
         it("encurta primeiro os nomes mais longos e preserva os contadores", function()
-            -- Geral, Grupo/Raide (com contador), Sussurros, Log
+            -- General, Party/Raid (with counter), Whispers, Log
             local texts = { 30, 80, 70, 20 }
             local badges = { 0, 18, 0, 0 }
             local w, tw = TabState.Fit(texts, badges, 220, 10, 4, 2, 16)
             assert.is_true(sum(w, 6) <= 220)
-            assert.are.equal(30, tw[1])     -- curto: intacto
+            assert.are.equal(30, tw[1])     -- short: untouched
             assert.are.equal(20, tw[4])
             assert.is_true(tw[2] < 80 and tw[3] < 70)
-            assert.are.equal(tw[2], tw[3])  -- mesmo teto para os longos
-            assert.are.equal(tw[2] + 18 + 8, w[2]) -- contador inteiro
+            assert.are.equal(tw[2], tw[3])  -- same cap for the long ones
+            assert.are.equal(tw[2] + 18 + 8, w[2]) -- full counter
         end)
 
         it("respeita o mínimo do nome mesmo sem espaço", function()
@@ -106,7 +106,7 @@ describe("TabState", function()
 
         it("filtro vazio fica oculto; Geral e a aba ativa sempre aparecem", function()
             assert.is_true(TabState.Visible(store, "GERAL"))
-            assert.is_true(TabState.Visible(store, "COMBATE"))   -- não é filtro
+            assert.is_true(TabState.Visible(store, "COMBATE"))   -- not a filter
             assert.is_false(TabState.Visible(store, "GUILDA"))
             store:Add({ tab = "GUILDA" })
             assert.is_true(TabState.Visible(store, "GUILDA"))

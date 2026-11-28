@@ -1,6 +1,6 @@
 -- Core/Slash.lua
--- Comandos /cb. Arquivo extra em relação à estrutura proposta: manter os
--- comandos fora do Init deixa o ciclo de vida curto e o roteamento isolado.
+-- /cb commands. Kept out of Init so the lifecycle stays short and the
+-- command routing stays isolated.
 
 local _, ns = ...
 local L = ns.L
@@ -23,8 +23,8 @@ commands.version = function()
         type(_G.issecretvalue)))
 end
 
--- Diagnóstico da ingestão: mensagens por aba, não lidas e se o filtro
--- observador está em último na fila de CHAT_MSG_SAY.
+-- Ingestion diagnostics: messages per tab, unread counts and whether the
+-- observer filter is last in the CHAT_MSG_SAY queue.
 commands.stats = function()
     local store = ns.store
     local parts = {}

@@ -29,13 +29,13 @@ describe("Locale", function()
             assert.is_table(t, code)
             for k in pairs(en) do assert.is_not_nil(t[k], code .. " sem " .. k) end
             for k in pairs(t) do assert.is_not_nil(en[k], code .. " com chave extra " .. k) end
-            -- os mesmos %s / %d do en-US
+            -- the same %s / %d as en-US
             for k, v in pairs(en) do
                 local function marks(s) return (select(2, string.gsub(s, "%%[sd]", ""))) end
                 assert.are.equal(marks(v), marks(t[k]), code .. "." .. k)
             end
         end
-        -- carregados depois do Locale.lua, os idiomas valem no L
+        -- loaded after Locale.lua, the languages apply to L
         assert.are.equal("Heute", all.BuildLocale("deDE").TODAY)
         assert.are.equal("Today", all.BuildLocale("enGB").TODAY)
     end)

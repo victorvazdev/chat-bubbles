@@ -1,17 +1,17 @@
 -- UI/MessageList.lua
--- Lista virtualizada: ScrollBox (WowScrollBoxList) + DataProvider + barra
--- MinimalScrollBar. Só os frames visíveis existem; o ScrollBox reaproveita
--- os frames por template (um pool por tipo de linha, UI/Templates.xml).
+-- Virtualized list: ScrollBox (WowScrollBoxList) + DataProvider + a
+-- MinimalScrollBar. Only visible frames exist; the ScrollBox reuses
+-- frames by template (one pool per row type, UI/Templates.xml).
 --
--- Fluxo:
---   * Timeline.Build monta os itens da aba (datas + mensagens + agrupamento).
---   * Nova mensagem: Timeline.Append -> DataProvider:Insert; se a lista
---     estava no fim, continua no fim.
---   * Corte do histórico (MESSAGES_TRIMMED, a cada ~100 mensagens graças à
---     folga do store) ou mudança de largura: a lista é refeita.
---   * Altura de cada item: Rows.<tipo>.Measure, em cache por largura.
+-- Flow:
+--   * Timeline.Build builds the tab's items (dates + messages + grouping).
+--   * New message: Timeline.Append -> DataProvider:Insert; if the list
+--     was at the end, it stays at the end.
+--   * History trim (MESSAGES_TRIMMED, every ~100 messages thanks to the
+--     store's slack) or a width change: the list is rebuilt.
+--   * Height of each item: Rows.<kind>.Measure, cached per width.
 --
--- Sem ScrollBox no cliente, cai para UI/FallbackList.lua (texto simples).
+-- Without ScrollBox in the client, falls back to UI/FallbackList.lua (plain text).
 
 local _, ns = ...
 local Compat, Config, Rows, Timeline, TabState = ns.Compat, ns.Config, ns.Rows, ns.Timeline, ns.TabState
@@ -23,18 +23,18 @@ ns.MessageList = MessageList
 
 local scrollBox, scrollBar, view, provider, state
 local currentTab = "GERAL"
-local tabState = TabState.New()   -- rolagem guardada por aba
+local tabState = TabState.New()   -- scroll position stored per tab
 local lastWidth = 0
 local rebuildPending = false
-local followUntil = 0   -- GetTime() até quando seguir o fim (rolagem animada)
+local followUntil = 0   -- GetTime() until which to follow the end (animated scrolling)
 
 local SCROLLBAR_W = 10
 
 ------------------------------------------------------------------------
--- Barra de rolagem fina: some com as setas e as texturas da
--- MinimalScrollBar e desenha só um traço arredondado no lugar do polegar.
--- Tudo opcional (os nomes dos filhos mudam entre versões); se algo faltar,
--- a barra da Blizzard fica como está.
+-- Thin scroll bar: hides the arrows and textures of the
+-- MinimalScrollBar and draws only a rounded stroke in place of the thumb.
+-- All optional (child names change between versions); if something is missing,
+-- Blizzard's bar stays as it is.
 ------------------------------------------------------------------------
 local THUMB_W = 4
 
@@ -72,7 +72,7 @@ local function styleScrollBar(bar)
     bottom:SetSize(THUMB_W, THUMB_W / 2)
     bottom:SetPoint("BOTTOM", thumb, "BOTTOM", 0, 0)
     local mid = thumb:CreateTexture(nil, "OVERLAY")
-    mid:SetTexture(Rows.MEDIA .. "Bubble.png")   -- só o miolo branco
+    mid:SetTexture(Rows.MEDIA .. "Bubble.png")   -- only the white core
     mid:SetTexCoord(0.4, 0.6, 0.4, 0.6)
     mid:SetWidth(THUMB_W)
     mid:SetPoint("TOP", top, "BOTTOM")
@@ -101,7 +101,7 @@ local function contentWidth()
     return Rows.ContentWidth(scrollBox:GetWidth())
 end
 
--- A lista está no fim (ou não tem o que rolar)?
+-- Is the list at the end (or has nothing to scroll)?
 local function isAtEnd()
     if not scrollBox then return true end
     if scrollBox.HasScrollableExtent and not scrollBox:HasScrollableExtent() then return true end
@@ -111,8 +111,8 @@ local function isAtEnd()
     return true
 end
 
--- smooth = rolagem animada (mensagem nova); senão pula direto (troca de
--- aba, refazer a lista).
+-- smooth = animated scrolling (new message); otherwise jumps straight there (tab
+-- switch, list rebuild).
 local function scrollToEnd(smooth)
     if scrollBox.ScrollToEnd then
         local noInterp = ScrollBoxConstants and ScrollBoxConstants.NoScrollInterpolation
@@ -122,14 +122,14 @@ local function scrollToEnd(smooth)
 end
 
 ------------------------------------------------------------------------
--- Entrada suave: a linha nova surge com fade.
--- O item recebe _newAt ao chegar; a animação só toca se a linha for
--- desenhada logo depois (não ao rolar até uma mensagem antiga).
+-- Smooth entry: the new row fades in.
+-- The item gets _newAt on arrival; the animation only plays if the row is
+-- drawn right after (not when scrolling to an old message).
 --
--- Só alpha, sem Translation: numa rajada de mensagens (saque em masmorra)
--- a lista recicla frames no meio da animação, e um deslocamento que ficava
--- preso deixava balões fora do lugar, por cima das linhas vizinhas. Toda
--- reciclagem (Init e liberação do frame) para a animação e volta o alpha.
+-- Alpha only, no Translation: in a burst of messages (dungeon loot)
+-- the list recycles frames mid-animation, and an offset that got
+-- stuck left bubbles out of place, on top of neighboring rows. Every
+-- recycle (Init and frame release) stops the animation and restores the alpha.
 ------------------------------------------------------------------------
 local ENTRY_TIME, ENTRY_WINDOW = 0.25, 1
 
@@ -151,7 +151,7 @@ local function entryAnimation(frame)
     return frame.cbEntry
 end
 
--- Frame volta ao normal: sem animação (tocando ou pausada) e opaco.
+-- Frame back to normal: no animation (playing or paused) and opaque.
 local function resetEntry(frame)
     local anim = frame.cbEntry
     if anim then anim:Stop() end
@@ -180,7 +180,7 @@ function MessageList.Rebuild(keepEnd)
     if keepEnd then scrollToEnd() end
 end
 
--- Refaz no próximo frame, juntando vários pedidos (redimensionar gera muitos).
+-- Rebuilds on the next frame, merging several requests (resizing makes many).
 local function scheduleRebuild()
     if rebuildPending then return end
     rebuildPending = true
@@ -191,8 +191,8 @@ local function scheduleRebuild()
     end)
 end
 
--- Troca o filtro da lista. Se a aba deixada estava no fim, a nova abre no
--- fim; senão, volta à posição em que a nova aba foi deixada (ou ao fim).
+-- Switches the list filter. If the tab being left was at the end, the new one opens at the
+-- end; otherwise it returns to where the new tab was left (or to the end).
 function MessageList.SetTab(tab)
     if tab == currentTab then return end
     if not scrollBox then
@@ -214,8 +214,8 @@ local function onMessage(msg)
     if not provider then return end
     local new = Timeline.Append(state, msg)
     if #new == 0 then return end
-    -- Durante a rolagem animada a posição ainda não chegou ao fim; quem
-    -- estava acompanhando continua acompanhando (rajada de mensagens).
+    -- During animated scrolling the position has not reached the end yet; whoever
+    -- was following keeps following (burst of messages).
     local now = GetTime()
     local wasEnd = isAtEnd() or now < followUntil
     for _, item in ipairs(new) do item._newAt = now end
@@ -227,7 +227,7 @@ local function onMessage(msg)
 end
 
 local function create(body)
-    currentTab = ns.store.activeTab or "GERAL"   -- já validada pelas abas (ENABLE)
+    currentTab = ns.store.activeTab or "GERAL"   -- already validated by the tabs (ENABLE)
     scrollBox = CreateFrame("Frame", nil, body, "WowScrollBoxList")
     scrollBox:SetPoint("TOPLEFT", body, "TOPLEFT", 0, 0)
     scrollBox:SetPoint("BOTTOMRIGHT", body, "BOTTOMRIGHT", -(SCROLLBAR_W + 4), 0)
@@ -241,9 +241,9 @@ local function create(body)
     view = CreateScrollBoxListLinearView(LAYOUT.listPadTop, LAYOUT.listPadBottom,
         LAYOUT.listPadLeft, LAYOUT.listPadRight, 0)
 
-    -- Desenhar e medir rodam em pcall: um item problemático (ex.: valor
-    -- secreto inesperado) vira uma linha vazia, sem derrubar a lista.
-    -- Frame liberado pela lista (saiu da tela): nada de animação presa.
+    -- Drawing and measuring run in pcall: a problematic item (e.g. an
+    -- unexpected secret value) becomes an empty row without breaking the list.
+    -- Frame released by the list (left the screen): no stuck animation.
     if view.SetElementResetter then
         view:SetElementResetter(function(frame)
             pcall(resetEntry, frame)
@@ -261,7 +261,7 @@ local function create(body)
 
     view:SetElementExtentCalculator(function(_, item)
         local width = contentWidth()
-        if width <= 0 then return 20 end   -- ainda sem layout; refeito no OnSizeChanged
+        if width <= 0 then return 20 end   -- no layout yet; rebuilt in OnSizeChanged
         local ok, h = pcall(Rows.Get(item.kind).Measure, item, width)
         if ok and type(h) == "number" then return h end
         if not ok then ns.ReportError(h) end
@@ -269,11 +269,11 @@ local function create(body)
     end)
 
     ScrollUtil.InitScrollBoxListWithScrollBar(scrollBox, scrollBar, view)
-    -- rolagem animada também na roda do mouse
+    -- animated scrolling for the mouse wheel too
     if scrollBox.SetInterpolateScroll then pcall(scrollBox.SetInterpolateScroll, scrollBox, true) end
     if scrollBar.SetInterpolateScroll then pcall(scrollBar.SetInterpolateScroll, scrollBar, true) end
 
-    -- Mexer na rolagem da aba Geral = li tudo: zera os contadores das abas.
+    -- Scrolling the General tab = read everything: clears the tab counters.
     local function touched()
         if currentTab == "GERAL" and ns.Tabs.ClearUnread then ns.Tabs.ClearUnread() end
     end
@@ -284,7 +284,7 @@ local function create(body)
         if f and f.HookScript then pcall(f.HookScript, f, "OnMouseDown", touched) end
     end
 
-    -- Largura mudou: alturas mudam; refaz a lista (com debounce).
+    -- Width changed: heights change; rebuilds the list (debounced).
     lastWidth = scrollBox:GetWidth() or 0
     scrollBox:HookScript("OnSizeChanged", function(_, w)
         if math.abs((w or 0) - lastWidth) >= 1 then
@@ -302,16 +302,16 @@ end
 
 ns.On("MESSAGE_ADDED", onMessage)
 ns.On("MESSAGES_TRIMMED", function() MessageList.Rebuild() end)
--- Tema mudou: as linhas repintam ao serem desenhadas de novo.
+-- Theme changed: rows repaint when drawn again.
 ns.On("THEME_CHANGED", function()
     if scrollBar and scrollBar.cbPaint then scrollBar.cbPaint(false) end
     MessageList.Rebuild()
 end)
 
--- Mensagens protegidas recuperadas depois do combate mudam de tipo e altura.
+-- Protected messages recovered after combat change kind and height.
 ns.On("MESSAGES_UPDATED", function() MessageList.Rebuild() end)
 
--- Roda depois da ingestão (ordem do .toc): o backfill já está no store.
+-- Runs after ingestion (.toc order): the backfill is already in the store.
 ns.On("ENABLE", function()
     local body = ns.MainFrame.Get().body
     if available() then
