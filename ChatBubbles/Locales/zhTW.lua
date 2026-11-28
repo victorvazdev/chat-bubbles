@@ -35,7 +35,7 @@ ns.LocaleStrings.zhTW = {
     SECTION_TABS = "分頁",
     OPT_tab_COMBATE = "戰鬥記錄分頁", OPT_tab_LOCAL = "附近過濾（說、大喊、表情、NPC）",
     OPT_tab_GUILDA = "公會過濾", OPT_tab_GRUPO = "隊伍/團隊過濾",
-    OPT_tab_SUSSURROS = "悄悄話過濾", OPT_tab_CANAIS = "頻道過濾（綜合、交易……）",
+    OPT_tab_SUSSURROS = "悄悄話過濾", OPT_autoWhisperTabs = "新悄悄話時為該對話開啟一個分頁", OPT_tab_CANAIS = "頻道過濾（綜合、交易……）",
     OPT_tab_LOG = "日誌過濾（系統、拾取、插件）",
     MENU_ADD_FILTER = "建立過濾：%s", MENU_REMOVE_FILTER = "移除過濾",
     MENU_OPEN_FILTER = "開啟過濾：%s",

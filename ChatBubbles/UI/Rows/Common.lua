@@ -185,6 +185,15 @@ function Rows.SetFont(fs, delta, text)
     fs:SetShadowColor(0, 0, 0, 0.5)
 end
 
+-- Sombra forte, como a do chat da Blizzard, para texto que fica direto
+-- sobre o cenário (linhas simples, emotes, abas): com o fundo translúcido
+-- do tema Moderno, a sombra leve some em cenários claros. Chame depois de
+-- Rows.SetFont (que volta a sombra leve).
+function Rows.StrongShadow(fs)
+    fs:SetShadowOffset(1, -1)
+    fs:SetShadowColor(0, 0, 0, 1)
+end
+
 -- Versão das fontes: sobe quando o tamanho muda nas opções. Cada container
 -- guarda as FontStrings que criou e reaplica as fontes ao ser reusado
 -- (Rows.EnsureFonts), sem precisar recriar os frames.

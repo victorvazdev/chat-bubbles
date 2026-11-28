@@ -159,6 +159,7 @@ end
 function Tabs.ApplyFonts()
     for _, b in ipairs(buttons) do
         Rows.SetFont(b.text, FONT)
+        Rows.StrongShadow(b.text)
         Rows.SetFont(b.badgeText, BADGE_FONT)
         b.textW = Rows.TextWidth(Tabs.Label(b.tab), FONT)
     end
@@ -191,6 +192,7 @@ local function createButton(tab)
     b.underline:Hide()
     b.text = b:CreateFontString(nil, "OVERLAY")
     Rows.SetFont(b.text, FONT)
+    Rows.StrongShadow(b.text)
     b.text:SetWordWrap(false)
     b.text:SetJustifyH("LEFT")
     b.text:SetText(Tabs.Label(tab))
@@ -271,17 +273,32 @@ function Tabs.FilterFor(msg)
 end
 
 -- Cria (ou abre, se já existe) o filtro de um canal e seleciona a aba.
-function Tabs.AddFilter(spec)
+-- quiet: criado automaticamente (sussurro novo): sem aviso no chat e sem
+-- trocar de aba.
+function Tabs.AddFilter(spec, quiet)
     if not spec then return end
     if not customSpec(spec.key) then
         local list = ns.db.customTabs
         list[#list + 1] = { key = spec.key, chatType = spec.chatType, channel = spec.channel,
             person = spec.person, label = spec.label }
         addView(spec)
-        ns.Print(L.FILTER_ADDED:format(Tabs.Label(spec)))
+        if not quiet then ns.Print(L.FILTER_ADDED:format(Tabs.Label(spec))) end
     end
     Tabs.Rebuild()
-    Tabs.Select(spec.key)
+    if not quiet then Tabs.Select(spec.key) end
+end
+
+-- Sussurro (recebido ou enviado) de uma conversa que ainda não tem aba:
+-- cria a aba daquela pessoa (opção autoWhisperTabs). A mensagem que abriu
+-- a conversa entra na aba e, se foi recebida, conta como não lida.
+local function autoWhisperTab(msg)
+    if not ns.db.autoWhisperTabs or msg.test or msg.restored or msg.secret then return end
+    local spec = Tabs.FilterFor(msg)
+    if not spec or not TabState.IsConversation(spec.key) or customSpec(spec.key) then return end
+    Tabs.AddFilter(spec, true)
+    if not msg.isSelf and ns.store.activeTab ~= spec.key and ns.store.unread[spec.key] then
+        ns.store.unread[spec.key] = 1
+    end
 end
 
 function Tabs.RemoveFilter(key)
@@ -349,6 +366,8 @@ ns.On("MESSAGE_ADDED", function(msg)
     if msg.isSelf and not msg.test and not msg.restored then
         ns.store:ClearUnread()
     end
+    local ok, err = pcall(autoWhisperTab, msg)
+    if not ok then ns.ReportError(err) end
     Tabs.Refresh()
 end)
 

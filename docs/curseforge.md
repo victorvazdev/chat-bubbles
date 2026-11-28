@@ -47,8 +47,9 @@ Replaces the chat window with messenger-style bubbles, class-colored names, filt
 
 ### Tabs and filters
 - **General** shows everything. The **Combat Log** tab shows Blizzard's own combat log, with its filter bar, inside the chat window.
-- **Whispers** is on by default; **Local**, **Guild**, **Party/Raid**, **Channels** and **Log** can be turned on in the options. Filter tabs with no messages stay hidden until the first one arrives.
-- **Unread counters** on each tab. New whispers also highlight the Whispers tab. Scrolling the General tab or sending a message clears the counters.
+- **One tab per whisper conversation:** the first whisper with someone, received or sent, opens a tab with only that conversation (Battle.net friends included), highlighted while it has unread messages. It can be turned off in the options.
+- **Local**, **Guild**, **Party/Raid**, **Whispers** (all whispers together), **Channels** and **Log** tabs can be turned on in the options. Filter tabs with no messages stay hidden until the first one arrives.
+- **Unread counters** on each tab. New whispers also highlight their tab. Scrolling the General tab or sending a message clears the counters.
 - **Create your own filters:** right-click the tag of a bubble to create a tab with only that channel (for example only Trade). On a whisper, the filter is the **conversation with that person**, received and sent (Battle.net friends by BattleTag). Right-click a filter tab to remove it.
 
 ### Window
@@ -107,7 +108,7 @@ First public release.
 - Links, tooltips and Blizzard's player menu on right-click.
 - Plain lines for system, loot and addon messages; centered emotes; NPC bubbles; boss emote banner.
 - Protected combat messages shown in a dashed bubble and restored after combat.
-- Tabs: General, Combat Log (Blizzard's combat log inside the window), Whispers, and optional Local, Guild, Party/Raid, Channels and Log, with unread counters.
+- Tabs: General, Combat Log (Blizzard's combat log inside the window), one tab per whisper conversation, and optional Local, Guild, Party/Raid, Whispers, Channels and Log, with unread counters.
 - Custom filter tabs for a single channel or a single whisper conversation (right-click a bubble's tag).
 - Side bar with Blizzard's Social, channels/voice and chat menu buttons.
 - Themes Modern and Minimal, chosen with a preview.
@@ -130,7 +131,7 @@ Título e descrição de cada print da galeria, na ordem sugerida. Envie em JPG 
 
 1. **Messenger-style chat**: Bubbles with class-colored names, channel tags and time. Your messages sit on the right, and system and loot messages stay as plain lines.
 2. **Minimal theme**: The same chat with the Minimal theme: dark panel, square corners and a teal accent.
-3. **Tabs and unread counters**: General, Combat Log and Whispers tabs, with unread counters and the highlighted Whispers tab.
+3. **Tabs and unread counters**: General and Combat Log tabs plus one tab per whisper conversation, with unread counters and the highlighted conversation tab.
 4. **Custom filters**: Right-click a bubble's tag to create a tab with only that channel or that whisper conversation.
 5. **Protected messages in combat**: In boss fights, protected messages show in a dashed bubble and turn into regular bubbles after combat.
 6. **Combat Log tab**: Blizzard's combat log, with its filter bar, inside the chat window.

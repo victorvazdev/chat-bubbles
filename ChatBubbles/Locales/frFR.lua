@@ -35,7 +35,7 @@ ns.LocaleStrings.frFR = {
     SECTION_TABS = "Onglets",
     OPT_tab_COMBATE = "Onglet Journal de combat", OPT_tab_LOCAL = "Filtre Local (dire, crier, emotes, PNJ)",
     OPT_tab_GUILDA = "Filtre Guilde", OPT_tab_GRUPO = "Filtre Groupe/Raid",
-    OPT_tab_SUSSURROS = "Filtre Chuchotements", OPT_tab_CANAIS = "Filtre Canaux (Général, Commerce...)",
+    OPT_tab_SUSSURROS = "Filtre Chuchotements", OPT_autoWhisperTabs = "Un nouveau chuchotement ouvre un onglet pour la conversation", OPT_tab_CANAIS = "Filtre Canaux (Général, Commerce...)",
     OPT_tab_LOG = "Filtre Journal (système, butin, addons)",
     MENU_ADD_FILTER = "Créer un filtre : %s", MENU_REMOVE_FILTER = "Supprimer le filtre",
     MENU_OPEN_FILTER = "Ouvrir le filtre : %s",

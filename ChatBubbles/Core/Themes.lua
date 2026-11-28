@@ -8,7 +8,7 @@
 --                da Blizzard (preto 25%).
 --   MINIMAL      inspirado no padrão do EllesmereUI (só as características
 --                visuais, nada do código dele): painel quase preto com toque
---                azul-petróleo, bordas brancas finas e translúcidas, cantos
+--                azul-petróleo, bordas pretas finas, cantos
 --                retos, destaque verde-água (#0CD29F), abas dentro do painel
 --                com sublinhado na ativa.
 
@@ -63,13 +63,13 @@ Themes.LIST = {
         label = "Minimal",
         preview = "Minimal",      -- Media/Themes/Minimal.png
         textures = SQUARE,
-        bgAlpha = 0.65,
+        bgAlpha = 0.45,           -- como os espaços vazios da barra de ações
         panelBehindTabs = true,   -- abas dentro do painel, como no EllesmereUI no Forever
         colors = {
             frameBg = { 0.03, 0.045, 0.05 },
-            frameBorder = { 1, 1, 1, 0.18 },
-            editBg = { 0.05, 0.065, 0.08, 0.92 },
-            editBorder = { 1, 1, 1, 0.18 },
+            frameBorder = { 0, 0, 0, 1 },          -- borda preta fina (1 px)
+            editBg = { 0.05, 0.065, 0.08, 0.65 },   -- um pouco transparente
+            editBorder = { 0, 0, 0, 1 },
             editBorderFocus = ACCENT_EUI,
             accent = ACCENT_EUI,
             muted = { 0.56, 0.61, 0.63, 1 },

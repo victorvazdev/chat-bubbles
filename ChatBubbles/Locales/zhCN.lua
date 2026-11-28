@@ -35,7 +35,7 @@ ns.LocaleStrings.zhCN = {
     SECTION_TABS = "标签",
     OPT_tab_COMBATE = "战斗记录标签", OPT_tab_LOCAL = "附近过滤（说、大喊、表情、NPC）",
     OPT_tab_GUILDA = "公会过滤", OPT_tab_GRUPO = "小队/团队过滤",
-    OPT_tab_SUSSURROS = "密语过滤", OPT_tab_CANAIS = "频道过滤（综合、交易……）",
+    OPT_tab_SUSSURROS = "密语过滤", OPT_autoWhisperTabs = "新密语时为该对话打开一个标签", OPT_tab_CANAIS = "频道过滤（综合、交易……）",
     OPT_tab_LOG = "日志过滤（系统、拾取、插件）",
     MENU_ADD_FILTER = "创建过滤：%s", MENU_REMOVE_FILTER = "删除过滤",
     MENU_OPEN_FILTER = "打开过滤：%s",

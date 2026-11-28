@@ -35,7 +35,7 @@ ns.LocaleStrings.deDE = {
     SECTION_TABS = "Reiter",
     OPT_tab_COMBATE = "Reiter Kampflog", OPT_tab_LOCAL = "Filter Lokal (Sagen, Schreien, Emotes, NSCs)",
     OPT_tab_GUILDA = "Filter Gilde", OPT_tab_GRUPO = "Filter Gruppe/Schlachtzug",
-    OPT_tab_SUSSURROS = "Filter Flüstern", OPT_tab_CANAIS = "Filter Kanäle (Allgemein, Handel...)",
+    OPT_tab_SUSSURROS = "Filter Flüstern", OPT_autoWhisperTabs = "Neues Flüstern öffnet einen Reiter für das Gespräch", OPT_tab_CANAIS = "Filter Kanäle (Allgemein, Handel...)",
     OPT_tab_LOG = "Filter Log (System, Beute, Addons)",
     MENU_ADD_FILTER = "Filter erstellen: %s", MENU_REMOVE_FILTER = "Filter entfernen",
     MENU_OPEN_FILTER = "Filter öffnen: %s",

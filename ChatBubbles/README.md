@@ -52,7 +52,8 @@ Depois basta `/reload` no jogo. Se o `.toc` mudou (arquivo novo), feche e abra o
 | Esmaecer depois de | 15 s | 5–60 s |
 | Mensagens mantidas na memória | 2000 | 500–5000 |
 | Guardar histórico entre sessões | ligado | |
-| Abas (Opções > Abas) | Registro de combate e Sussurros ligados; Local, Guilda, Grupo/Raide, Canais e Log desligados | |
+| Abas (Opções > Abas) | Registro de combate ligado; Local, Guilda, Grupo/Raide, Sussurros, Canais e Log desligados | |
+| Sussurro novo cria uma aba para a conversa | ligado | |
 | Mensagens guardadas entre sessões | 200 | 50–500 |
 
 Tudo vale na hora e fica em `ChatBubblesDB`. Valores fora da faixa (SavedVariables editadas à mão) são corrigidos ao carregar.
@@ -71,7 +72,7 @@ Em Opções > AddOns > Chat Bubbles > Aparência > Tema, com uma prévia de cada
 | Tema | Visual |
 |---|---|
 | **Moderno** (padrão) | Cinzas quentes e destaque laranja-argila, cantos bem arredondados, abas em formato de aba soltas acima da janela, fundo preto a 25% como o chat da Blizzard |
-| **Minimal** | Inspirado no visual padrão do EllesmereUI (com crédito, sem código copiado): painel quase preto com toque azul-petróleo (65%), bordas brancas finas e translúcidas, cantos retos, balões com cantos discretos, destaque verde-água (#0CD29F) e abas dentro do painel com sublinhado na ativa |
+| **Minimal** | Inspirado no visual padrão do EllesmereUI (com crédito, sem código copiado): painel quase preto com toque azul-petróleo (45%, como os espaços vazios da barra de ações), borda preta fina, cantos retos, balões com cantos discretos, destaque verde-água (#0CD29F) e abas dentro do painel com sublinhado na ativa |
 
 Os temas ficam em `Core/Themes.lua` (cores e a forma de cada textura); um tema novo é uma entrada a mais nessa tabela.
 
@@ -100,13 +101,14 @@ A barra lateral mantém os botões da Blizzard visíveis e clicáveis mesmo que 
 | Log | Sistema, saque, dinheiro, XP, reputação, conquistas, `print` de addons |
 
 - As abas são filtros da mesma lista. O mapeamento evento → aba fica só em `Config.EVENT_TAB` (`Core/Config.lua`).
-- Cada aba fixa liga e desliga em Opções > AddOns > Chat Bubbles > Abas. Por padrão só Registro de combate e Sussurros vêm ligadas.
+- Cada aba fixa liga e desliga em Opções > AddOns > Chat Bubbles > Abas. Por padrão só o Registro de combate vem ligado.
+- **Conversas de sussurro:** o primeiro sussurro trocado com alguém (recebido ou enviado) cria sozinho uma aba só daquela conversa, sem trocar a aba atual; a mensagem recebida já conta como não lida e a aba fica destacada. Desligável em Opções > Abas.
 - **Filtro de um canal:** botão direito na etiqueta de um balão (ex.: "2. Comércio", "Guilda") abre um menu para criar uma aba só com aquele canal (ou tipo de mensagem). Em sussurros, o filtro é **da conversa** com aquela pessoa (recebidos e enviados); no Battle.net, pela BattleTag. Clique esquerdo na etiqueta abre o filtro, se ele existir. Botão direito na aba do filtro o remove. Os filtros ficam salvos.
 - **Botão direito no nome** de um jogador abre o menu de jogador da Blizzard (Convidar, Sussurrar, Ignorar, Denunciar...).
 - Selo com as não lidas em cada aba, menos na ativa e em Geral; suas mensagens não contam. Sussurro novo também destaca a aba em roxo.
 - Os contadores de todas as abas zeram quando você rola a aba Geral (roda do mouse ou barra) ou envia uma mensagem.
 - Abas de filtro sem nenhuma mensagem ficam ocultas e aparecem com a primeira mensagem; Geral e a aba selecionada sempre aparecem.
-- Mensagens novas entram com fade e uma leve subida, e a lista rola de forma animada até elas.
+- Mensagens novas entram com fade, e a lista rola de forma animada até elas.
 - Rolagem: se você estava no fim, a nova aba abre no fim; senão, ela volta à posição em que foi deixada.
 - A aba ativa fica salva. Arrastar uma aba ou o cabeçalho move o frame; a alça no canto inferior direito redimensiona.
 

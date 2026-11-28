@@ -27,15 +27,17 @@ Config.defaults = {
     historyLimit = 2000,      -- mensagens mantidas em memória
     persistHistory = true,    -- guardar as últimas N mensagens entre sessões
     persistCount = 200,
-    -- Abas fixas ligadas (Geral sempre aparece). Os filtros vêm desligados,
-    -- menos Sussurros; o Registro de combate vem ligado.
+    -- Abas fixas ligadas (Geral sempre aparece). Os filtros vêm desligados
+    -- (cada conversa de sussurro ganha a própria aba, ver autoWhisperTabs);
+    -- o Registro de combate vem ligado.
     tabsEnabled = {
         COMBATE = true, LOCAL = false, GUILDA = false, GRUPO = false,
-        SUSSURROS = true, CANAIS = false, LOG = false,
+        SUSSURROS = false, CANAIS = false, LOG = false,
     },
     -- Filtros criados pelo botão direito na etiqueta do canal:
     -- { key, chatType, channel? }
     customTabs = {},
+    autoWhisperTabs = true,   -- sussurro novo cria a aba daquela conversa
     sideBar = true,           -- barra lateral com Social, Canais/voz e menu do chat
     fadeWhenIdle = false,
     fadeAlpha = 0.35,
@@ -85,7 +87,17 @@ function Config.Migrate(db)
         -- tema "EllesmereUI" passou a se chamar "Minimal"
         if db.theme == "ELLESMEREUI" then db.theme = "MINIMAL" end
     end
-    db.styleVersion = 8
+    if v < 9 then
+        -- Sussurros passou a vir desligado (as conversas ganham abas próprias)
+        if db.tabsEnabled and db.tabsEnabled.SUSSURROS == true then db.tabsEnabled.SUSSURROS = false end
+    end
+    if v < 10 then
+        -- Minimal ficou mais transparente (como os espaços vazios da barra de ações)
+        if db.theme == "MINIMAL" and db.appearance and db.appearance.bgAlpha == 0.65 then
+            db.appearance.bgAlpha = 0.45
+        end
+    end
+    db.styleVersion = 10
     return db
 end
 
@@ -134,6 +146,7 @@ Config.OPTIONS = {
     { key = "tab_GUILDA", path = { "tabsEnabled", "GUILDA" }, kind = "check", apply = "tabs" },
     { key = "tab_GRUPO", path = { "tabsEnabled", "GRUPO" }, kind = "check", apply = "tabs" },
     { key = "tab_SUSSURROS", path = { "tabsEnabled", "SUSSURROS" }, kind = "check", apply = "tabs" },
+    { key = "autoWhisperTabs", path = { "autoWhisperTabs" }, kind = "check", apply = "none" },
     { key = "tab_CANAIS", path = { "tabsEnabled", "CANAIS" }, kind = "check", apply = "tabs" },
     { key = "tab_LOG", path = { "tabsEnabled", "LOG" }, kind = "check", apply = "tabs" },
     { key = "historyLimit", path = { "historyLimit" }, kind = "slider",

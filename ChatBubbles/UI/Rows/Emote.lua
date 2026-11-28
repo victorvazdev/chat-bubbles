@@ -48,6 +48,7 @@ local function init(frame, item)
     local fs = frame.emote.text
     fs:SetWidth(lay.textW)
     Rows.SetFont(fs, 0, bodyText(item.msg))
+    Rows.StrongShadow(fs)   -- fora do balão: direto sobre o cenário
     fs:SetTextColor(C.emote[1], C.emote[2], C.emote[3])
     fs:SetText(bodyText(item.msg))
 end

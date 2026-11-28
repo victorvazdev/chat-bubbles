@@ -41,7 +41,12 @@ end
 -- Selo da aba: (contador, destacar?). Nada na aba ativa nem em Geral.
 function TabState.Badge(store, tab)
     local n = store:Unread(tab)
-    return n, n > 0 and TabState.HIGHLIGHT[tab] == true
+    return n, n > 0 and (TabState.HIGHLIGHT[tab] == true or TabState.IsConversation(tab))
+end
+
+-- Aba de uma conversa de sussurro (filtro de uma pessoa)?
+function TabState.IsConversation(tab)
+    return type(tab) == "string" and (string.sub(tab, 1, 3) == "WH:" or string.sub(tab, 1, 3) == "BN:")
 end
 
 -- Aba aparece na barra? Geral sempre; as de filtro só quando têm alguma

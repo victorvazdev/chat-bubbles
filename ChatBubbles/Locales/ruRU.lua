@@ -35,7 +35,7 @@ ns.LocaleStrings.ruRU = {
     SECTION_TABS = "Вкладки",
     OPT_tab_COMBATE = "Вкладка «Журнал боя»", OPT_tab_LOCAL = "Фильтр «Рядом» (сказать, крик, эмоции, НИП)",
     OPT_tab_GUILDA = "Фильтр «Гильдия»", OPT_tab_GRUPO = "Фильтр «Группа/Рейд»",
-    OPT_tab_SUSSURROS = "Фильтр «Шепот»", OPT_tab_CANAIS = "Фильтр «Каналы» (Общий, Торговля...)",
+    OPT_tab_SUSSURROS = "Фильтр «Шепот»", OPT_autoWhisperTabs = "Новый шепот открывает вкладку для этого разговора", OPT_tab_CANAIS = "Фильтр «Каналы» (Общий, Торговля...)",
     OPT_tab_LOG = "Фильтр «Журнал» (система, добыча, аддоны)",
     MENU_ADD_FILTER = "Создать фильтр: %s", MENU_REMOVE_FILTER = "Удалить фильтр",
     MENU_OPEN_FILTER = "Открыть фильтр: %s",

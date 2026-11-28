@@ -122,11 +122,16 @@ local function scrollToEnd(smooth)
 end
 
 ------------------------------------------------------------------------
--- Entrada suave: a linha nova surge com fade e sobe alguns pixels.
+-- Entrada suave: a linha nova surge com fade.
 -- O item recebe _newAt ao chegar; a animação só toca se a linha for
 -- desenhada logo depois (não ao rolar até uma mensagem antiga).
+--
+-- Só alpha, sem Translation: numa rajada de mensagens (saque em masmorra)
+-- a lista recicla frames no meio da animação, e um deslocamento que ficava
+-- preso deixava balões fora do lugar, por cima das linhas vizinhas. Toda
+-- reciclagem (Init e liberação do frame) para a animação e volta o alpha.
 ------------------------------------------------------------------------
-local ENTRY_TIME, ENTRY_RISE, ENTRY_WINDOW = 0.28, 8, 1
+local ENTRY_TIME, ENTRY_WINDOW = 0.25, 1
 
 local function entryAnimation(frame)
     if frame.cbEntry ~= nil then return frame.cbEntry end
@@ -134,28 +139,29 @@ local function entryAnimation(frame)
     if not frame.CreateAnimationGroup then return false end
     local ok, ag = pcall(function()
         local g = frame:CreateAnimationGroup()
-        -- passo 1 (instantâneo): começa transparente e um pouco abaixo
-        local hide = g:CreateAnimation("Alpha")
-        hide:SetFromAlpha(0); hide:SetToAlpha(0); hide:SetDuration(0); hide:SetOrder(1)
-        local down = g:CreateAnimation("Translation")
-        down:SetOffset(0, -ENTRY_RISE); down:SetDuration(0); down:SetOrder(1)
-        -- passo 2: aparece e sobe até o lugar
         local show = g:CreateAnimation("Alpha")
-        show:SetFromAlpha(0); show:SetToAlpha(1); show:SetDuration(ENTRY_TIME); show:SetOrder(2)
-        local up = g:CreateAnimation("Translation")
-        up:SetOffset(0, ENTRY_RISE); up:SetDuration(ENTRY_TIME); up:SetOrder(2)
-        if show.SetSmoothing then show:SetSmoothing("OUT"); up:SetSmoothing("OUT") end
+        show:SetFromAlpha(0)
+        show:SetToAlpha(1)
+        show:SetDuration(ENTRY_TIME)
+        if show.SetSmoothing then show:SetSmoothing("OUT") end
+        if g.SetToFinalAlpha then g:SetToFinalAlpha(true) end
         return g
     end)
     if ok then frame.cbEntry = ag end
     return frame.cbEntry
 end
 
+-- Frame volta ao normal: sem animação (tocando ou pausada) e opaco.
+local function resetEntry(frame)
+    local anim = frame.cbEntry
+    if anim then anim:Stop() end
+    frame:SetAlpha(1)
+end
+
 local function applyEntry(frame, item)
+    resetEntry(frame)
     local anim = entryAnimation(frame)
     if not anim then return end
-    -- frames são reaproveitados: nunca deixa uma animação velha tocando
-    if anim:IsPlaying() then anim:Stop() end
     local at = item._newAt
     if at then
         item._newAt = nil
@@ -237,6 +243,13 @@ local function create(body)
 
     -- Desenhar e medir rodam em pcall: um item problemático (ex.: valor
     -- secreto inesperado) vira uma linha vazia, sem derrubar a lista.
+    -- Frame liberado pela lista (saiu da tela): nada de animação presa.
+    if view.SetElementResetter then
+        view:SetElementResetter(function(frame)
+            pcall(resetEntry, frame)
+        end)
+    end
+
     view:SetElementFactory(function(factory, item)
         local def = Rows.Get(item.kind)
         factory(def.template, function(frame, data)

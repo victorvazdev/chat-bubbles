@@ -35,7 +35,7 @@ ns.LocaleStrings.koKR = {
     SECTION_TABS = "탭",
     OPT_tab_COMBATE = "전투 기록 탭", OPT_tab_LOCAL = "주변 필터 (일반, 외침, 감정 표현, NPC)",
     OPT_tab_GUILDA = "길드 필터", OPT_tab_GRUPO = "파티/공격대 필터",
-    OPT_tab_SUSSURROS = "귓속말 필터", OPT_tab_CANAIS = "채널 필터 (공개, 거래...)",
+    OPT_tab_SUSSURROS = "귓속말 필터", OPT_autoWhisperTabs = "새 귓속말이 오면 그 대화의 탭을 엽니다", OPT_tab_CANAIS = "채널 필터 (공개, 거래...)",
     OPT_tab_LOG = "기록 필터 (시스템, 전리품, 애드온)",
     MENU_ADD_FILTER = "필터 만들기: %s", MENU_REMOVE_FILTER = "필터 삭제",
     MENU_OPEN_FILTER = "필터 열기: %s",

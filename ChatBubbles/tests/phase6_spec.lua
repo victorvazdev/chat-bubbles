@@ -39,7 +39,7 @@ describe("Fase 6", function()
             Config.Migrate(old)
             assert.are.equal(15, old.appearance.fontSize)
             assert.are.equal(0.25, old.appearance.bgAlpha)
-            assert.are.equal(8, old.styleVersion)
+            assert.are.equal(10, old.styleVersion)
 
             local v2 = { styleVersion = 2, appearance = { fontSize = 15, bgAlpha = 0.92 } }
             Config.Migrate(v2)
@@ -49,7 +49,7 @@ describe("Fase 6", function()
             Config.Migrate(chosen)
             assert.are.equal(12, chosen.appearance.fontSize)
 
-            local again = { styleVersion = 8, appearance = { fontSize = 13, bgAlpha = 0.9 } }
+            local again = { styleVersion = 10, appearance = { fontSize = 13, bgAlpha = 0.9 } }
             Config.Migrate(again)
             assert.are.equal(13, again.appearance.fontSize)
         end)

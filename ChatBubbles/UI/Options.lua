@@ -241,7 +241,7 @@ end
 local SECTIONS = {
     { title = "SECTION_LOOK", keys = { "theme", "fontSize", "modernFont", "bgAlpha", "bubbleWidth", "sideBar" } },
     { title = "SECTION_TABS", keys = { "tab_COMBATE", "tab_LOCAL", "tab_GUILDA", "tab_GRUPO",
-        "tab_SUSSURROS", "tab_CANAIS", "tab_LOG" } },
+        "tab_SUSSURROS", "autoWhisperTabs", "tab_CANAIS", "tab_LOG" } },
     { title = "SECTION_FADE", keys = { "fadeWhenIdle", "fadeAlpha", "fadeDelay" } },
     { title = "SECTION_HISTORY", keys = { "historyLimit", "persistHistory", "persistCount" } },
 }

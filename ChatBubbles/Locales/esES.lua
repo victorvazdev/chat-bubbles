@@ -35,7 +35,7 @@ ns.LocaleStrings.esES = {
     SECTION_TABS = "Pestañas",
     OPT_tab_COMBATE = "Pestaña Registro de combate", OPT_tab_LOCAL = "Filtro Local (decir, gritar, emociones, PNJ)",
     OPT_tab_GUILDA = "Filtro Hermandad", OPT_tab_GRUPO = "Filtro Grupo/Banda",
-    OPT_tab_SUSSURROS = "Filtro Susurros", OPT_tab_CANAIS = "Filtro Canales (General, Comercio...)",
+    OPT_tab_SUSSURROS = "Filtro Susurros", OPT_autoWhisperTabs = "Un susurro nuevo abre una pestaña para la conversación", OPT_tab_CANAIS = "Filtro Canales (General, Comercio...)",
     OPT_tab_LOG = "Filtro Registro (sistema, botín, addons)",
     MENU_ADD_FILTER = "Crear filtro: %s", MENU_REMOVE_FILTER = "Quitar filtro",
     MENU_OPEN_FILTER = "Abrir filtro: %s",

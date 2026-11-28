@@ -65,6 +65,7 @@ local function init(frame, item)
     fs:SetWidth(lay.textW)
     if fs.SetMaxLines then fs:SetMaxLines(lay.maxLines or 0) end
     Rows.SetFont(fs, LAYOUT.fontPlain, bodyText(msg))
+    Rows.StrongShadow(fs)   -- fora do balão: direto sobre o cenário
     fs:SetTextColor(msg.r or 1, msg.g or 1, msg.b or 1)
     if msg.secret then
         Rows.SafeSetText(fs, bodyText(msg), L.SECRET_PLACEHOLDER)

@@ -35,7 +35,7 @@ ns.LocaleStrings.itIT = {
     SECTION_TABS = "Schede",
     OPT_tab_COMBATE = "Scheda Registro combattimento", OPT_tab_LOCAL = "Filtro Locale (dici, urla, emote, PNG)",
     OPT_tab_GUILDA = "Filtro Gilda", OPT_tab_GRUPO = "Filtro Gruppo/Incursione",
-    OPT_tab_SUSSURROS = "Filtro Sussurri", OPT_tab_CANAIS = "Filtro Canali (Generale, Commercio...)",
+    OPT_tab_SUSSURROS = "Filtro Sussurri", OPT_autoWhisperTabs = "Un nuovo sussurro apre una scheda per la conversazione", OPT_tab_CANAIS = "Filtro Canali (Generale, Commercio...)",
     OPT_tab_LOG = "Filtro Log (sistema, bottino, addon)",
     MENU_ADD_FILTER = "Crea filtro: %s", MENU_REMOVE_FILTER = "Rimuovi filtro",
     MENU_OPEN_FILTER = "Apri filtro: %s",
