@@ -1,0 +1,4 @@
+dist/
+tools/.addons-dir
+.DS_Store
+__pycache__/

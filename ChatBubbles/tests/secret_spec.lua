@@ -1,0 +1,173 @@
+describe("Valores secretos: recuperação e caminho completo", function()
+    local ns, KIND
+    local ctx = { playerGUID = "Player-1-ME", playerName = "Victor Vaz" }
+
+    before_each(function()
+        WowEnv.install_secret_stub()
+        ns = WowEnv.load_pure()
+        KIND = ns.Config.KIND
+    end)
+    after_each(WowEnv.remove_secret_stub)
+
+    local function secretMsg(event, lineID)
+        local a = WowEnv.args({ lineID = lineID })
+        a[1] = WowEnv.secret("texto")
+        a[2] = WowEnv.secret("nome")
+        return ns.Message.FromEvent(event, a, WowEnv.secret("fmt"), 1, 1, 1, 100, ctx)
+    end
+
+    -- API falsa de C_ChatInfo: lines[lineID] = { text, sender, guid }
+    local function api(lines)
+        return {
+            GetChatLineText = function(id) return lines[id] and lines[id][1] end,
+            GetChatLineSenderName = function(id) return lines[id] and lines[id][2] end,
+            GetChatLineSenderGUID = function(id) return lines[id] and lines[id][3] end,
+        }
+    end
+
+    describe("Message.Upgrade", function()
+        it("vira balão normal com os valores legíveis", function()
+            local m = secretMsg("CHAT_MSG_PARTY", 7)
+            assert.is_true(ns.Message.Upgrade(m, "foco no add", "Kael", "Player-1-K", ctx))
+            assert.is_false(m.secret)
+            assert.are.equal(KIND.BUBBLE, m.kind)
+            assert.are.equal("Kael", m.sender)
+            assert.are.equal("foco no add", m.text)
+            assert.is_true(m.recovered)
+            assert.is_false(m.isSelf)
+        end)
+
+        it("reconhece a minha mensagem recuperada", function()
+            local m = secretMsg("CHAT_MSG_PARTY", 8)
+            ns.Message.Upgrade(m, "oi", "Victor Vaz", "Player-1-ME", ctx)
+            assert.is_true(m.isSelf)
+        end)
+
+        it("não atualiza enquanto ainda for secreto", function()
+            local m = secretMsg("CHAT_MSG_PARTY", 9)
+            assert.is_false(ns.Message.Upgrade(m, WowEnv.secret("t"), "Kael", nil, ctx))
+            assert.is_true(m.secret)
+        end)
+
+        it("estruturada precisa do remetente", function()
+            local m = secretMsg("CHAT_MSG_PARTY", 10)
+            assert.is_false(ns.Message.Upgrade(m, "oi", nil, nil, ctx))
+        end)
+
+        it("linha simples só precisa do texto", function()
+            local m = ns.Message.FromPlain(WowEnv.secret("sys"), 1, 1, 0, "CHAT_MSG_SYSTEM", 0, 11)
+            assert.is_true(ns.Message.Upgrade(m, "Fulano se conectou.", nil, nil, ctx))
+            assert.are.equal(KIND.PLAIN, m.kind)
+            assert.are.equal("Fulano se conectou.", m.text)
+        end)
+
+        it("emote de chefe recuperado troca o %s", function()
+            local m = secretMsg("CHAT_MSG_RAID_BOSS_EMOTE", 12)
+            ns.Message.Upgrade(m, "%s respira fundo...", "Onyxia", nil, ctx)
+            assert.are.equal(KIND.BOSS, m.kind)
+            assert.are.equal("Onyxia respira fundo...", m.text)
+        end)
+    end)
+
+    describe("Recovery", function()
+        it("só acompanha mensagens secretas com lineID", function()
+            local r = ns.Recovery.New(api({}), ctx)
+            assert.is_true(r:Track(secretMsg("CHAT_MSG_PARTY", 1)))
+            assert.is_false(r:Track(secretMsg("CHAT_MSG_PARTY", nil)))
+            assert.is_false(r:Track({ secret = false, lineID = 3 }))
+        end)
+
+        it("não tenta em combate; recupera depois", function()
+            local lines = {}
+            local r = ns.Recovery.New(api(lines), ctx)
+            local m = secretMsg("CHAT_MSG_PARTY", 5)
+            r:Track(m)
+            lines[5] = { "foco", "Kael", nil }
+            assert.are.equal(0, r:Tick(true))
+            assert.is_true(m.secret)
+            assert.are.equal(1, r:Tick(false))
+            assert.is_false(m.secret)
+            assert.are.equal(0, r:Pending())
+        end)
+
+        it("enquanto a API devolve secreto, a tentativa não conta", function()
+            local lines = { [5] = { WowEnv.secret("t"), WowEnv.secret("n") } }
+            local r = ns.Recovery.New(api(lines), ctx)
+            r:Track(secretMsg("CHAT_MSG_PARTY", 5))
+            for _ = 1, ns.Recovery.MAX_TRIES + 5 do r:Tick(false) end
+            assert.are.equal(1, r:Pending())
+        end)
+
+        it("linha esquecida pelo jogo sai da fila depois de MAX_TRIES", function()
+            local r = ns.Recovery.New(api({}), ctx)
+            r:Track(secretMsg("CHAT_MSG_PARTY", 6))
+            for _ = 1, ns.Recovery.MAX_TRIES do r:Tick(false) end
+            assert.are.equal(0, r:Pending())
+        end)
+
+        it("fila limitada", function()
+            local r = ns.Recovery.New(api({}), ctx)
+            for i = 1, ns.Recovery.CAP + 10 do r:Track(secretMsg("CHAT_MSG_PARTY", i)) end
+            assert.are.equal(ns.Recovery.CAP, r:Pending())
+        end)
+
+        it("erro na API não derruba", function()
+            local r = ns.Recovery.New({ GetChatLineText = function() error("x") end }, ctx)
+            r:Track(secretMsg("CHAT_MSG_PARTY", 1))
+            assert.has_no.errors(function() r:Tick(false) end)
+        end)
+    end)
+
+    describe("motivos de /cb debug", function()
+        it("explica descartes e origem dos argumentos", function()
+            local cache = ns.LineCache.New(16)
+            local P = ns.AddMessageHook.Process
+            local a = WowEnv.args({ text = "oi", sender = "A", lineID = 1 })
+            local m, why = P(cache, "F1", true, 0, 0, ctx, "fmt", 1, 1, 1, 1, 1, 1, "CHAT_MSG_SAY", a)
+            assert.is_not_nil(m); assert.are.equal("args sem filtro", why)
+            local m2, why2, ev, id = P(cache, "F3", false, 0, 0, ctx, "fmt", 1, 1, 1, 1, 1, 1, "CHAT_MSG_SAY", a)
+            assert.is_nil(m2); assert.are.equal("lineID repetido", why2)
+            assert.are.equal("CHAT_MSG_SAY", ev); assert.are.equal(1, id)
+        end)
+    end)
+
+    describe("/cb test", function()
+        it("tem todos os tipos, inclusive secreto simulado", function()
+            local list = ns.TestMessages.Build(100000, ctx)
+            local kinds, tabs = {}, {}
+            for _, m in ipairs(list) do
+                kinds[m.kind] = true
+                tabs[m.tab or "GERAL"] = true
+                assert.is_true(m.test)
+            end
+            for _, k in ipairs({ "BUBBLE", "EMOTE", "BOSS", "PLAIN", "SECRET" }) do
+                assert.is_true(kinds[k], "faltou " .. k)
+            end
+            for _, t in ipairs({ "LOCAL", "GUILDA", "GRUPO", "SUSSURROS", "CANAIS", "LOG" }) do
+                assert.is_true(tabs[t], "faltou aba " .. t)
+            end
+        end)
+
+        it("mensagens minhas e agrupamento aparecem", function()
+            local list = ns.TestMessages.Build(100000, ctx)
+            local self_, outgoing = false, false
+            for _, m in ipairs(list) do
+                if m.isSelf and m.event == "CHAT_MSG_GUILD" then self_ = true end
+                if m.isSelf and m.target == "Sylvenna" then outgoing = true end
+            end
+            assert.is_true(self_); assert.is_true(outgoing)
+            local store = ns.MessageStore.New()
+            for _, m in ipairs(list) do store:Add(m) end
+            local items = ns.Timeline.Build(store, "GUILDA")
+            local grouped = false
+            for _, it in ipairs(items) do if it.continued then grouped = true end end
+            assert.is_true(grouped)
+        end)
+
+        it("horários terminam antes de agora", function()
+            for _, m in ipairs(ns.TestMessages.Build(100000, ctx)) do
+                assert.is_true(m.time <= 100000)
+            end
+        end)
+    end)
+end)

@@ -1,0 +1,13 @@
+<Ui xmlns="http://www.blizzard.com/wow/ui/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.blizzard.com/wow/ui/ ..\FrameXML\UI.xsd">
+    <!--
+        Templates vazios: servem só de chave para o pool do ScrollBox (um pool
+        por tipo de linha, assim um frame de balão nunca é reaproveitado como
+        separador de data). O conteúdo de cada linha é montado em Lua, na
+        primeira vez que o frame é usado (UI/Rows/*.lua).
+    -->
+    <Frame name="ChatBubblesRowBubbleTemplate" virtual="true"/>
+    <Frame name="ChatBubblesRowPlainTemplate" virtual="true"/>
+    <Frame name="ChatBubblesRowEmoteTemplate" virtual="true"/>
+    <Frame name="ChatBubblesRowBossTemplate" virtual="true"/>
+    <Frame name="ChatBubblesRowDateTemplate" virtual="true"/>
+</Ui>

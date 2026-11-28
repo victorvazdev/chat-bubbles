@@ -1,0 +1,138 @@
+# Página do CurseForge
+
+Textos para o projeto no CurseForge, seguindo as [regras de moderação](https://support.curseforge.com/support/solutions/articles/9000197279-moderation-policies):
+
+- nome em inglês e funcional, sem o nome do jogo nem número de versão;
+- resumo de uma frase, sem copiar a descrição;
+- descrição em inglês que diz o que o addon faz;
+- link do Discord no fim da descrição, sem links de download;
+- avatar de 400x400 em PNG: [`assets/curseforge-avatar.png`](../assets/curseforge-avatar.png) (gerado por `tools/make_media.py`). Se o envio do PNG falhar (aconteceu no projeto Vanguarda da Luz), converta para JPG: `sips -s format jpeg assets/curseforge-avatar.png --out assets/curseforge-avatar.jpg`;
+- changelog em cada arquivo enviado;
+- nada de marcas de terceiros no nome do addon ou dos temas (o tema inspirado no EllesmereUI se chama "Minimal"; o EllesmereUI só aparece como crédito e no aviso de compatibilidade).
+
+Ao criar o projeto, escolha o editor em **Markdown** e cole a descrição abaixo.
+
+## Nome
+
+```
+Chat Bubbles
+```
+
+## Resumo
+
+```
+Replaces the chat window with messenger-style bubbles, class-colored names, filter tabs, themes and history between sessions.
+```
+
+## Descrição
+
+```markdown
+**Chat Bubbles** redraws the chat of WoW Forever as a messenger-style conversation: each message is a bubble with the sender's name in class color, a channel tag and the time, and your own messages sit on the right. Blizzard's chat keeps running hidden underneath, so every message, command and link still works, and `/cb native` brings the original chat back at any time.
+
+> The interface follows the game language: English, Brazilian Portuguese, German, Spanish (Spain and Mexico), French, Italian, Korean, Russian and Chinese (Simplified and Traditional).
+
+## Features
+
+### Messages
+- **Bubbles** with the sender's name in class color, a tag with the channel or chat type ("Guild", "2. Trade", "Whisper"...) and the time in the corner.
+- **Your messages on the right**, the others on the left. Consecutive messages from the same person in the same channel are grouped, with the name only on the first one.
+- **Day separators** ("Today", "Yesterday" or the date).
+- **Links work as in Blizzard's chat:** items, spells, quests and achievements show their tooltip on mouseover and open on click.
+- **Right-click a player's name** to open Blizzard's player menu (Invite, Whisper, Ignore, Report...). Left-click to whisper.
+- **System messages, loot and addon messages** show as plain lines in their original colors, without a bubble.
+- **Emotes** are centered, **NPC speech** uses parchment-colored bubbles and **boss emotes** show as a full-width banner.
+- **Protected messages in combat:** in instances and boss fights the game hides some message contents from addons. Those messages show in a dashed bubble marked "in combat" and turn into regular bubbles when combat ends.
+- New messages fade in smoothly and the list scrolls to them.
+- Korean and Cyrillic text use the game's own fonts automatically, letter by letter (Chinese depends on the fonts installed with the client).
+
+### Tabs and filters
+- **General** shows everything. The **Combat Log** tab shows Blizzard's own combat log, with its filter bar, inside the chat window.
+- **Whispers** is on by default; **Local**, **Guild**, **Party/Raid**, **Channels** and **Log** can be turned on in the options. Filter tabs with no messages stay hidden until the first one arrives.
+- **Unread counters** on each tab. New whispers also highlight the Whispers tab. Scrolling the General tab or sending a message clears the counters.
+- **Create your own filters:** right-click the tag of a bubble to create a tab with only that channel (for example only Trade). On a whisper, the filter is the **conversation with that person**, received and sent (Battle.net friends by BattleTag). Right-click a filter tab to remove it.
+
+### Window
+- Movable and resizable, with the chat input box at the bottom. It is Blizzard's own box, so every command, macro and `/cast` keeps working.
+- **Side bar** with Blizzard's chat buttons: Social (friends and Quick Join, with the online count), channels and voice, and the chat menu (emotes, languages). It can be turned off.
+- **Themes**, chosen with a preview: **Modern** (warm grays, rounded corners, transparent background like Blizzard's chat) and **Minimal** (dark panel, square corners, teal accent).
+- Optional **fade when idle**.
+
+### History
+- The latest messages are kept between sessions, so the chat is not empty after a reload or a new login. Battle.net whispers are kept too and reconnect to the friend when the Battle.net list loads.
+- Protected messages are never saved. History can be turned off in the options.
+
+### Options
+Settings > AddOns > Chat Bubbles (or `/cb config`): theme, font size, modern font (Lato) or the game font, background opacity, maximum bubble width, side bar, which tabs to show, fade when idle, messages kept in memory and history between sessions.
+
+## Commands
+| Command | What it does |
+| --- | --- |
+| `/cb config` | Opens the options |
+| `/cb native` | Switches between Chat Bubbles and Blizzard's original chat |
+| `/cb reset` | Resets the window position and size |
+| `/cb test` | Adds sample messages to preview the look (they are not sent to anyone) |
+| `/cb version` | Shows the addon and client version |
+| `/cb stats` | Shows messages and unread counts per tab |
+| `/cb debug` | Logs how messages are received, for bug reports |
+
+`/chatbubbles` works too.
+
+## Compatibility
+- Made for **WoW Forever**.
+- Other addons that also replace the chat window (such as EllesmereUI Chat or Prat) draw their own chat on top, so both show. Chat Bubbles warns once at login when EllesmereUI Chat is active. Keep only one of them, or use `/cb native` to go back to Blizzard's chat.
+
+## Privacy and network
+- The addon never accesses the internet and sends nothing to other players.
+- History between sessions is saved locally, as plain text, in the addon's SavedVariables. Turn it off in the options if you don't want chat saved to disk.
+
+## Credits
+- Font **Lato** by Łukasz Dziedzic, under the SIL Open Font License 1.1 (license included with the addon).
+- Ideas from **WhisperMessenger** (restoring protected messages after combat) and the look of **EllesmereUI** (the Minimal theme). No code was copied from either.
+
+## Feedback
+Found a bug or have a suggestion? Tell us on Discord. For chat issues, `/cb debug` output and a screenshot help a lot.
+
+---
+
+**Discord:** https://discord.gg/swbUGj2XZs
+
+```
+
+## Changelog da versão 1.0.0
+
+```markdown
+First public release.
+
+- Messenger-style chat: bubbles with class-colored names, channel tags and time; your messages on the right; grouped consecutive messages; day separators.
+- Links, tooltips and Blizzard's player menu on right-click.
+- Plain lines for system, loot and addon messages; centered emotes; NPC bubbles; boss emote banner.
+- Protected combat messages shown in a dashed bubble and restored after combat.
+- Tabs: General, Combat Log (Blizzard's combat log inside the window), Whispers, and optional Local, Guild, Party/Raid, Channels and Log, with unread counters.
+- Custom filter tabs for a single channel or a single whisper conversation (right-click a bubble's tag).
+- Side bar with Blizzard's Social, channels/voice and chat menu buttons.
+- Themes Modern and Minimal, chosen with a preview.
+- History between sessions, including Battle.net whispers.
+- Options in Settings > AddOns.
+- Interface in 11 languages; Korean and Cyrillic text use the game's fonts.
+```
+
+## Envio do arquivo
+
+- **Arquivo:** `dist/ChatBubbles-<versão>.zip` (`tools/package.sh`; o `tools/install.sh` também gera). O zip tem só a pasta `ChatBubbles/` na raiz e não leva os testes.
+- **Versão do jogo:** Forever (1.60.1). Não marque Retail nem Classic.
+- **Tipo:** Beta enquanto o teste real de mensagem protegida (masmorra ou chefe) não estiver confirmado no jogo; depois, Release.
+- **Rejeição:** não apague o projeto nem o arquivo para enviar de novo; corrija e responda à moderação.
+- **Versão nova:** suba a versão em `ChatBubbles.toc` (`## Version`) e em `ns.VERSION` (`Core/Init.lua`), e escreva o changelog dela aqui antes de enviar.
+
+## Imagens
+
+Título e descrição de cada print da galeria, na ordem sugerida. Envie em JPG ou PNG (não WebP). Para as imagens de exemplo, `/cb test` preenche o chat.
+
+1. **Messenger-style chat**: Bubbles with class-colored names, channel tags and time. Your messages sit on the right, and system and loot messages stay as plain lines.
+2. **Minimal theme**: The same chat with the Minimal theme: dark panel, square corners and a teal accent.
+3. **Tabs and unread counters**: General, Combat Log and Whispers tabs, with unread counters and the highlighted Whispers tab.
+4. **Custom filters**: Right-click a bubble's tag to create a tab with only that channel or that whisper conversation.
+5. **Protected messages in combat**: In boss fights, protected messages show in a dashed bubble and turn into regular bubbles after combat.
+6. **Combat Log tab**: Blizzard's combat log, with its filter bar, inside the chat window.
+7. **Side bar**: Blizzard's Social, channels and voice, and chat menu buttons, next to the window.
+8. **Options**: Settings > AddOns > Chat Bubbles: theme with preview, font, opacity, tabs, fade when idle and history.

@@ -1,0 +1,67 @@
+describe("Temas", function()
+    local ns, Themes, Config
+
+    before_each(function()
+        ns = WowEnv.load_pure()
+        Themes, Config = ns.Themes, ns.Config
+    end)
+
+    it("Moderno é o padrão e o primeiro da lista", function()
+        assert.are.equal("CHATBUBBLES", Config.defaults.theme)
+        assert.are.equal("CHATBUBBLES", Themes.ORDER[1])
+        assert.are.equal("Moderno", Themes.Get("CHATBUBBLES").label)
+        assert.are.equal("Moderno", Themes.Get("CHATBUBBLES").preview)
+        assert.are.equal("Minimal", Themes.Get("MINIMAL").label)
+    end)
+
+    it("quem tinha o tema EllesmereUI passa para Minimal", function()
+        local db = Config.ApplyDefaults({ styleVersion = 7, theme = "ELLESMEREUI" }, Config.defaults)
+        Config.Migrate(db)
+        assert.are.equal("MINIMAL", db.theme)
+    end)
+
+    it("tema desconhecido cai no padrão", function()
+        assert.are.equal(Themes.LIST.CHATBUBBLES, Themes.Get("NAO_EXISTE"))
+        local opt = Config.Option("theme")
+        assert.are.equal("CHATBUBBLES", Config.Clamp(opt, "NAO_EXISTE"))
+        assert.are.equal("MINIMAL", Config.Clamp(opt, "MINIMAL"))
+    end)
+
+    it("Use troca as cores na mesma tabela Config.COLORS", function()
+        local C = Config.COLORS
+        local before = C.accent[1]
+        Themes.Use("MINIMAL")
+        assert.are.equal(C, Config.COLORS)
+        assert.are_not.equal(before, C.accent[1])
+        assert.are.same({ 0.05, 0.82, 0.61, 1 }, C.accent)
+        Themes.Use("CHATBUBBLES")
+        assert.are.equal(before, C.accent[1])
+        assert.is_false(C.tabUnderline)
+    end)
+
+    it("todo tema define todas as texturas e cores do padrão", function()
+        local base = Themes.LIST.CHATBUBBLES
+        for _, key in ipairs(Themes.ORDER) do
+            local theme = Themes.LIST[key]
+            for role in pairs(base.textures) do
+                assert.is_table(theme.textures[role], key .. "." .. role)
+            end
+            Themes.Use(key)
+            for k in pairs(base.colors) do
+                assert.is_not_nil(Config.COLORS[k], key .. "." .. k)
+            end
+        end
+    end)
+
+    it("Texture devolve arquivo, margem e tiled do tema atual", function()
+        Themes.Use("MINIMAL")
+        local file, margin, tiled = Themes.Texture("window")
+        assert.are.equal("Square", file)
+        assert.are.equal(2, margin)
+        assert.is_false(tiled)
+        Themes.Use("CHATBUBBLES")
+        file, margin, tiled = Themes.Texture("dashed")
+        assert.are.equal("BubbleDashed", file)
+        assert.is_true(tiled)
+    end)
+end)

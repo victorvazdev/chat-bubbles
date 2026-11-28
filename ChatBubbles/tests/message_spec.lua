@@ -1,0 +1,178 @@
+describe("Message", function()
+    local ns, Message, KIND
+    local ctx = { playerGUID = "Player-1-ME", playerName = "Victor Vaz" }
+
+    before_each(function()
+        WowEnv.install_secret_stub()
+        ns = WowEnv.load_pure()
+        Message, KIND = ns.Message, ns.Config.KIND
+    end)
+    after_each(WowEnv.remove_secret_stub)
+
+    it("normaliza fala de guilda", function()
+        local a = WowEnv.args({ text = "raid hoje?", sender = "Thalyria", lineID = 5, guid = "Player-1-X" })
+        local m = Message.FromEvent("CHAT_MSG_GUILD", a, "fmt", 0.25, 1, 0.25, 1000, ctx)
+        assert.are.equal(KIND.BUBBLE, m.kind)
+        assert.are.equal("GUILDA", m.tab)
+        assert.are.equal("GUILD", m.chatType)
+        assert.are.equal("Thalyria", m.sender)
+        assert.are.equal("raid hoje?", m.text)
+        assert.are.equal(5, m.lineID)
+        assert.is_false(m.isSelf)
+        assert.is_false(m.secret)
+    end)
+
+    it("reconhece minha mensagem pelo GUID", function()
+        local a = WowEnv.args({ text = "eu vou", sender = "Victor Vaz", lineID = 1, guid = "Player-1-ME" })
+        assert.is_true(Message.FromEvent("CHAT_MSG_SAY", a, "", 1, 1, 1, 0, ctx).isSelf)
+    end)
+
+    it("reconhece minha mensagem pelo nome quando não há GUID", function()
+        local a = WowEnv.args({ text = "x", sender = "Victor Vaz-Azralon", lineID = 1 })
+        assert.is_true(Message.FromEvent("CHAT_MSG_SAY", a, "", 1, 1, 1, 0, ctx).isSelf)
+    end)
+
+    it("sussurro enviado: remetente sou eu, arg2 é o destino", function()
+        local a = WowEnv.args({ text = "já te chamo", sender = "Sylvenna", lineID = 9 })
+        local m = Message.FromEvent("CHAT_MSG_WHISPER_INFORM", a, "", 1, 0.5, 1, 0, ctx)
+        assert.is_true(m.isSelf)
+        assert.are.equal("Sylvenna", m.target)
+        assert.are.equal("Victor Vaz", m.sender)
+        assert.are.equal("SUSSURROS", m.tab)
+    end)
+
+    it("canal numerado guarda índice e nome", function()
+        local a = WowEnv.args({ text = "vendo", sender = "Vin", lineID = 2,
+            channelIndex = 2, channelBase = "Comércio", channelString = "2. Comércio - Ventobravo" })
+        local m = Message.FromEvent("CHAT_MSG_CHANNEL", a, "", 1, 1, 1, 0, ctx)
+        assert.are.equal(2, m.channelIndex)
+        assert.are.equal("Comércio", m.channelName)
+        assert.are.equal("CANAIS", m.tab)
+    end)
+
+    it("NPC: substitui %s pelo nome e nunca é 'eu'", function()
+        local a = WowEnv.args({ text = "%s ruge!", sender = "Onyxia", lineID = 3 })
+        local m = Message.FromEvent("CHAT_MSG_RAID_BOSS_EMOTE", a, "", 1, 1, 1, 0, ctx)
+        assert.are.equal("Onyxia ruge!", m.text)
+        assert.are.equal(KIND.BOSS, m.kind)
+        assert.is_true(m.isNPC)
+        assert.is_false(m.isSelf)
+        assert.are.equal("LOCAL", m.tab)
+    end)
+
+    it("sussurro de NPC vai para Local", function()
+        local a = WowEnv.args({ text = "psst", sender = "Guarda", lineID = 4 })
+        assert.are.equal("LOCAL", Message.FromEvent("CHAT_MSG_MONSTER_WHISPER", a, "", 1, 1, 1, 0, ctx).tab)
+    end)
+
+    describe("valor secreto", function()
+        it("texto secreto: registro neutro, nada extraído", function()
+            local a = WowEnv.args({ sender = "Kael", lineID = 7 })
+            a[1] = WowEnv.secret("texto")
+            local raw = WowEnv.secret("linha formatada")
+            local m = Message.FromEvent("CHAT_MSG_PARTY", a, raw, 1, 1, 1, 0, ctx)
+            assert.is_true(m.secret)
+            assert.are.equal(KIND.SECRET, m.kind)
+            assert.is_nil(m.sender)
+            assert.is_nil(m.text)
+            assert.are.equal(raw, m.raw) -- passa adiante sem ler
+            assert.are.equal("GRUPO", m.tab)
+            assert.are.equal(7, m.lineID)
+        end)
+
+        it("só o nome secreto já basta para o caminho secreto", function()
+            local a = WowEnv.args({ text = "oi", lineID = 7 })
+            a[2] = WowEnv.secret("nome")
+            assert.is_true(Message.FromEvent("CHAT_MSG_SAY", a, "", 1, 1, 1, 0, ctx).secret)
+        end)
+
+        it("GUID, lineID e cores secretos viram nil", function()
+            local a = WowEnv.args({ text = "oi", sender = "A" })
+            a[11] = WowEnv.secret("id")
+            a[12] = WowEnv.secret("guid")
+            local m = Message.FromEvent("CHAT_MSG_SAY", a, "", WowEnv.secret("r"), 1, 1, 0, ctx)
+            assert.is_nil(m.lineID)
+            assert.is_nil(m.senderGUID)
+            assert.is_nil(m.r)
+        end)
+
+        it("linha simples secreta", function()
+            local s = WowEnv.secret("sys")
+            local m = Message.FromPlain(s, 1, 1, 0, "CHAT_MSG_SYSTEM", 0, 1)
+            assert.is_true(m.secret)
+            assert.are.equal(s, m.raw)
+            assert.is_nil(m.text)
+        end)
+    end)
+
+    describe("FromPlain", function()
+        it("print de addon vai para Log", function()
+            local m = Message.FromPlain("[MeuAddon] ok", 0.5, 0.5, 1, nil, 0)
+            assert.are.equal(KIND.PLAIN, m.kind)
+            assert.are.equal("LOG", m.tab)
+            assert.are.equal("[MeuAddon] ok", m.text)
+        end)
+
+        it("evento desconhecido também vai para Log", function()
+            assert.are.equal("LOG", Message.FromPlain("x", 1, 1, 1, "CHAT_MSG_BG_SYSTEM_NEUTRAL", 0).tab)
+        end)
+    end)
+
+    describe("CanGroup", function()
+        local function bubble(sender, t, extra)
+            local m = { kind = KIND.BUBBLE, event = "CHAT_MSG_GUILD", sender = sender, time = t, isSelf = false }
+            for k, v in pairs(extra or {}) do m[k] = v end
+            return m
+        end
+
+        it("mesmo remetente e canal, menos de 2 min", function()
+            assert.is_true(Message.CanGroup(bubble("A", 0), bubble("A", 119)))
+        end)
+        it("passou da janela", function()
+            assert.is_false(Message.CanGroup(bubble("A", 0), bubble("A", 120)))
+        end)
+        it("remetente diferente", function()
+            assert.is_false(Message.CanGroup(bubble("A", 0), bubble("B", 1)))
+        end)
+        it("canal diferente", function()
+            assert.is_false(Message.CanGroup(bubble("A", 0), bubble("A", 1, { event = "CHAT_MSG_SAY" })))
+            assert.is_false(Message.CanGroup(
+                bubble("A", 0, { event = "CHAT_MSG_CHANNEL", channelIndex = 1 }),
+                bubble("A", 1, { event = "CHAT_MSG_CHANNEL", channelIndex = 2 })))
+        end)
+        it("nunca agrupa secreto nem emote", function()
+            assert.is_false(Message.CanGroup(bubble("A", 0), bubble("A", 1, { secret = true })))
+            assert.is_false(Message.CanGroup(bubble("A", 0, { kind = KIND.EMOTE }), bubble("A", 1)))
+        end)
+        it("minhas mensagens agrupam por destinatário", function()
+            local me = { isSelf = true, event = "CHAT_MSG_WHISPER_INFORM" }
+            assert.is_true(Message.CanGroup(bubble("Eu", 0, me), bubble("Eu", 1, me)))
+            assert.is_false(Message.CanGroup(
+                bubble("Eu", 0, { isSelf = true, event = "CHAT_MSG_WHISPER_INFORM", target = "X" }),
+                bubble("Eu", 1, { isSelf = true, event = "CHAT_MSG_WHISPER_INFORM", target = "Y" })))
+        end)
+        it("NPC agrupa falas seguidas", function()
+            local npc = { event = "CHAT_MSG_MONSTER_SAY", isNPC = true }
+            assert.is_true(Message.CanGroup(bubble("Guarda", 0, npc), bubble("Guarda", 5, npc)))
+        end)
+    end)
+
+    describe("PlayerLink", function()
+        it("jogador em canal leva o número do canal", function()
+            local m = { sender = "Vin", lineID = 351, chatType = "CHANNEL", channelIndex = 1 }
+            assert.are.equal("|Hplayer:Vin:351:CHANNEL:1|hVin|h", Message.PlayerLink(m, "Vin"))
+        end)
+        it("guilda sem alvo", function()
+            local m = { sender = "A", lineID = 5, chatType = "GUILD" }
+            assert.are.equal("|Hplayer:A:5:GUILD:|hX|h", Message.PlayerLink(m, "X"))
+        end)
+        it("Battle.net usa BNplayer", function()
+            local m = { sender = "|Kq1|k", lineID = 9, chatType = "BN_WHISPER", bnSenderID = 42 }
+            assert.are.equal("|HBNplayer:|Kq1|k:42:9:BN_WHISPER:|Kq1|k|hN|h", Message.PlayerLink(m, "N"))
+        end)
+        it("NPC e secreto não têm link", function()
+            assert.is_nil(Message.PlayerLink({ sender = "Guarda", chatType = "MONSTER_SAY", isNPC = true }, "G"))
+            assert.is_nil(Message.PlayerLink({ secret = true }, "G"))
+        end)
+    end)
+end)
