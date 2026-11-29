@@ -153,7 +153,7 @@ describe("Valores secretos: recuperação e caminho completo", function()
             local self_, outgoing = false, false
             for _, m in ipairs(list) do
                 if m.isSelf and m.event == "CHAT_MSG_GUILD" then self_ = true end
-                if m.isSelf and m.target == "Sylvenna" then outgoing = true end
+                if m.isSelf and m.target == "Sylvenna Luar" then outgoing = true end
             end
             assert.is_true(self_); assert.is_true(outgoing)
             local store = ns.MessageStore.New()

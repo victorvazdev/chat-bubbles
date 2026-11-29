@@ -45,34 +45,38 @@ function TestMessages.Build(now, ctx, color)
     local me = ctx.playerName or "Eu"
     local link = "|cffa335ee|Hitem:19019::::::::60:::::|h[Trovão Furioso]|h|r"
 
-    event("CHAT_MSG_GUILD", "Alguém pra raid hoje às 21h? Falta healer.", "Thalyria")
+    event("CHAT_MSG_GUILD", "Alguém pra raid hoje às 21h? Falta healer.", "Thalyria Ventoleste")
     event("CHAT_MSG_GUILD", "Eu vou! Levo meu paladino.", me, { [12] = ctx.playerGUID })
-    event("CHAT_MSG_GUILD", "Olha o que caiu agora: " .. link, "Brokkar")
-    event("CHAT_MSG_GUILD", "Ainda nem acredito.", "Brokkar", nil, 15)  -- grouped
-    plain("Brokkar recebeu a conquista |cffffff00|Hachievement:2136:0:0:0:0:0:0:0:0|h[Glória do Herói]|h|r!",
-        1, 1, 0, "CHAT_MSG_GUILD_ACHIEVEMENT")
+    event("CHAT_MSG_GUILD", "Olha o que caiu agora: " .. link, "Brokkar Pedraferro")
+    event("CHAT_MSG_GUILD", "Ainda nem acredito.", "Brokkar Pedraferro", nil, 15)  -- grouped
+    -- Forever legacies are achievement links with IDs from 62000 (the GUID is
+    -- whose progress the tooltip shows)
+    local legacy = "|cffffff00|Hachievement:62000:" .. (ctx.playerGUID or "Player-0-00000000")
+        .. ":0:0:0:-1:0:0:0:0|h[Sacerdote novato]|h|r"
+    plain("Brokkar Pedraferro conquistou o legado " .. legacy .. "!", 1, 1, 0, "CHAT_MSG_GUILD_ACHIEVEMENT")
+    event("CHAT_MSG_GUILD", "Finalmente! " .. legacy, "Brokkar Pedraferro", nil, 8)
     plain("|cff4fc3f7[MeuAddon]|r Configurações carregadas.", 1, 1, 1, nil)
-    event("CHAT_MSG_WHISPER", "Me passa o invite quando abrir o grupo?", "Sylvenna")
-    event("CHAT_MSG_WHISPER_INFORM", "Claro, já te chamo", "Sylvenna", { [12] = ctx.playerGUID })
-    event("CHAT_MSG_SAY", "Bom dia, pessoal!", "Aldren")
-    event("CHAT_MSG_YELL", "ALGUÉM VENDE MINÉRIO DE TÓRIO?", "Grommash")
-    event("CHAT_MSG_CHANNEL", "WTS " .. link .. " PM", "Vin", { [4] = "2. Comércio - Cidade", [8] = 2, [9] = "Comércio - Cidade" })
-    event("CHAT_MSG_TEXT_EMOTE", "Brokkar dança com você.", "Brokkar")
-    event("CHAT_MSG_EMOTE", "acena para todos.", "Aldren")
+    event("CHAT_MSG_WHISPER", "Me passa o invite quando abrir o grupo?", "Sylvenna Luar")
+    event("CHAT_MSG_WHISPER_INFORM", "Claro, já te chamo", "Sylvenna Luar", { [12] = ctx.playerGUID })
+    event("CHAT_MSG_SAY", "Bom dia, pessoal!", "Aldren Vale")
+    event("CHAT_MSG_YELL", "ALGUÉM VENDE MINÉRIO DE TÓRIO?", "Torvak Brasaforte")
+    event("CHAT_MSG_CHANNEL", "WTS " .. link .. " PM", "Vito Ferreira", { [4] = "2. Comércio - Cidade", [8] = 2, [9] = "Comércio - Cidade" })
+    event("CHAT_MSG_TEXT_EMOTE", "Brokkar Pedraferro dança com você.", "Brokkar Pedraferro")
+    event("CHAT_MSG_EMOTE", "acena para todos.", "Aldren Vale")
     event("CHAT_MSG_MONSTER_SAY", "Ouçam-me! Trago notícias de além das nossas fronteiras!", "Pregoeiro de Ventobravo")
     event("CHAT_MSG_MONSTER_SAY", "Ventobravo precisa de heróis!", "Pregoeiro de Ventobravo", nil, 10)
     event("CHAT_MSG_MONSTER_YELL", "Às armas! Defendam os portões!", "Capitão da Guarda")
     event("CHAT_MSG_MONSTER_WHISPER", "Psiu... tenho um trabalho para você.", "Informante")
     event("CHAT_MSG_RAID_BOSS_EMOTE", "%s respira fundo...", "Onyxia")
-    event("CHAT_MSG_RAID_WARNING", "Todos fora do fogo!", "Kael")
-    event("CHAT_MSG_PARTY", "Puxo em 3.", "Kael")
+    event("CHAT_MSG_RAID_WARNING", "Todos fora do fogo!", "Kael Ardente")
+    event("CHAT_MSG_PARTY", "Puxo em 3.", "Kael Ardente")
 
     -- Secret value simulation (combat)
     t = t + 15
     out[#out + 1] = {
         test = true, secret = true, kind = KIND.SECRET,
         event = "CHAT_MSG_PARTY", chatType = "PARTY", tab = Config.TabForEvent("CHAT_MSG_PARTY"),
-        time = t, raw = "[Grupo] [Kael]: foco no add da esquerda!",
+        time = t, raw = "[Grupo] [Kael Ardente]: foco no add da esquerda!",
     }
     plain("Você recebe o saque: |cffffffff|Hitem:2589::::::::60:::::|h[Linho]|h|rx2.", 0, 0.67, 0, "CHAT_MSG_LOOT", 5)
     return out
