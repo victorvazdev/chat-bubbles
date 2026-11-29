@@ -55,3 +55,4 @@ UI\MessageList.lua
 UI\CombatLog.lua
 UI\Fade.lua
 UI\Options.lua
+UI\MinimapButton.lua

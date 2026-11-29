@@ -51,6 +51,8 @@ ns.LocaleStrings.frFR = {
     OPT_fontSize = "Taille de police", OPT_theme = "Thème",
     THEME_CHATBUBBLES = "Moderne", THEME_MINIMAL = "Minimal",
     OPT_sideBar = "Barre latérale (Social, canaux, menu de discussion)",
+    OPT_minimapButton = "Bouton de la minicarte", MINIMAP_CLICK = "Clic : ouvrir les options", MINIMAP_DRAG = "Glisser : déplacer autour de la minicarte",
+    MINIMAP_RIGHT = "Clic droit : masquer ce bouton", MINIMAP_HIDDEN = "Bouton de la minicarte masqué. Réactivez-le dans /cb config (Apparence > Bouton de la minicarte).",
     OPT_bgAlpha = "Opacité du fond", OPT_bubbleWidth = "Largeur max. des bulles",
     OPT_fadeWhenIdle = "Estomper en cas d'inactivité", OPT_fadeAlpha = "Opacité estompée",
     OPT_fadeDelay = "Estomper après",

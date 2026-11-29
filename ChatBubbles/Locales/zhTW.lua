@@ -51,6 +51,8 @@ ns.LocaleStrings.zhTW = {
     OPT_fontSize = "字型大小", OPT_theme = "主題",
     THEME_CHATBUBBLES = "現代", THEME_MINIMAL = "Minimal",
     OPT_sideBar = "側邊欄（好友、頻道、聊天選單）",
+    OPT_minimapButton = "小地圖按鈕", MINIMAP_CLICK = "點擊：開啟設定", MINIMAP_DRAG = "拖曳：沿小地圖移動",
+    MINIMAP_RIGHT = "右鍵：隱藏此按鈕", MINIMAP_HIDDEN = "小地圖按鈕已隱藏。可在 /cb config（外觀 > 小地圖按鈕）中重新開啟。",
    
     OPT_bgAlpha = "背景不透明度", OPT_bubbleWidth = "泡泡最大寬度",
     OPT_fadeWhenIdle = "閒置時淡出", OPT_fadeAlpha = "淡出後不透明度",

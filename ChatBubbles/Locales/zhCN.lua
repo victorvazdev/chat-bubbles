@@ -51,6 +51,8 @@ ns.LocaleStrings.zhCN = {
     OPT_fontSize = "字体大小", OPT_theme = "主题",
     THEME_CHATBUBBLES = "现代", THEME_MINIMAL = "Minimal",
     OPT_sideBar = "侧边栏（好友、频道、聊天菜单）",
+    OPT_minimapButton = "小地图按钮", MINIMAP_CLICK = "点击：打开设置", MINIMAP_DRAG = "拖动：沿小地图移动",
+    MINIMAP_RIGHT = "右键：隐藏此按钮", MINIMAP_HIDDEN = "小地图按钮已隐藏。可在 /cb config（外观 > 小地图按钮）中重新开启。",
    
     OPT_bgAlpha = "背景不透明度", OPT_bubbleWidth = "气泡最大宽度",
     OPT_fadeWhenIdle = "闲置时淡出", OPT_fadeAlpha = "淡出后不透明度",

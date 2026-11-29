@@ -40,6 +40,7 @@ Config.defaults = {
     autoWhisperTabs = true,   -- a new whisper creates a tab for that conversation
     exclusiveFilters = false, -- messages of a created filter show only in its tab
     sideBar = true,           -- side bar with Social, Channels/voice and the chat menu
+    minimap = { show = true, angle = 225 },   -- minimap button (angle in degrees)
     fadeWhenIdle = false,
     fadeAlpha = 0.35,
     fadeDelay = 15,           -- seconds without interaction
@@ -139,6 +140,7 @@ Config.OPTIONS = {
     { key = "bubbleWidth", path = { "appearance", "bubbleWidth" }, kind = "slider",
       min = 0.6, max = 0.9, step = 0.02, apply = "list", percent = true },
     { key = "sideBar", path = { "sideBar" }, kind = "check", apply = "sidebar" },
+    { key = "minimapButton", path = { "minimap", "show" }, kind = "check", apply = "minimap" },
     { key = "fadeWhenIdle", path = { "fadeWhenIdle" }, kind = "check", apply = "fade" },
     { key = "fadeAlpha", path = { "fadeAlpha" }, kind = "slider",
       min = 0.1, max = 0.8, step = 0.05, apply = "fade", percent = true },

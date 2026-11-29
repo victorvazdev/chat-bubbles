@@ -48,6 +48,7 @@ Then just `/reload` in game. If the `.toc` changed or there is a new file, close
 | Background opacity | 25% (like Blizzard's chat) | 0–100% |
 | Maximum bubble width | 78% of the list | 60–90% |
 | Side bar | on | |
+| Minimap button | on | Click opens the options, right-click hides it, drag moves it around the minimap |
 | Tabs (Options > Tabs) | Combat Log on; Local, Guild, Party/Raid, Whispers, Channels and Log off | |
 | A new whisper opens a tab for the conversation | on | |
 | Messages of a created filter show only in its tab (hidden from General; they come back when the filter is removed) | off | |
@@ -248,6 +249,7 @@ ChatBubbles/
   UI/MessageList.lua       ScrollBox + DataProvider
   UI/Fade.lua              fade when idle
   UI/Options.lua           options pages in Options > AddOns, built with Blizzard's settings list (main page, Tabs, Behavior)
+  UI/MinimapButton.lua     minimap button (opens the options, draggable around the edge)
   Media/                   9-slice textures (bubbles, stripes, outlines, window, tabs...), logo,
                            Lato font and theme previews
   tests/                   busted (not packaged)

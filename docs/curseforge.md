@@ -106,6 +106,7 @@ First public release.
 - Tabs: General, Combat Log (Blizzard's combat log inside the window), one tab per whisper conversation, and optional Local, Guild, Party/Raid, Whispers, Channels and Log, with unread counters.
 - Custom filter tabs for a single channel or a single whisper conversation (right-click a bubble's tag).
 - Side bar with Blizzard's Social, channels/voice and chat menu buttons.
+- Minimap button that opens the options (drag it around the minimap; can be hidden).
 - Themes Modern and Minimal, chosen with a preview.
 - History between sessions, including Battle.net whispers.
 - Options in Settings > AddOns.
