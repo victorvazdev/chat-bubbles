@@ -38,9 +38,10 @@ Config.defaults = {
     -- { key, chatType, channel? }
     customTabs = {},
     autoWhisperTabs = true,   -- a new whisper creates a tab for that conversation
-    exclusiveFilters = false, -- messages of a created filter show only in its tab
+    exclusiveFilters = true,  -- messages of a created filter show only in its tab
     sideBar = true,           -- side bar with Social, Channels/voice and the chat menu
     minimap = { show = true, angle = 225 },   -- minimap button (angle in degrees)
+    smoothMessages = true,    -- new messages fade in and the list scrolls to them with an animation
     fadeWhenIdle = false,
     fadeAlpha = 0.35,
     fadeDelay = 15,           -- seconds without interaction
@@ -102,7 +103,11 @@ function Config.Migrate(db)
         -- the "Modern font" option was removed: Lato is always used
         if db.appearance then db.appearance.modernFont = nil end
     end
-    db.styleVersion = 11
+    if v < 12 then
+        -- created filters became exclusive by default (was off)
+        if db.exclusiveFilters == false then db.exclusiveFilters = true end
+    end
+    db.styleVersion = 12
     return db
 end
 
@@ -141,6 +146,7 @@ Config.OPTIONS = {
       min = 0.6, max = 0.9, step = 0.02, apply = "list", percent = true },
     { key = "sideBar", path = { "sideBar" }, kind = "check", apply = "sidebar" },
     { key = "minimapButton", path = { "minimap", "show" }, kind = "check", apply = "minimap" },
+    { key = "smoothMessages", path = { "smoothMessages" }, kind = "check", apply = "none" },
     { key = "fadeWhenIdle", path = { "fadeWhenIdle" }, kind = "check", apply = "fade" },
     { key = "fadeAlpha", path = { "fadeAlpha" }, kind = "slider",
       min = 0.1, max = 0.8, step = 0.05, apply = "fade", percent = true },

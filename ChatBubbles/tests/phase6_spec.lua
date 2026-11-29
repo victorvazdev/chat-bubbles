@@ -39,7 +39,7 @@ describe("Fase 6", function()
             Config.Migrate(old)
             assert.are.equal(15, old.appearance.fontSize)
             assert.are.equal(0.25, old.appearance.bgAlpha)
-            assert.are.equal(11, old.styleVersion)
+            assert.are.equal(12, old.styleVersion)
 
             local v2 = { styleVersion = 2, appearance = { fontSize = 15, bgAlpha = 0.92 } }
             Config.Migrate(v2)
@@ -49,7 +49,7 @@ describe("Fase 6", function()
             Config.Migrate(chosen)
             assert.are.equal(12, chosen.appearance.fontSize)
 
-            local again = { styleVersion = 11, appearance = { fontSize = 13, bgAlpha = 0.9 } }
+            local again = { styleVersion = 12, appearance = { fontSize = 13, bgAlpha = 0.9 } }
             Config.Migrate(again)
             assert.are.equal(13, again.appearance.fontSize)
         end)
@@ -58,8 +58,18 @@ describe("Fase 6", function()
             local db = { styleVersion = 10, appearance = { fontSize = 15, modernFont = false } }
             Config.Migrate(db)
             assert.is_nil(db.appearance.modernFont)
-            assert.are.equal(11, db.styleVersion)
+            assert.are.equal(12, db.styleVersion)
             assert.is_nil(Config.Option("modernFont"))
+        end)
+
+        it("Migrate liga os filtros exclusivos (novo padrão) uma única vez", function()
+            assert.is_true(Config.defaults.exclusiveFilters)
+            local db = { styleVersion = 11, exclusiveFilters = false }
+            Config.Migrate(db)
+            assert.is_true(db.exclusiveFilters)
+            local chosen = { styleVersion = 12, exclusiveFilters = false }
+            Config.Migrate(chosen)
+            assert.is_false(chosen.exclusiveFilters)
         end)
 
         it("os padrões já são válidos", function()

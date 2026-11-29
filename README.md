@@ -49,9 +49,10 @@ Then just `/reload` in game. If the `.toc` changed or there is a new file, close
 | Maximum bubble width | 78% of the list | 60–90% |
 | Side bar | on | |
 | Minimap button | on | Click opens the options, right-click hides it, drag moves it around the minimap |
+| Smooth new messages | on | New messages fade in and the list scrolls to them with an animation |
 | Tabs (Options > Tabs) | Combat Log on; Local, Guild, Party/Raid, Whispers, Channels and Log off | |
 | A new whisper opens a tab for the conversation | on | |
-| Messages of a created filter show only in its tab (hidden from General; they come back when the filter is removed) | off | |
+| Messages of a created filter show only in its tab (hidden from General; they come back when the filter is removed) | on | |
 | Fade when idle | off | |
 | Faded opacity | 35% | 10–80% |
 | Fade after | 15 s | 5–60 s |
@@ -111,7 +112,7 @@ The side bar keeps Blizzard's buttons visible and clickable even if another chat
 - Each tab shows an unread badge, except the active one and General; your own messages do not count. A new whisper also highlights its tab in purple.
 - The counters on every tab are cleared when you scroll the General tab (mouse wheel or bar) or send a message.
 - Filter tabs with no messages stay hidden and show up with the first message; General and the selected tab always show.
-- New messages fade in, and the list scrolls to them with an animation.
+- New messages fade in, and the list scrolls to them with an animation (can be turned off: Appearance > Smooth new messages).
 - Scrolling: if you were at the end, the new tab opens at the end; otherwise it returns to where it was left.
 - The active tab is saved. Dragging a tab or the header moves the frame; the grip in the bottom right corner resizes it.
 

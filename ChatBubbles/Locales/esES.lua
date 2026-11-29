@@ -52,6 +52,7 @@ ns.LocaleStrings.esES = {
     THEME_CHATBUBBLES = "Moderno", THEME_MINIMAL = "Minimal",
     OPT_sideBar = "Barra lateral (Social, canales, menú del chat)",
     OPT_minimapButton = "Botón del minimapa", MINIMAP_CLICK = "Clic: abrir las opciones", MINIMAP_DRAG = "Arrastrar: mover alrededor del minimapa",
+    OPT_smoothMessages = "Mensajes nuevos suaves",
     MINIMAP_RIGHT = "Clic derecho: ocultar este botón", MINIMAP_HIDDEN = "Botón del minimapa oculto. Actívalo de nuevo en /cb config (Apariencia > Botón del minimapa).",
     OPT_bgAlpha = "Opacidad del fondo", OPT_bubbleWidth = "Ancho máximo del globo",
     OPT_fadeWhenIdle = "Atenuar en inactividad", OPT_fadeAlpha = "Opacidad atenuada",

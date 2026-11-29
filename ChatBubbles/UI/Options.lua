@@ -249,7 +249,7 @@ end
 -- a single column (sections one below the other); the panel scrolls if
 -- height runs out.
 local SECTIONS = {
-    { title = "SECTION_LOOK", keys = { "theme", "fontSize", "bgAlpha", "bubbleWidth", "sideBar", "minimapButton" } },
+    { title = "SECTION_LOOK", keys = { "theme", "fontSize", "bgAlpha", "bubbleWidth", "sideBar", "minimapButton", "smoothMessages" } },
     { title = "SECTION_TABS", keys = { "tab_COMBATE", "tab_LOCAL", "tab_GUILDA", "tab_GRUPO",
         "tab_SUSSURROS", "autoWhisperTabs", "tab_CANAIS", "tab_LOG", "exclusiveFilters" } },
     { title = "SECTION_FADE", keys = { "fadeWhenIdle", "fadeAlpha", "fadeDelay" } },
@@ -545,7 +545,7 @@ local function createNativePages()
     header(main, L.OPT_theme)
     addThemeRow(main)
     header(main, L.SECTION_LOOK)
-    for _, key in ipairs({ "fontSize", "bgAlpha", "bubbleWidth", "sideBar", "minimapButton" }) do
+    for _, key in ipairs({ "fontSize", "bgAlpha", "bubbleWidth", "sideBar", "minimapButton", "smoothMessages" }) do
         addOption(main, key)
     end
     header(main, L.SECTION_CHAT)

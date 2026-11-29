@@ -105,8 +105,7 @@ describe("Timeline", function()
             return table.concat(out, ",")
         end
 
-        it("desligado (padrão): a Geral mostra tudo", function()
-            assert.is_false(ns.Config.defaults.exclusiveFilters)
+        it("desligado: a Geral mostra tudo", function()
             local items = Timeline.Build(storeWithTrade(), "GERAL", { exclusiveFilters = false })
             assert.are.equal("A,B", senders(items))
         end)

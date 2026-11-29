@@ -52,6 +52,7 @@ ns.LocaleStrings.ruRU = {
     THEME_CHATBUBBLES = "Современная", THEME_MINIMAL = "Minimal",
     OPT_sideBar = "Боковая панель (контакты, каналы, меню чата)",
     OPT_minimapButton = "Кнопка у миникарты", MINIMAP_CLICK = "Щелчок: открыть настройки", MINIMAP_DRAG = "Перетаскивание: двигать вокруг миникарты",
+    OPT_smoothMessages = "Плавное появление сообщений",
     MINIMAP_RIGHT = "Правый щелчок: скрыть эту кнопку", MINIMAP_HIDDEN = "Кнопка у миникарты скрыта. Включить снова: /cb config (Внешний вид > Кнопка у миникарты).",
    
     OPT_bgAlpha = "Непрозрачность фона", OPT_bubbleWidth = "Макс. ширина пузыря",

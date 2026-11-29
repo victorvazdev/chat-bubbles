@@ -163,6 +163,10 @@ local function applyEntry(frame, item)
     local anim = entryAnimation(frame)
     if not anim then return end
     local at = item._newAt
+    if at and ns.db and ns.db.smoothMessages == false then
+        item._newAt = nil
+        return
+    end
     if at then
         item._newAt = nil
         if GetTime() - at <= ENTRY_WINDOW then anim:Play() end
@@ -222,8 +226,9 @@ local function onMessage(msg)
     for _, item in ipairs(new) do item._newAt = now end
     provider:Insert(unpack(new))
     if wasEnd then
-        followUntil = now + 0.6
-        scrollToEnd(true)
+        local smooth = not (ns.db and ns.db.smoothMessages == false)
+        followUntil = smooth and (now + 0.6) or 0
+        scrollToEnd(smooth)
     end
 end
 

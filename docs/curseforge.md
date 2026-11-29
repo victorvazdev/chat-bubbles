@@ -42,7 +42,7 @@ Replaces the chat window with messenger-style bubbles, class-colored names, filt
 - **System messages, loot and addon messages** show as plain lines in their original colors, without a bubble.
 - **Emotes** are centered, **NPC speech** uses parchment-colored bubbles and **boss emotes** show as a full-width banner.
 - **Protected messages in combat:** in instances and boss fights the game hides some message contents from addons. Those messages show in a dashed bubble marked "in combat" and turn into regular bubbles when combat ends.
-- New messages fade in smoothly and the list scrolls to them.
+- **Smooth new messages**: each new message fades in softly and the list glides down to it instead of jumping. It can be turned off in the options.
 - Korean and Cyrillic text use the game's own fonts automatically, letter by letter (Chinese depends on the fonts installed with the client).
 
 ### Tabs and filters
@@ -63,7 +63,7 @@ Replaces the chat window with messenger-style bubbles, class-colored names, filt
 - Protected messages are never saved. History can be turned off in the options.
 
 ### Options
-Settings > AddOns > Chat Bubbles (or `/cb config`): theme, font size, background opacity, maximum bubble width, side bar, which tabs to show, fade when idle, messages kept in memory and history between sessions.
+Settings > AddOns > Chat Bubbles (or `/cb config`): theme, font size, background opacity, maximum bubble width, side bar, minimap button, smooth new messages, which tabs to show, fade when idle, messages kept in memory and history between sessions.
 
 ## Commands
 | Command | What it does |
@@ -132,4 +132,4 @@ Título e descrição de cada print da galeria, na ordem sugerida. Envie em JPG 
 5. **Protected messages in combat**: In boss fights, protected messages show in a dashed bubble and turn into regular bubbles after combat.
 6. **Combat Log tab**: Blizzard's combat log, with its filter bar, inside the chat window.
 7. **Side bar**: Blizzard's Social, channels and voice, and chat menu buttons, next to the window.
-8. **Options**: Settings > AddOns > Chat Bubbles: theme with preview, font, opacity, tabs, fade when idle and history.
+8. **Options**: Settings > AddOns > Chat Bubbles: theme with preview, font, opacity, smooth new messages, tabs, fade when idle and history.
