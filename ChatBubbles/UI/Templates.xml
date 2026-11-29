@@ -10,4 +10,25 @@
     <Frame name="ChatBubblesRowEmoteTemplate" virtual="true"/>
     <Frame name="ChatBubblesRowBossTemplate" virtual="true"/>
     <Frame name="ChatBubblesRowDateTemplate" virtual="true"/>
+
+    <!--
+        Custom row of the options pages (Blizzard's settings list): the list
+        calls frame:Init(initializer) and frame:Release(); both forward to
+        functions the initializer carries (UI/Options.lua), so no global mixin
+        is needed.
+    -->
+    <Frame name="ChatBubblesSettingsRowTemplate" virtual="true">
+        <Size y="40"/>
+        <Scripts>
+            <OnLoad>
+                self.Init = function(frame, initializer)
+                    local fn = initializer and initializer.cbInitFrame
+                    if fn then fn(initializer, frame) end
+                end
+                self.Release = function(frame)
+                    if frame.cbRelease then frame.cbRelease(frame) end
+                end
+            </OnLoad>
+        </Scripts>
+    </Frame>
 </Ui>

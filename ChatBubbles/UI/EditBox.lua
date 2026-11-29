@@ -159,6 +159,7 @@ local function anchor()
 end
 
 local hooksInstalled = false
+local presetting = false   -- the box is being opened on a filter's channel
 local function installHooks()
     if hooksInstalled then return end
     hooksInstalled = true
@@ -183,6 +184,21 @@ local function installHooks()
         paintFocus()
     end)
     editBox:HookScript("OnEditFocusGained", paintFocus)
+    -- In a created filter tab, an empty box opens on that filter's
+    -- conversation or channel (on the next frame, after Blizzard's own setup).
+    editBox:HookScript("OnEditFocusGained", function(box)
+        if not attached or presetting then return end
+        C_Timer.After(0, function()
+            if presetting or not box:HasFocus() or box:GetText() ~= "" then return end
+            local tab = ns.store and ns.store.activeTab
+            local slash = ns.TabState.ReplySlash(ns.store, tab)
+            local bnID = not slash and ns.TabState.ReplyBattleNet(ns.store, tab)
+            if not slash and not bnID then return end
+            presetting = true
+            if slash then EditBox.OpenWith(slash) else EditBox.OpenBattleNet(bnID) end
+            presetting = false
+        end)
+    end)
     editBox:HookScript("OnEditFocusLost", paintFocus)
 end
 
@@ -209,6 +225,18 @@ function EditBox.OpenWith(text)
     local activate = Compat.Resolve("ChatFrameUtil.ActivateChat", "ChatEdit_ActivateChat")
     if activate then pcall(activate, box) else box:Show(); box:SetFocus() end
     box:SetText(text)
+end
+
+-- Opens the chat box as a Battle.net whisper to that friend (bnID). Blizzard
+-- needs the friend's |K account name, which only it can read.
+function EditBox.OpenBattleNet(bnID)
+    local send = Compat.Resolve("ChatFrameUtil.SendBNetTell", "ChatFrame_SendBNetTell")
+    local get = C_BattleNet and C_BattleNet.GetAccountInfoByID
+    if not send or not get or type(bnID) ~= "number" then return false end
+    local ok, info = pcall(get, bnID)
+    if not ok or type(info) ~= "table" or not info.accountName then return false end
+    selectPrimaryWindow()
+    return (pcall(send, info.accountName))
 end
 
 function EditBox.Attach()

@@ -47,11 +47,11 @@ ns.LocaleStrings.zhCN = {
     OPTIONS_TITLE = "Chat Bubbles - 设置",
     OPTIONS_OPEN = "打开设置",
     OPTIONS_DESC = "即时通讯风格的聊天框。也可用 /cb config 打开。",
-    SECTION_LOOK = "外观", SECTION_FADE = "闲置", SECTION_HISTORY = "历史记录", SECTION_CHAT = "聊天",
+    SECTION_LOOK = "外观", SECTION_FADE = "闲置", SECTION_HISTORY = "历史记录", SECTION_CHAT = "聊天", SECTION_TAB_BAR = "标签栏", PAGE_BEHAVIOR = "行为", SECTION_FILTERS = "已创建的过滤器", OPT_exclusiveFilters = "已创建过滤器的消息只在其标签中显示（不在综合中显示）",
     OPT_fontSize = "字体大小", OPT_theme = "主题",
     THEME_CHATBUBBLES = "现代", THEME_MINIMAL = "Minimal",
     OPT_sideBar = "侧边栏（好友、频道、聊天菜单）",
-    OPT_modernFont = "现代字体（Lato，不含中文：使用游戏字体）",
+   
     OPT_bgAlpha = "背景不透明度", OPT_bubbleWidth = "气泡最大宽度",
     OPT_fadeWhenIdle = "闲置时淡出", OPT_fadeAlpha = "淡出后不透明度",
     OPT_fadeDelay = "淡出时间",

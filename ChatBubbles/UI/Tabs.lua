@@ -285,23 +285,32 @@ function Tabs.AddFilter(spec, quiet)
         if not quiet then ns.Print(L.FILTER_ADDED:format(Tabs.Label(spec))) end
     end
     Tabs.Rebuild()
+    -- exclusiveFilters: the filter's messages leave the General list
+    if ns.db.exclusiveFilters and ns.MessageList.Rebuild then ns.MessageList.Rebuild() end
     if not quiet then Tabs.Select(spec.key) end
 end
 
 -- Whisper (received or sent) from a conversation that has no tab yet:
 -- creates that person's tab (autoWhisperTabs option). The message that opened
 -- the conversation goes into the tab and, if received, counts as unread.
+-- A whisper I send also takes me to that conversation's tab, if it exists.
 local function autoWhisperTab(msg)
-    if not ns.db.autoWhisperTabs or msg.test or msg.restored or msg.secret then return end
+    if msg.test or msg.restored or msg.secret then return end
     local spec = Tabs.FilterFor(msg)
-    if not spec or not TabState.IsConversation(spec.key) or customSpec(spec.key) then return end
-    Tabs.AddFilter(spec, true)
-    if not msg.isSelf and ns.store.activeTab ~= spec.key and ns.store.unread[spec.key] then
-        ns.store.unread[spec.key] = 1
+    if not spec or not TabState.IsConversation(spec.key) then return end
+    if ns.db.autoWhisperTabs and not customSpec(spec.key) then
+        Tabs.AddFilter(spec, true)
+        if not msg.isSelf and ns.store.activeTab ~= spec.key and ns.store.unread[spec.key] then
+            ns.store.unread[spec.key] = 1
+        end
+    end
+    if msg.isOutgoing and customSpec(spec.key) and ns.store.activeTab ~= spec.key then
+        Tabs.Select(spec.key)
     end
 end
 
 function Tabs.RemoveFilter(key)
+    local wasActive = ns.db.activeTab == key or ns.store.activeTab == key
     local list = ns.db.customTabs
     for i = #list, 1, -1 do
         if list[i].key == key then
@@ -312,6 +321,13 @@ function Tabs.RemoveFilter(key)
         end
     end
     Tabs.Rebuild()
+    if wasActive then
+        -- closed the tab being viewed: back to General
+        Tabs.Select("GERAL")
+    elseif ns.db.exclusiveFilters and ns.MessageList.Rebuild then
+        -- the filter's messages come back to General
+        ns.MessageList.Rebuild()
+    end
 end
 
 function Tabs.HasFilter(key)

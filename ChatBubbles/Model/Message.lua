@@ -84,6 +84,124 @@ function Message.SlashFor(msg)
     return SLASH[t] and (SLASH[t] .. " ") or nil
 end
 
+-- Text as it shows on screen (no color or link codes) and the byte span of
+-- each link's visible text in it: { plain, { {first, last}, ... } }. Codes
+-- take no room, so the plain text wraps exactly like the original. nil when
+-- there is no link or the text has something with a width of its own
+-- (icons |T |A, protected names |K, escaped pipes ||).
+function Message.LinkSpans(text)
+    if Compat.IsSecret(text) or type(text) ~= "string" or not string.find(text, "|H", 1, true) then
+        return nil
+    end
+    if string.find(text, "||", 1, true) or string.find(text, "|[TAK]") then return nil end
+    local out, spans = {}, {}
+    local len, i, n = 0, 1, #text
+    local function put(s)
+        out[#out + 1] = s
+        len = len + #s
+    end
+    while i <= n do
+        local c = string.sub(text, i, i)
+        if c ~= "|" then
+            local j = string.find(text, "|", i, true) or (n + 1)
+            put(string.sub(text, i, j - 1))
+            i = j
+        else
+            local code = string.sub(text, i + 1, i + 1)
+            if code == "c" then
+                local hex = string.match(text, "^|c%x%x%x%x%x%x%x%x", i)
+                if hex then
+                    i = i + #hex
+                else
+                    local named = string.match(text, "^|cn[^:|]*:", i)   -- |cnIQ4: color names
+                    if not named then return nil end
+                    i = i + #named
+                end
+            elseif code == "r" then
+                i = i + 2
+            elseif code == "H" then
+                local _, dataEnd = string.find(text, "|h", i + 2, true)
+                if not dataEnd then return nil end
+                local closeStart, closeEnd = string.find(text, "|h", dataEnd + 1, true)
+                if not closeStart then return nil end
+                local shown = string.sub(text, dataEnd + 1, closeStart - 1)
+                if string.find(shown, "|", 1, true) then
+                    -- color codes inside the link text: keep only the letters
+                    shown = string.gsub(shown, "|c%x%x%x%x%x%x%x%x", "")
+                    shown = string.gsub(shown, "|r", "")
+                    if string.find(shown, "|", 1, true) then return nil end
+                end
+                if #shown > 0 then
+                    spans[#spans + 1] = { len + 1, len + #shown }
+                    put(shown)
+                end
+                i = closeEnd + 1
+            else
+                return nil
+            end
+        end
+    end
+    if #spans == 0 then return nil end
+    return table.concat(out), spans
+end
+
+-- Greedy word wrap like the FontString's: breaks only at ASCII spaces (the
+-- NBSP inside links never breaks) and at "\n". widthOf(s) is the unwrapped
+-- width of s. Returns { {first, last}, ... } byte ranges per line (the space
+-- at a break belongs to no line), or nil when a single word is wider than
+-- maxW (the client would then cut it somewhere we cannot predict).
+function Message.WrapLines(text, maxW, widthOf)
+    local lines = {}
+    local pos, n = 1, #text
+    while pos <= n + 1 do
+        local nl = string.find(text, "\n", pos, true)
+        local stop = nl and (nl - 1) or n
+        local lineStart, lineEnd = pos, pos - 1
+        local i = pos
+        while i <= stop + 1 do
+            local sp = string.find(text, " ", i, true)
+            local wordEnd = (sp and sp <= stop) and (sp - 1) or stop
+            if lineEnd < lineStart then
+                lineEnd = wordEnd
+                if widthOf(string.sub(text, lineStart, lineEnd)) > maxW then return nil end
+            elseif widthOf(string.sub(text, lineStart, wordEnd)) <= maxW then
+                lineEnd = wordEnd
+            else
+                lines[#lines + 1] = { lineStart, lineEnd }
+                lineStart, lineEnd = i, wordEnd
+                if widthOf(string.sub(text, lineStart, lineEnd)) > maxW then return nil end
+            end
+            i = wordEnd + 2
+        end
+        lines[#lines + 1] = { lineStart, lineEnd }
+        if not nl then break end
+        pos = nl + 1
+    end
+    return lines
+end
+
+-- Rectangles of each span inside the wrapped text: { {x, line, w}, ... }
+-- (line counts from 1). Spans are byte ranges of text (Message.LinkSpans).
+function Message.SpanRects(text, spans, maxW, widthOf)
+    local lines = Message.WrapLines(text, maxW, widthOf)
+    if not lines then return nil end
+    local out = {}
+    for _, span in ipairs(spans) do
+        for li, line in ipairs(lines) do
+            if span[1] >= line[1] and span[1] <= line[2] then
+                local last = math.min(span[2], line[2])
+                out[#out + 1] = {
+                    span[1] > line[1] and widthOf(string.sub(text, line[1], span[1] - 1)) or 0,
+                    li,
+                    widthOf(string.sub(text, span[1], last)),
+                }
+                break
+            end
+        end
+    end
+    return out, #lines
+end
+
 -- Same character? Accepts "Name" and "Name-Realm".
 local function sameName(a, b)
     if not a or not b then return false end

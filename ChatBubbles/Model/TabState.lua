@@ -227,3 +227,25 @@ function TabState.Predicate(spec, bnTag)
         return baseType(msg.chatType) == spec.chatType
     end
 end
+
+-- Battle.net friend (bnID, valid this session) of a created filter tab: the
+-- one from the tab's latest Battle.net whisper, or nil.
+function TabState.ReplyBattleNet(store, tab)
+    if not store or not store.Filter or not store:Filter(tab) then return nil end
+    local last = store:Last(tab)
+    if type(last) ~= "table" or last.secret then return nil end
+    if last.chatType ~= "BN_WHISPER" and last.chatType ~= "BN_WHISPER_INFORM" then return nil end
+    return type(last.bnSenderID) == "number" and last.bnSenderID or nil
+end
+
+-- Chat destination for typing in a created filter tab: the slash of the
+-- tab's latest message ("/w Ana ", "/2 ", "/g "), so the box opens on the
+-- same conversation or channel. nil for fixed tabs, an empty filter or one
+-- with no destination (Battle.net, NPC). A raid warning goes back to /ra.
+function TabState.ReplySlash(store, tab)
+    if not store or not store.Filter or not store:Filter(tab) then return nil end
+    local last = store:Last(tab)
+    local slash = last and ns.Message.SlashFor(last)
+    if slash == "/rw " then slash = "/ra " end
+    return slash
+end

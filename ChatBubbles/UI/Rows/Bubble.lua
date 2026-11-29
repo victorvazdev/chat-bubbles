@@ -136,6 +136,39 @@ local function measure(item, width)
     return item._layout.rowH
 end
 
+-- Dark rounded background behind each link: link colors (item quality,
+-- spells) fade into the tinted bubble; on a dark chip they stand out.
+local LINK_BG = { 0, 0, 0, 0.45 }
+-- the font leaves more room above the letters than below: pad the bottom more
+local LINK_PAD_X, LINK_PAD_Y, LINK_PAD_BOTTOM = 4, 0, 2
+
+local function showLinkBackgrounds(b, msg, lay)
+    local areas
+    if not msg.secret then
+        if lay.linkAreas == nil then
+            lay.linkAreas = Rows.LinkAreas(bodyText(msg), textDelta(msg), lay.textW) or false
+        end
+        areas = lay.linkAreas or nil
+    end
+    local n = areas and #areas or 0
+    for i = 1, n do
+        local tex = b.linkBgs[i]
+        if not tex then
+            -- small fixed radius: a theme's round pill left the brackets outside
+            tex = Rows.Background(b, "PillSm", 3, "BORDER")
+            tex:SetDrawLayer("BORDER", 1)
+            b.linkBgs[i] = tex
+        end
+        local r = areas[i]
+        tex:ClearAllPoints()
+        tex:SetPoint("TOPLEFT", b.text, "TOPLEFT", r[1] - LINK_PAD_X, -r[2] + LINK_PAD_Y)
+        tex:SetSize(r[3] + 2 * LINK_PAD_X, r[4] + LINK_PAD_Y + LINK_PAD_BOTTOM)
+        tex:SetVertexColor(LINK_BG[1], LINK_BG[2], LINK_BG[3], LINK_BG[4])
+        tex:Show()
+    end
+    for i = n + 1, #b.linkBgs do b.linkBgs[i]:Hide() end
+end
+
 local function build(frame)
     local b = Hyperlinks.CreateLinkFrame(frame)
     -- Three backgrounds, one visible at a time: all corners equal (grouped
@@ -171,6 +204,7 @@ local function build(frame)
     end
     -- old names (fill of each shape)
     b.round, b.tailLeft, b.tailRight = b.shapes.round.fill, b.shapes.tailLeft.fill, b.shapes.tailRight.fill
+    b.linkBgs = {}   -- backgrounds behind links (made on demand)
     b.dash = Rows.Themed(b, "dashed", "BORDER")
     b.dash:SetAllPoints()
     b.pill = Rows.Themed(b, "pill", "BORDER")
@@ -187,7 +221,11 @@ local function build(frame)
             ns.Tabs.ShowFilterMenu(self, msg)
         else
             local slash = ns.Message.SlashFor(msg)
-            if slash then ns.EditBox.OpenWith(slash) end
+            if slash then
+                ns.EditBox.OpenWith(slash)
+            elseif msg.bnSenderID and (msg.chatType == "BN_WHISPER" or msg.chatType == "BN_WHISPER_INFORM") then
+                ns.EditBox.OpenBattleNet(msg.bnSenderID)
+            end
         end
     end)
     b.labelHit:Hide()
@@ -310,6 +348,7 @@ local function init(frame, item)
     else
         b.text:SetText(bodyText(msg))
     end
+    showLinkBackgrounds(b, msg, lay)
 
     b.time:ClearAllPoints()
     b.time:SetPoint("BOTTOMRIGHT", b, "BOTTOMRIGHT", -LAYOUT.padX, LAYOUT.padY - 1)

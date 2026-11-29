@@ -63,7 +63,7 @@ Replaces the chat window with messenger-style bubbles, class-colored names, filt
 - Protected messages are never saved. History can be turned off in the options.
 
 ### Options
-Settings > AddOns > Chat Bubbles (or `/cb config`): theme, font size, modern font (Lato) or the game font, background opacity, maximum bubble width, side bar, which tabs to show, fade when idle, messages kept in memory and history between sessions.
+Settings > AddOns > Chat Bubbles (or `/cb config`): theme, font size, background opacity, maximum bubble width, side bar, which tabs to show, fade when idle, messages kept in memory and history between sessions.
 
 ## Commands
 | Command | What it does |

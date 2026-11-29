@@ -105,6 +105,15 @@ function MessageStore:RemoveView(key)
     if self.activeTab == key then self.activeTab = ALL end
 end
 
+-- Is the message in any view (user-created filter)?
+function MessageStore:InAnyView(msg)
+    for _, accepts in pairs(self.views) do
+        local ok, yes = pcall(accepts, msg)
+        if ok and yes then return true end
+    end
+    return false
+end
+
 -- View predicate (nil for regular tabs).
 function MessageStore:Filter(tab)
     return self.views[tab]

@@ -90,4 +90,53 @@ describe("Timeline", function()
         assert.are.equal("Ontem", Timeline.DayLabel(base - 86400, base, labels))
         assert.are.equal("25/11/2026", Timeline.DayLabel(base - 2 * 86400, base, labels))
     end)
+    describe("filtros exclusivos", function()
+        local function storeWithTrade()
+            local store = ns.MessageStore.New({ activeTab = "GERAL" })
+            store:AddView("CH:Comércio", function(m) return m.channelName == "Comércio" end)
+            store:Add(bubble("A", base, { event = "CHAT_MSG_CHANNEL", tab = "CANAIS", channelName = "Comércio" }))
+            store:Add(bubble("B", base + 1))
+            return store
+        end
+
+        local function senders(items)
+            local out = {}
+            for _, it in ipairs(items) do if it.msg then out[#out + 1] = it.msg.sender end end
+            return table.concat(out, ",")
+        end
+
+        it("desligado (padrão): a Geral mostra tudo", function()
+            assert.is_false(ns.Config.defaults.exclusiveFilters)
+            local items = Timeline.Build(storeWithTrade(), "GERAL", { exclusiveFilters = false })
+            assert.are.equal("A,B", senders(items))
+        end)
+
+        it("ligado: a mensagem do filtro sai da Geral e fica na aba do filtro", function()
+            local store = storeWithTrade()
+            assert.are.equal("B", senders(Timeline.Build(store, "GERAL", { exclusiveFilters = true })))
+            assert.are.equal("A", senders(Timeline.Build(store, "CH:Comércio", { exclusiveFilters = true })))
+        end)
+
+        it("filtro removido: a mensagem volta para a Geral", function()
+            local store = storeWithTrade()
+            store:RemoveView("CH:Comércio")
+            assert.are.equal("A,B", senders(Timeline.Build(store, "GERAL", { exclusiveFilters = true })))
+        end)
+
+        it("mensagem nova de um filtro não entra na Geral", function()
+            local store = storeWithTrade()
+            local _, st = Timeline.Build(store, "GERAL", { exclusiveFilters = true })
+            local msg = bubble("C", base + 2, { event = "CHAT_MSG_CHANNEL", tab = "CANAIS", channelName = "Comércio" })
+            store:Add(msg)
+            assert.are.equal(0, #Timeline.Append(st, msg))
+        end)
+    end)
+    it("não repete a mensagem já incluída ao reconstruir a lista", function()
+        local store = ns.MessageStore.New({ activeTab = "GERAL" })
+        local msg = store:Add(bubble("A", base))
+        local _, st = Timeline.Build(store, "GERAL")
+        assert.are.equal(0, #Timeline.Append(st, msg))
+        local nextMsg = store:Add(bubble("B", base + 1))
+        assert.are.equal(1, #Timeline.Append(st, nextMsg))
+    end)
 end)

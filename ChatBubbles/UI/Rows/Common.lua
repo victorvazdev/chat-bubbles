@@ -45,16 +45,14 @@ local function gameFontPath()
     return gameFont
 end
 
--- Lato (OFL, Media/Fonts) covers the Latin alphabet with accents; for names
--- in other alphabets, the "Modern font" option goes back to the game's.
--- Languages whose alphabet Lato lacks (Cyrillic, Korean, Chinese): there the
+-- Lato (OFL, Media/Fonts) covers the Latin alphabet with accents (other
+-- alphabets use the game's font family, below). Languages whose alphabet Lato lacks (Cyrillic, Korean, Chinese): there the
 -- interface and the messages always use the game font.
 local NO_LATO = { ruRU = true, koKR = true, zhCN = true, zhTW = true }
 local clientLocale = type(GetLocale) == "function" and GetLocale() or "enUS"
 
 function Rows.FontPath()
     if NO_LATO[clientLocale] then return gameFontPath() end
-    if ns.db and ns.db.appearance.modernFont == false then return gameFontPath() end
     return MODERN_FONT
 end
 
@@ -353,6 +351,48 @@ function Rows.LineHeight(delta)
         fs:SetText("Ág")
         return math.ceil(fs:GetStringHeight())
     end, 1))
+end
+
+------------------------------------------------------------------------
+-- Where each link sits inside a wrapped text, so a background can be drawn
+-- behind it. The wrap is simulated in Lua (Message.SpanRects) with widths
+-- from the readable measurer, then checked against the client's own line
+-- count; on any mismatch there is no background (never a misplaced one).
+-- Returns { {x, y, w, h}, ... } relative to the text's top-left (y downward).
+------------------------------------------------------------------------
+function Rows.LinkAreas(text, delta, width)
+    local plain, spans = ns.Message.LinkSpans(text)
+    if not plain then return nil end
+    local ok, result = pcall(function()
+        local fs = measurer(delta, plain)
+        fs:SetWidth(2000)
+        local function widthOf(s)
+            fs:SetText(s)
+            local w = unbounded(fs)
+            if not valid(w) then error("unreadable width") end
+            return w
+        end
+        local rects, count = ns.Message.SpanRects(plain, spans, width, widthOf)
+        if not rects then return nil end
+        fs:SetText("Ág")
+        local lineH = fs:GetStringHeight()
+        fs:SetWidth(width)
+        fs:SetText(plain)
+        local fullH = fs:GetStringHeight()
+        if not valid(fullH, lineH) or lineH <= 0 then return nil end
+        local real
+        if fs.GetNumLines then real = fs:GetNumLines() end
+        if not valid(real) then real = math.floor(fullH / lineH + 0.5) end
+        if real ~= count then return nil end
+        local pitch = count > 1 and (fullH - lineH) / (count - 1) or lineH
+        local out = {}
+        for i, r in ipairs(rects) do
+            out[i] = { r[1], (r[2] - 1) * pitch, r[3], lineH }
+        end
+        return out
+    end)
+    if not ok or type(result) ~= "table" or #result == 0 then return nil end
+    return result
 end
 
 ------------------------------------------------------------------------

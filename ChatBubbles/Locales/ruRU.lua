@@ -47,11 +47,11 @@ ns.LocaleStrings.ruRU = {
     OPTIONS_TITLE = "Chat Bubbles - Настройки",
     OPTIONS_OPEN = "Открыть настройки",
     OPTIONS_DESC = "Чат в стиле мессенджера. Также открывается командой /cb config.",
-    SECTION_LOOK = "Внешний вид", SECTION_FADE = "Бездействие", SECTION_HISTORY = "История", SECTION_CHAT = "Чат",
+    SECTION_LOOK = "Внешний вид", SECTION_FADE = "Бездействие", SECTION_HISTORY = "История", SECTION_CHAT = "Чат", SECTION_TAB_BAR = "Вкладки на панели", PAGE_BEHAVIOR = "Поведение", SECTION_FILTERS = "Созданные фильтры", OPT_exclusiveFilters = "Сообщения созданного фильтра показываются только в его вкладке (не в «Общем»)",
     OPT_fontSize = "Размер шрифта", OPT_theme = "Тема",
     THEME_CHATBUBBLES = "Современная", THEME_MINIMAL = "Minimal",
     OPT_sideBar = "Боковая панель (контакты, каналы, меню чата)",
-    OPT_modernFont = "Современный шрифт (Lato, нет кириллицы: используется шрифт игры)",
+   
     OPT_bgAlpha = "Непрозрачность фона", OPT_bubbleWidth = "Макс. ширина пузыря",
     OPT_fadeWhenIdle = "Затухание при бездействии", OPT_fadeAlpha = "Непрозрачность при затухании",
     OPT_fadeDelay = "Затухание через",

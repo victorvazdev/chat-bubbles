@@ -38,6 +38,7 @@ Config.defaults = {
     -- { key, chatType, channel? }
     customTabs = {},
     autoWhisperTabs = true,   -- a new whisper creates a tab for that conversation
+    exclusiveFilters = false, -- messages of a created filter show only in its tab
     sideBar = true,           -- side bar with Social, Channels/voice and the chat menu
     fadeWhenIdle = false,
     fadeAlpha = 0.35,
@@ -45,7 +46,6 @@ Config.defaults = {
     appearance = {
         bgAlpha = 0.25,       -- same default transparency as Blizzard's chat
         fontSize = 15,
-        modernFont = true,    -- Lato (Media/Fonts); off = game font
         bubbleWidth = 0.78,   -- maximum bubble width (fraction of the list)
     },
     theme = "CHATBUBBLES",    -- Core/Themes.lua
@@ -97,7 +97,11 @@ function Config.Migrate(db)
             db.appearance.bgAlpha = 0.45
         end
     end
-    db.styleVersion = 10
+    if v < 11 then
+        -- the "Modern font" option was removed: Lato is always used
+        if db.appearance then db.appearance.modernFont = nil end
+    end
+    db.styleVersion = 11
     return db
 end
 
@@ -130,7 +134,6 @@ Config.OPTIONS = {
       choices = { "CHATBUBBLES", "MINIMAL" }, apply = "theme" },
     { key = "fontSize", path = { "appearance", "fontSize" }, kind = "slider",
       min = 11, max = 20, step = 1, apply = "fonts" },
-    { key = "modernFont", path = { "appearance", "modernFont" }, kind = "check", apply = "fonts" },
     { key = "bgAlpha", path = { "appearance", "bgAlpha" }, kind = "slider",
       min = 0, max = 1, step = 0.01, apply = "background", percent = true },
     { key = "bubbleWidth", path = { "appearance", "bubbleWidth" }, kind = "slider",
@@ -147,6 +150,7 @@ Config.OPTIONS = {
     { key = "tab_GRUPO", path = { "tabsEnabled", "GRUPO" }, kind = "check", apply = "tabs" },
     { key = "tab_SUSSURROS", path = { "tabsEnabled", "SUSSURROS" }, kind = "check", apply = "tabs" },
     { key = "autoWhisperTabs", path = { "autoWhisperTabs" }, kind = "check", apply = "none" },
+    { key = "exclusiveFilters", path = { "exclusiveFilters" }, kind = "check", apply = "list" },
     { key = "tab_CANAIS", path = { "tabsEnabled", "CANAIS" }, kind = "check", apply = "tabs" },
     { key = "tab_LOG", path = { "tabsEnabled", "LOG" }, kind = "check", apply = "tabs" },
     { key = "historyLimit", path = { "historyLimit" }, kind = "slider",

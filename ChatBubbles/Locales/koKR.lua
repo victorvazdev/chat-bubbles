@@ -47,11 +47,11 @@ ns.LocaleStrings.koKR = {
     OPTIONS_TITLE = "Chat Bubbles - 설정",
     OPTIONS_OPEN = "설정 열기",
     OPTIONS_DESC = "메신저 스타일 대화창. /cb config 로도 열 수 있습니다.",
-    SECTION_LOOK = "모양", SECTION_FADE = "비활성", SECTION_HISTORY = "기록 보관", SECTION_CHAT = "대화창",
+    SECTION_LOOK = "모양", SECTION_FADE = "비활성", SECTION_HISTORY = "기록 보관", SECTION_CHAT = "대화창", SECTION_TAB_BAR = "탭 표시줄", PAGE_BEHAVIOR = "동작", SECTION_FILTERS = "만든 필터", OPT_exclusiveFilters = "만든 필터의 메시지는 해당 탭에만 표시 (일반 탭에서 숨김)",
     OPT_fontSize = "글꼴 크기", OPT_theme = "테마",
     THEME_CHATBUBBLES = "모던", THEME_MINIMAL = "Minimal",
     OPT_sideBar = "측면 바 (친구, 채널, 대화 메뉴)",
-    OPT_modernFont = "모던 글꼴 (Lato, 한글 미지원: 게임 글꼴 사용)",
+   
     OPT_bgAlpha = "배경 불투명도", OPT_bubbleWidth = "말풍선 최대 너비",
     OPT_fadeWhenIdle = "비활성 시 흐리게", OPT_fadeAlpha = "흐릴 때 불투명도",
     OPT_fadeDelay = "흐려지기까지",

@@ -45,12 +45,12 @@ Then just `/reload` in game. If the `.toc` changed or there is a new file, close
 |---|---|---|
 | Theme | Moderno | Moderno, Minimal |
 | Font size | 15 | 11–20 |
-| Modern font (Lato) | on | off uses the game font |
 | Background opacity | 25% (like Blizzard's chat) | 0–100% |
 | Maximum bubble width | 78% of the list | 60–90% |
 | Side bar | on | |
 | Tabs (Options > Tabs) | Combat Log on; Local, Guild, Party/Raid, Whispers, Channels and Log off | |
 | A new whisper opens a tab for the conversation | on | |
+| Messages of a created filter show only in its tab (hidden from General; they come back when the filter is removed) | off | |
 | Fade when idle | off | |
 | Faded opacity | 35% | 10–80% |
 | Fade after | 15 s | 5–60 s |
@@ -65,11 +65,11 @@ Every change applies immediately and is stored in `ChatBubblesDB`. Out-of-range 
 
 ## Languages
 
-Every WoW language: English (US and UK), Portuguese (Brazil), German, Spanish (Spain and Mexico), French, Italian, Korean, Russian and Chinese (Simplified and Traditional). The language follows the client. Messages with Latin letters only use Lato (or the game font). Messages with Korean, Chinese or Cyrillic use a font family built only from the game's own fonts (one file per alphabet, picked letter by letter), so they show correctly even with the client in another language. Lato never goes into a font family: that crashed the Forever client. The input box keeps Blizzard's font. With the client in Russian, Korean or Chinese, even Latin letters use the game font. Chinese fonts do not ship with the Forever client, so Chinese text shows as squares (the native chat does the same).
+Every WoW language: English (US and UK), Portuguese (Brazil), German, Spanish (Spain and Mexico), French, Italian, Korean, Russian and Chinese (Simplified and Traditional). The language follows the client. Messages with Latin letters only use Lato. Messages with Korean, Chinese or Cyrillic use a font family built only from the game's own fonts (one file per alphabet, picked letter by letter), so they show correctly even with the client in another language. Lato never goes into a font family: that crashed the Forever client. The input box keeps Blizzard's font. With the client in Russian, Korean or Chinese, even Latin letters use the game font. Chinese fonts do not ship with the Forever client, so Chinese text shows as squares (the native chat does the same).
 
 ## Themes
 
-In Options > AddOns > Chat Bubbles > Appearance > Theme, with a preview of each theme (images in `Media/Themes/`). The switch applies immediately; picking a theme sets the background opacity to the one it suggests (you can adjust it afterwards).
+On the main page of Options > AddOns > Chat Bubbles, under Theme, with a preview of each theme (images in `Media/Themes/`). The switch applies immediately; picking a theme sets the background opacity to the one it suggests (you can adjust it afterwards).
 
 | Theme | Look |
 |---|---|
@@ -247,7 +247,7 @@ ChatBubbles/
   UI/FallbackList.lua      plain list if the client has no ScrollBox
   UI/MessageList.lua       ScrollBox + DataProvider
   UI/Fade.lua              fade when idle
-  UI/Options.lua           options in Options > AddOns (own window only without the Settings API)
+  UI/Options.lua           options pages in Options > AddOns, built with Blizzard's settings list (main page, Tabs, Behavior)
   Media/                   9-slice textures (bubbles, stripes, outlines, window, tabs...), logo,
                            Lato font and theme previews
   tests/                   busted (not packaged)
@@ -265,9 +265,9 @@ For the addon page (CurseForge, Wago), with `/cb test` in a city:
 4. **Boss banner and raid warning** (Onyxia and "Everyone out of the fire!").
 5. **Protected message:** the dashed bubble during a boss fight in a dungeon and, next to it, the same bubble already recovered after combat.
 6. **Item tooltip** with the mouse over a link in a bubble.
-7. **Options** in Options > AddOns > Chat Bubbles (`/cb config`).
+7. **Options** in Options > AddOns > Chat Bubbles (`/cb config`): a main page (theme, appearance, chat buttons) and the Tabs and Behavior (fade, history) subpages, all with Blizzard's own controls.
 8. **Input box** in use, with the channel prefix ("Guild:").
 
 ## Credits
 
-The **Lato** font (`Media/Fonts/Lato-Regular.ttf`), © 2010 Łukasz Dziedzic, is distributed with the addon under the SIL Open Font License 1.1; the license text is in `Media/Fonts/OFL.txt` and the notice in `THIRD_PARTY_NOTICES`. It covers the Latin alphabet (including accents); names in other alphabets may not show, in which case just turn off "Modern font" in the options.
+The **Lato** font (`Media/Fonts/Lato-Regular.ttf`), © 2010 Łukasz Dziedzic, is distributed with the addon under the SIL Open Font License 1.1; the license text is in `Media/Fonts/OFL.txt` and the notice in `THIRD_PARTY_NOTICES`. It covers the Latin alphabet (including accents); text in other alphabets uses the game's own fonts.

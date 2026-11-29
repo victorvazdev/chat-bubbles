@@ -224,4 +224,51 @@ describe("Message", function()
             assert.is_nil(M.SlashFor(nil))
         end)
     end)
+    describe("LinkSpans", function()
+        local M
+        before_each(function() M = WowEnv.load_pure().Message end)
+
+        it("texto visível sem códigos e a posição de cada link", function()
+            local plain, spans = M.LinkSpans("Olha: |cffa335ee|Hitem:19019|h[Trovão]|h|r e |cff71d5ff|Hspell:1|h[Bola]|h|r!")
+            assert.are.equal("Olha: [Trovão] e [Bola]!", plain)
+            assert.are.equal(2, #spans)
+            assert.are.equal("[Trovão]", plain:sub(spans[1][1], spans[1][2]))
+            assert.are.equal("[Bola]", plain:sub(spans[2][1], spans[2][2]))
+        end)
+
+        it("aceita cor por nome (|cnIQ4:)", function()
+            local plain, spans = M.LinkSpans("|cnIQ4:|Hitem:1|h[Espada]|h|r")
+            assert.are.equal("[Espada]", plain)
+            assert.are.same({ { 1, 8 } }, spans)
+        end)
+
+        it("sem link, com ícone ou segredo: nada", function()
+            assert.is_nil(M.LinkSpans("oi"))
+            assert.is_nil(M.LinkSpans("|TInterface\\x:12|t |Hitem:1|h[A]|h"))
+            assert.is_nil(M.LinkSpans(WowEnv.secret("x")))
+        end)
+    end)
+
+    describe("WrapLines e SpanRects", function()
+        local M
+        -- each byte is 1 px wide
+        local function w(s) return #s end
+        before_each(function() M = WowEnv.load_pure().Message end)
+
+        it("quebra nos espaços, como a FontString", function()
+            assert.are.same({ { 1, 5 }, { 7, 11 } }, M.WrapLines("aa bb cc dd", 5, w))
+        end)
+
+        it("respeita quebra de linha e palavra maior que a linha dá nil", function()
+            assert.are.same({ { 1, 2 }, { 4, 5 } }, M.WrapLines("ab\ncd", 10, w))
+            assert.is_nil(M.WrapLines("abcdefgh", 5, w))
+        end)
+
+        it("vários links seguidos: cada um na sua linha e posição", function()
+            local text = "LFW [Arma] [Escudo] [Peito]"
+            local rects, count = M.SpanRects(text, { { 5, 10 }, { 12, 19 }, { 21, 27 } }, 12, w)
+            assert.are.equal(3, count)
+            assert.are.same({ { 4, 1, 6 }, { 0, 2, 8 }, { 0, 3, 7 } }, rects)
+        end)
+    end)
 end)

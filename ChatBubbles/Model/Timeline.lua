@@ -25,13 +25,21 @@ function Timeline.DayKey(t)
 end
 
 -- filter: predicate of a view (user-created filter), or nil.
-function Timeline.New(tab, filter)
-    return { tab = tab or "GERAL", filter = filter, lastMsg = nil, lastDay = nil, count = 0 }
+-- exclude: GERAL only; messages it accepts stay out (filtersExclusive option:
+-- a message that has a filter tab shows only there).
+function Timeline.New(tab, filter, exclude)
+    return { tab = tab or "GERAL", filter = filter, exclude = exclude, lastMsg = nil, lastDay = nil, count = 0 }
 end
 
 -- Does the message show in this tab?
 function Timeline.Accepts(state, msg)
-    if state.tab == "GERAL" then return true end
+    if state.tab == "GERAL" then
+        if state.exclude then
+            local ok, yes = pcall(state.exclude, msg)
+            return not (ok and yes == true)
+        end
+        return true
+    end
     if state.filter then
         local ok, yes = pcall(state.filter, msg)
         return ok and yes == true
@@ -40,7 +48,10 @@ function Timeline.Accepts(state, msg)
 end
 
 -- New items for a message (0, 1 or 2: date + message).
+-- A message already in the list (e.g. the list was rebuilt from the store
+-- while this message was being announced) is not added again.
 function Timeline.Append(state, msg)
+    if msg.id and state.lastId and msg.id <= state.lastId then return {} end
     if not Timeline.Accepts(state, msg) then return {} end
     local out = {}
     local day = msg.time and Timeline.DayKey(msg.time) or state.lastDay
@@ -56,14 +67,20 @@ function Timeline.Append(state, msg)
         prevKind = (newDay and day) and Timeline.DATE or (state.lastMsg and state.lastMsg.kind) or nil,
     }
     state.lastMsg = msg
+    state.lastId = msg.id or state.lastId
     state.lastDay = day
     state.count = state.count + #out
     return out
 end
 
--- Full list of a tab from the store.
-function Timeline.Build(store, tab)
-    local state = Timeline.New(tab, store.Filter and store:Filter(tab) or nil)
+-- Full list of a tab from the store. opts.exclusiveFilters: GERAL leaves out
+-- the messages that are in some filter.
+function Timeline.Build(store, tab, opts)
+    local exclude
+    if tab == "GERAL" and opts and opts.exclusiveFilters and store.InAnyView then
+        exclude = function(msg) return store:InAnyView(msg) end
+    end
+    local state = Timeline.New(tab, store.Filter and store:Filter(tab) or nil, exclude)
     local items = {}
     local iterTab = (tab == "GERAL") and "GERAL" or tab
     for _, msg in store:Iterate(iterTab) do

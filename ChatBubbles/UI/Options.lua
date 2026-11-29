@@ -1,13 +1,13 @@
 -- UI/Options.lua
 -- Options built from Config.OPTIONS inside the game's native panel
--- (Options > AddOns > Chat Bubbles); /cb config opens it directly. Only
--- on a client without the Settings API do the options open in their own window.
+-- (Options > AddOns > Chat Bubbles); /cb config opens it directly.
 -- Every change applies immediately and is stored in ChatBubblesDB.
 --
--- Our own controls (slider and plain checkbox) so we do not depend
--- on option templates that change between client versions; only
--- UICheckButtonTemplate, UIPanelButtonTemplate and UIPanelCloseButton, which
--- have existed for many versions (with checks).
+-- Normally the pages use Blizzard's own settings list (section headers,
+-- checkboxes, sliders, buttons and scroll bar): a main page (theme,
+-- appearance, chat buttons) and the "Tabs" and "Behavior" subpages. If the
+-- client lacks part of that API, a single canvas with our own controls is
+-- used instead, and without the Settings API at all, a window of its own.
 
 local _, ns = ...
 local Compat, Config, Rows = ns.Compat, ns.Config, ns.Rows
@@ -18,6 +18,9 @@ ns.Options = Options
 
 local WIDTH, PAD, ROW_SLIDER, ROW_CHECK = 380, 16, 42, 26
 local controls = {}
+local settings = {}      -- opt.key -> setting (native pages)
+local pages = {}         -- native pages
+local themeRows = setmetatable({}, { __mode = "k" })   -- theme row frame -> repaint
 
 ------------------------------------------------------------------------
 -- Applying changes
@@ -158,31 +161,29 @@ local function makeButton(parent, text, onClick)
     return b
 end
 
--- Selector with one button per option (themes). The chosen option's button keeps
--- its highlight locked.
 -- Theme selector: one card per option, with the theme preview (image in
--- Media/Themes) and the button with the name below. Clicking the image or the button
--- picks it; the chosen card gets a light frame.
+-- Media/Themes) and the button with the name below. Clicking the image or the
+-- button picks it; the chosen card gets a gold frame.
 local PREVIEW_W, PREVIEW_H = 176, 88      -- 512x256 images (2:1)
-local CHOICE_H = 18 + PREVIEW_H + 6 + 22 + 8
+local CARDS_H = PREVIEW_H + 6 + 6 + 22
+local CHOICE_H = 18 + CARDS_H + 8
 
-local function makeChoice(parent, opt)
-    local row = CreateFrame("Frame", nil, parent)
-    row:SetSize(WIDTH - 2 * PAD, CHOICE_H)
-    row.title = label(row, L["OPT_" .. opt.key])
-    row.title:SetPoint("TOPLEFT", 0, 0)
+-- Builds the cards in `parent` with the top-left corner at (x, y). Returns
+-- the function that repaints them from the saved value.
+local function themeCards(parent, opt, x, y)
     local cards = {}
+    local refresh
     local function choose(value)
         if Config.GetOption(ns.db, opt) == value then return end
         Config.SetOption(ns.db, opt, value)
-        row.Refresh()
+        refresh()
         scheduleApply(opt.apply)
     end
     for i, value in ipairs(opt.choices) do
         local theme = ns.Themes.Get(value)
-        local card = CreateFrame("Button", nil, row, "BackdropTemplate")
+        local card = CreateFrame("Button", nil, parent, "BackdropTemplate")
         card:SetSize(PREVIEW_W + 6, PREVIEW_H + 6)
-        card:SetPoint("TOPLEFT", row, "TOPLEFT", (i - 1) * (PREVIEW_W + 18), -18)
+        card:SetPoint("TOPLEFT", parent, "TOPLEFT", x + (i - 1) * (PREVIEW_W + 18), y)
         if card.SetBackdrop then
             card:SetBackdrop({ edgeFile = "Interface\\Buttons\\WHITE8X8", edgeSize = 2 })
         end
@@ -195,17 +196,17 @@ local function makeChoice(parent, opt)
             card.img:SetColorTexture(0.1, 0.1, 0.1, 1)
         end
         card:SetScript("OnClick", function() choose(value) end)
-        card:SetScript("OnEnter", function() card.hover = true; row.Refresh() end)
-        card:SetScript("OnLeave", function() card.hover = false; row.Refresh() end)
+        card:SetScript("OnEnter", function() card.hover = true; refresh() end)
+        card:SetScript("OnLeave", function() card.hover = false; refresh() end)
 
-        local b = makeButton(row, ns.Themes.Label(value), function() choose(value) end)
+        local b = makeButton(parent, ns.Themes.Label(value), function() choose(value) end)
         b:SetWidth(PREVIEW_W + 6)
         b:SetPoint("TOP", card, "BOTTOM", 0, -6)
         card.button = b
         card.value = value
         cards[i] = card
     end
-    function row.Refresh()
+    refresh = function()
         local current = Config.GetOption(ns.db, opt)
         for _, card in ipairs(cards) do
             local selected = card.value == current
@@ -227,9 +228,17 @@ local function makeChoice(parent, opt)
             end
         end
     end
-    return row
+    return refresh
 end
 
+local function makeChoice(parent, opt)
+    local row = CreateFrame("Frame", nil, parent)
+    row:SetSize(WIDTH - 2 * PAD, CHOICE_H)
+    row.title = label(row, L["OPT_" .. opt.key])
+    row.title:SetPoint("TOPLEFT", 0, 0)
+    row.Refresh = themeCards(row, opt, 0, -18)
+    return row
+end
 
 ------------------------------------------------------------------------
 -- Content (built in the native panel; in its own window only if the client
@@ -239,18 +248,23 @@ end
 -- a single column (sections one below the other); the panel scrolls if
 -- height runs out.
 local SECTIONS = {
-    { title = "SECTION_LOOK", keys = { "theme", "fontSize", "modernFont", "bgAlpha", "bubbleWidth", "sideBar" } },
+    { title = "SECTION_LOOK", keys = { "theme", "fontSize", "bgAlpha", "bubbleWidth", "sideBar" } },
     { title = "SECTION_TABS", keys = { "tab_COMBATE", "tab_LOCAL", "tab_GUILDA", "tab_GRUPO",
-        "tab_SUSSURROS", "autoWhisperTabs", "tab_CANAIS", "tab_LOG" } },
+        "tab_SUSSURROS", "autoWhisperTabs", "tab_CANAIS", "tab_LOG", "exclusiveFilters" } },
     { title = "SECTION_FADE", keys = { "fadeWhenIdle", "fadeAlpha", "fadeDelay" } },
     { title = "SECTION_HISTORY", keys = { "historyLimit", "persistHistory", "persistCount" } },
 }
 
 function Options.Refresh()
     for _, c in ipairs(controls) do c.Refresh() end
+    for _, repaint in pairs(themeRows) do repaint() end
+    for _, setting in pairs(settings) do
+        if setting.NotifyUpdate then pcall(setting.NotifyUpdate, setting) end
+    end
+    for _, page in ipairs(pages) do pcall(page.Redisplay) end
 end
 
-local function restoreDefaults()
+function Options.RestoreDefaults()
     for _, opt in ipairs(Config.OPTIONS) do
         local node = Config.defaults
         for _, k in ipairs(opt.path) do node = node[k] end
@@ -259,6 +273,7 @@ local function restoreDefaults()
     end
     Options.Refresh()
 end
+local restoreDefaults = Options.RestoreDefaults
 
 local COL_MIN, COL_MAX = 260, 520
 local BOX_PAD_X, BOX_PAD_Y = 14, 10   -- inner padding of each section box
@@ -375,7 +390,198 @@ end
 ------------------------------------------------------------------------
 local category, panel, window
 
-local function createPanel()
+------------------------------------------------------------------------
+-- Native pages: Blizzard's own settings list (section headers, checkboxes,
+-- sliders with steppers, buttons, scroll bar) inside canvas categories.
+--
+-- Each page is a canvas holding its own SettingsListTemplate instead of a
+-- vertical layout category: Blizzard's settings search reads the rows of
+-- vertical layout categories, and addon rows read that way taint the
+-- keybinding rows (SetBinding then fails in combat). Search skips canvases.
+-- The settings are proxies made straight from ProxySettingMixin, outside
+-- Blizzard's registry, so "Defaults > All Settings" leaves them alone; our
+-- "Restore defaults" button resets them.
+------------------------------------------------------------------------
+
+local function nativeAvailable()
+    return type(Settings) == "table"
+        and type(Settings.RegisterCanvasLayoutCategory) == "function"
+        and type(Settings.RegisterCanvasLayoutSubcategory) == "function"
+        and type(Settings.RegisterAddOnCategory) == "function"
+        and type(Settings.CreateCheckboxInitializer) == "function"
+        and type(Settings.CreateSliderInitializer) == "function"
+        and type(Settings.CreateSliderOptions) == "function"
+        and type(Settings.VarType) == "table"
+        and type(CreateSettingsListSectionHeaderInitializer) == "function"
+        and type(CreateSettingsButtonInitializer) == "function"
+        and type(CreateVerticalLayout) == "function"
+        and type(CreateFromMixins) == "function"
+        and type(SettingsListElementInitializer) == "table"
+        and type(MinimalSliderWithSteppersMixin) == "table"
+        and ((type(ProxySettingMixin) == "table" and type(CreateAndInitFromMixin) == "function")
+            or type(Settings.RegisterProxySetting) == "function")
+        and Compat.HasTemplate("SettingsListTemplate")
+        and Compat.HasTemplate("ChatBubblesSettingsRowTemplate")
+end
+
+local function defaultOf(opt)
+    local node = Config.defaults
+    for _, k in ipairs(opt.path) do node = node[k] end
+    return node
+end
+
+local function makeSetting(cat, opt)
+    local variable = ns.PREFIX .. "_" .. opt.key
+    local varType = opt.kind == "check" and Settings.VarType.Boolean or Settings.VarType.Number
+    local name = L["OPT_" .. opt.key]
+    local function get() return Config.GetOption(ns.db, opt) end
+    local function set(value)
+        Config.SetOption(ns.db, opt, value)
+        scheduleApply(opt.apply)
+    end
+    local setting
+    if type(ProxySettingMixin) == "table" and type(CreateAndInitFromMixin) == "function" then
+        setting = CreateAndInitFromMixin(ProxySettingMixin, name, variable, varType, defaultOf(opt), get, set)
+    else
+        setting = Settings.RegisterProxySetting(cat, variable, varType, name, defaultOf(opt), get, set)
+    end
+    settings[opt.key] = setting
+    return setting
+end
+
+local function newPage(name, parentCategory)
+    local page = CreateFrame("Frame")
+    page:Hide()
+    page.layout = CreateVerticalLayout()
+    page.onPage = {}
+    -- Blizzard's version looks at SettingsPanel's current layout, which has
+    -- no rows for a canvas category.
+    local function parentInLayout(init)
+        local parent = init:GetParentInitializer()
+        return parent ~= nil and page.onPage[parent] == true
+    end
+    page.List = CreateFrame("Frame", nil, page, "SettingsListTemplate")
+    page.List:SetAllPoints()
+    page.List.Header.Title:SetText(name)
+    if page.List.Header.DefaultsButton then page.List.Header.DefaultsButton:Hide() end
+
+    function page.Add(init)
+        page.layout:AddInitializer(init)
+        page.onPage[init] = true
+        init.IsParentInitializerInLayout = parentInLayout
+        return init
+    end
+    -- Rows are made again so values and enabled states are current.
+    function page.Redisplay()
+        if page:IsShown() then page.List:Display(page.layout:GetInitializers()) end
+    end
+    page.OnRefresh = page.Redisplay
+    page:SetScript("OnShow", page.Redisplay)
+
+    if parentCategory then
+        page.category = Settings.RegisterCanvasLayoutSubcategory(parentCategory, page, name)
+    else
+        page.category = Settings.RegisterCanvasLayoutCategory(page, name)
+    end
+    pages[#pages + 1] = page
+    return page
+end
+
+local function header(page, text)
+    page.Add(CreateSettingsListSectionHeaderInitializer(text))
+end
+
+-- Adds the row for option `key`; `parentKey` indents it under a checkbox and
+-- disables it while that checkbox is off.
+local function addOption(page, key, parentInit, parentKey)
+    local opt = Config.Option(key)
+    local setting = makeSetting(page.category, opt)
+    local init
+    if opt.kind == "check" then
+        init = Settings.CreateCheckboxInitializer(setting)
+    else
+        local options = Settings.CreateSliderOptions(opt.min, opt.max, opt.step)
+        options:SetLabelFormatter(MinimalSliderWithSteppersMixin.Label.Right, function(v)
+            return formatValue(opt, Config.Clamp(opt, v))
+        end)
+        init = Settings.CreateSliderInitializer(setting, options)
+    end
+    page.Add(init)
+    if parentInit then
+        local parentSetting = settings[parentKey]
+        init:SetParentInitializer(parentInit, function() return parentSetting:GetValue() == true end)
+    end
+    return init
+end
+
+local function addButton(page, text, onClick)
+    page.Add(CreateSettingsButtonInitializer("", text, onClick, nil, false))
+end
+
+-- Custom row with the theme cards. The frame comes from the list's pool of
+-- ChatBubblesSettingsRowTemplate (only this row uses it); the cards are built
+-- once per frame.
+local THEME_LEFT = 37   -- the list's own rows start their labels here
+local function addThemeRow(page)
+    local opt = Config.Option("theme")
+    local init = CreateFromMixins(SettingsListElementInitializer)
+    init:Init("ChatBubblesSettingsRowTemplate", {})
+    function init.GetExtent() return CARDS_H + 12 end
+    init.cbInitFrame = function(_, frame)
+        if not frame.cbThemeRefresh then
+            frame.cbThemeRefresh = themeCards(frame, opt, THEME_LEFT, -4)
+        end
+        frame.cbThemeRefresh()
+        themeRows[frame] = frame.cbThemeRefresh
+    end
+    page.Add(init)
+end
+
+local function createNativePages()
+    local main = newPage(L.TITLE)
+    category = main.category
+
+    header(main, L.OPT_theme)
+    addThemeRow(main)
+    header(main, L.SECTION_LOOK)
+    for _, key in ipairs({ "fontSize", "bgAlpha", "bubbleWidth", "sideBar" }) do
+        addOption(main, key)
+    end
+    header(main, L.SECTION_CHAT)
+    addButton(main, L.BTN_NATIVE, function() ns.NativeChat.Toggle() end)
+    addButton(main, L.BTN_RESET, function()
+        ns.MainFrame.ResetLayout()
+        ns.Print(L.RESET_DONE)
+    end)
+    addButton(main, L.BTN_DEFAULTS, function() Options.RestoreDefaults() end)
+
+    local tabs = newPage(L.SECTION_TABS, category)
+    header(tabs, L.SECTION_TAB_BAR)
+    for _, key in ipairs({ "tab_LOCAL", "tab_GUILDA", "tab_GRUPO", "tab_SUSSURROS", "tab_CANAIS", "tab_LOG", "tab_COMBATE" }) do
+        addOption(tabs, key)
+    end
+    header(tabs, L.TAB_SUSSURROS)
+    addOption(tabs, "autoWhisperTabs")
+    header(tabs, L.SECTION_FILTERS)
+    addOption(tabs, "exclusiveFilters")
+
+    local behavior = newPage(L.PAGE_BEHAVIOR, category)
+    header(behavior, L.SECTION_FADE)
+    local fade = addOption(behavior, "fadeWhenIdle")
+    addOption(behavior, "fadeAlpha", fade, "fadeWhenIdle")
+    addOption(behavior, "fadeDelay", fade, "fadeWhenIdle")
+    header(behavior, L.SECTION_HISTORY)
+    addOption(behavior, "historyLimit")
+    local persist = addOption(behavior, "persistHistory")
+    addOption(behavior, "persistCount", persist, "persistHistory")
+
+    pcall(Settings.RegisterAddOnCategory, category)
+    return true
+end
+
+-- Old panel (one scrolling canvas with our own controls): only when the
+-- client lacks part of the settings list API.
+local function createCanvasPanel()
     if type(Settings) ~= "table" or type(Settings.RegisterCanvasLayoutCategory) ~= "function"
         or type(Settings.RegisterAddOnCategory) ~= "function" then
         return false
@@ -469,6 +675,16 @@ function Options.Toggle()
         return
     end
     if window and window:IsShown() then window:Hide() else Options.Show() end
+end
+
+local function createPanel()
+    if nativeAvailable() then
+        local ok, res = pcall(createNativePages)
+        if ok and res then return true end
+        ns.ReportError(res)
+        category = nil
+    end
+    return createCanvasPanel()
 end
 
 ns.On("ENABLE", function()
