@@ -228,7 +228,24 @@ end
 ------------------------------------------------------------------------
 -- Text measuring: a hidden FontString (alpha 0, off screen).
 ------------------------------------------------------------------------
+-- Two measuring FontStrings: one only ever sees readable text, the other
+-- takes secret text (combat/instance). Once a FontString has shown a secret
+-- value its sizes can come back secret too, and a secret (or failed) height
+-- made the list fall back to 20px rows, so bubbles overlapped their neighbors
+-- in dungeons. The secret one is thrown away after each use; the readable one
+-- is replaced if it ever answers with a secret.
 local measureFS, measureKey
+local secretFS
+
+local function newMeasureFS()
+    local f = CreateFrame("Frame", nil, UIParent)
+    f:SetSize(1, 1)
+    f:SetPoint("TOPLEFT", UIParent, "TOPLEFT", -5000, 5000)
+    f:SetAlpha(0)
+    local fs = Rows.FontString(f, 0)
+    fs:SetPoint("TOPLEFT")
+    return fs
+end
 
 -- GetUnboundedStringWidth = text width without wrapping (modern retail).
 local function unbounded(fs)
@@ -236,17 +253,17 @@ local function unbounded(fs)
     return fs:GetStringWidth()
 end
 
+local function fontKey(delta, text)
+    local other = text ~= nil and Rows.NeedsGameFamily(text)
+    return delta .. "/" .. Rows.fontVersion .. (other and "/g" or ""), other
+end
+
 local function measurer(delta, text)
     if not measureFS then
-        local f = CreateFrame("Frame", nil, UIParent)
-        f:SetSize(1, 1)
-        f:SetPoint("TOPLEFT", UIParent, "TOPLEFT", -5000, 5000)
-        f:SetAlpha(0)
-        measureFS = Rows.FontString(f, 0)
-        measureFS:SetPoint("TOPLEFT")
+        measureFS = newMeasureFS()
+        measureKey = nil
     end
-    local other = text ~= nil and Rows.NeedsGameFamily(text)
-    local key = delta .. "/" .. Rows.fontVersion .. (other and "/g" or "")
+    local key, other = fontKey(delta, text)
     if measureKey ~= key then
         Rows.SetFont(measureFS, delta, other and text or nil)
         measureKey = key
@@ -254,13 +271,37 @@ local function measurer(delta, text)
     return measureFS
 end
 
+local function valid(...)
+    for i = 1, select("#", ...) do
+        local v = select(i, ...)
+        if Compat.IsSecret(v) or type(v) ~= "number" or v ~= v then return false end
+    end
+    return true
+end
+
+-- Runs fn(fs) on the readable measurer; if the answer is secret or not a
+-- number, starts over once with a fresh FontString.
+local function readable(delta, text, fn, count)
+    local a, b = fn(measurer(delta, text))
+    if (count == 1 and valid(a)) or valid(a, b) then return a, b end
+    measureFS = nil
+    a, b = fn(measurer(delta, text))
+    if (count == 1 and valid(a)) or valid(a, b) then return a, b end
+    error("ChatBubbles: text measuring returned no size")
+end
+
 -- Width and height of the text wrapped at maxWidth.
 function Rows.Measure(text, delta, maxWidth)
-    local fs = measurer(delta, text)
-    fs:SetWidth(maxWidth)
-    fs:SetText(text)
-    local w = math.ceil(unbounded(fs)) + 1
-    local h = math.ceil(fs:GetStringHeight())
+    if Compat.IsSecret(text) then
+        local w, h = Rows.SafeMeasure(text, delta, maxWidth)
+        if not w then error("ChatBubbles: secret text cannot be measured") end
+        return w, h
+    end
+    local w, h = readable(delta, text, function(fs)
+        fs:SetWidth(maxWidth)
+        fs:SetText(text)
+        return math.ceil(unbounded(fs)) + 1, math.ceil(fs:GetStringHeight())
+    end, 2)
     return math.min(w, maxWidth), h
 end
 
@@ -268,13 +309,26 @@ end
 -- came) and so may the returned sizes. Returns w, h or nil if it could not
 -- measure; the caller uses a fixed height and limits the lines.
 function Rows.SafeMeasure(text, delta, maxWidth)
-    local ok, w, h = pcall(Rows.Measure, text, delta, maxWidth)
-    if not ok or Compat.AnySecret(w, h) or type(w) ~= "number" or type(h) ~= "number" then
-        -- clears the measuring FontString for the next use
-        pcall(measurer(delta).SetText, measurer(delta), "")
+    if not Compat.IsSecret(text) then
+        local ok, w, h = pcall(Rows.Measure, text, delta, maxWidth)
+        if ok then return w, h end
         return nil
     end
-    return w, h
+    local ok, w, h = pcall(function()
+        secretFS = secretFS or newMeasureFS()
+        Rows.SetFont(secretFS, delta, text)
+        secretFS:SetWidth(maxWidth)
+        secretFS:SetText(text)
+        return unbounded(secretFS), secretFS:GetStringHeight()
+    end)
+    -- never reused: it may keep answering with secrets
+    if secretFS then
+        pcall(secretFS.SetText, secretFS, "")
+        if secretFS.Hide then pcall(secretFS.Hide, secretFS) end
+        secretFS = nil
+    end
+    if not ok or not valid(w, h) then return nil end
+    return math.min(math.ceil(w) + 1, maxWidth), math.ceil(h)
 end
 
 -- SetText that never breaks the row: if the (secret) value cannot be
@@ -285,18 +339,20 @@ end
 
 -- Width of a single-line text (name, tag, time).
 function Rows.TextWidth(text, delta)
-    local fs = measurer(delta, text)
-    fs:SetWidth(2000)
-    fs:SetText(text)
-    return math.ceil(unbounded(fs)) + 1
+    return (readable(delta, text, function(fs)
+        fs:SetWidth(2000)
+        fs:SetText(text)
+        return math.ceil(unbounded(fs)) + 1
+    end, 1))
 end
 
 -- Height of one line of text at the given size.
 function Rows.LineHeight(delta)
-    local fs = measurer(delta)
-    fs:SetWidth(2000)
-    fs:SetText("Ág")
-    return math.ceil(fs:GetStringHeight())
+    return (readable(delta, nil, function(fs)
+        fs:SetWidth(2000)
+        fs:SetText("Ág")
+        return math.ceil(fs:GetStringHeight())
+    end, 1))
 end
 
 ------------------------------------------------------------------------

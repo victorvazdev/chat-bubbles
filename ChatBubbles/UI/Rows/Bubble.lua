@@ -86,7 +86,8 @@ local function header(item)
             h.label = (h.label or "") .. " " .. L.TO_PREFIX .. " " .. Rows.DisplayName(msg.target, msg.bnSenderID)
         end
     elseif msg.sender then
-        h.name = Rows.SenderMarkup(msg, nameColor(msg))
+        -- dark class colors (shaman blue...) are lightened like links
+        h.name = ns.Themes.ReadableColors(Rows.SenderMarkup(msg, nameColor(msg)))
     end
     if not h.name and not h.label then return nil end
     return h
