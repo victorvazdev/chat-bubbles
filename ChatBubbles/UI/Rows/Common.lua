@@ -410,7 +410,10 @@ end
 -- Texts
 ------------------------------------------------------------------------
 function Rows.Label(msg)
-    if msg.isNPC then return L.LABEL_NPC end
+    if msg.isNPC then
+        if ns.Config.IsYell(msg) then return L.LABEL_NPC .. " · " .. L.LABEL_YELL end
+        return L.LABEL_NPC
+    end
     if msg.chatType == "CHANNEL" then
         -- The game sends "Geral - Ventobravo": the tag keeps only "Geral".
         local name = msg.channelName and (string.match(msg.channelName, "^(.-) %- ") or msg.channelName)

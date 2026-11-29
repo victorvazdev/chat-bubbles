@@ -175,4 +175,25 @@ describe("Message", function()
             assert.is_nil(Message.PlayerLink({ secret = true }, "G"))
         end)
     end)
+    describe("KeepLinksWhole", function()
+        local M
+        before_each(function() M = WowEnv.load_pure().Message end)
+        local NB = "\194\160"
+
+        it("troca espaços do texto do link por espaço inseparável", function()
+            local out = M.KeepLinksWhole("crafting |cffffd000|Henchant:1|h[Blacksmithing: Lionheart Helm]|h|r free")
+            assert.are.equal("crafting |cffffd000|Henchant:1|h[Blacksmithing:" .. NB .. "Lionheart" .. NB .. "Helm]|h|r free", out)
+        end)
+
+        it("separa links colados para a linha poder quebrar entre eles", function()
+            local out = M.KeepLinksWhole("|cffffd000|Ha:1|h[A]|h|r|cffffd000|Hb:2|h[B]|h|r")
+            assert.are.equal("|cffffd000|Ha:1|h[A]|h|r |cffffd000|Hb:2|h[B]|h|r", out)
+        end)
+
+        it("não mexe em texto sem link nem nos dados do link", function()
+            assert.are.equal("olá mundo", M.KeepLinksWhole("olá mundo"))
+            local out = M.KeepLinksWhole("|Hplayer:Ana Maria|h[Ana]|h")
+            assert.are.equal("|Hplayer:Ana Maria|h[Ana]|h", out)
+        end)
+    end)
 end)

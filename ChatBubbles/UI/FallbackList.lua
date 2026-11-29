@@ -14,7 +14,10 @@ ns.FallbackList = MessageList
 local smf
 
 local function label(msg)
-    if msg.isNPC then return L.LABEL_NPC end
+    if msg.isNPC then
+        if ns.Config.IsYell(msg) then return L.LABEL_NPC .. " · " .. L.LABEL_YELL end
+        return L.LABEL_NPC
+    end
     if msg.chatType == "CHANNEL" then
         if msg.channelIndex and msg.channelName then
             return msg.channelIndex .. ". " .. msg.channelName

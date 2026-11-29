@@ -157,6 +157,35 @@ function Themes.BubbleStyle()
     return theme.bubble or Themes.LIST.CHATBUBBLES.bubble
 end
 
+-- Dark inline colors (epic purple, rare blue links) are hard to read on
+-- tinted bubbles: any |cAARRGGBB code darker than MIN_LUMA is mixed toward
+-- white until it reaches it. Results are cached by text.
+local MIN_LUMA = 0.55
+local readableByText = {}
+local readableCount = 0
+
+local function lighten(alpha, hex)
+    local r = tonumber(string.sub(hex, 1, 2), 16) / 255
+    local g = tonumber(string.sub(hex, 3, 4), 16) / 255
+    local b = tonumber(string.sub(hex, 5, 6), 16) / 255
+    local luma = 0.2126 * r + 0.7152 * g + 0.0722 * b
+    if luma >= MIN_LUMA then return nil end
+    local t = (MIN_LUMA - luma) / (1 - luma)
+    local function mix(c) return math.floor((c + (1 - c) * t) * 255 + 0.5) end
+    return ("|c%s%02x%02x%02x"):format(alpha, mix(r), mix(g), mix(b))
+end
+
+function Themes.ReadableColors(text)
+    if type(text) ~= "string" or not string.find(text, "|c", 1, true) then return text end
+    local cached = readableByText[text]
+    if cached then return cached end
+    local out = string.gsub(text, "|c(%x%x)(%x%x%x%x%x%x)", lighten)
+    if readableCount > 500 then readableByText, readableCount = {}, 0 end
+    readableByText[text] = out
+    readableCount = readableCount + 1
+    return out
+end
+
 -- Mixes the channel color into the bubble's base color (amount 0..1), keeping
 -- the base alpha. `out` is reused to avoid creating a table per row.
 function Themes.Tint(base, channel, amount, out)

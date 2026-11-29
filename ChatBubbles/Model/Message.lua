@@ -42,6 +42,24 @@ function Message.ChatType(event)
     return (string.gsub(event, "^CHAT_MSG_", ""))
 end
 
+-- Keeps each link on one line when wrapping: spaces inside the link's visible
+-- text become non-breaking (the client still breaks a link that is wider
+-- than a whole line), and links glued together ("][") get a space between
+-- them so the line can break there.
+local NBSP = "\194\160"
+
+local function noBreaks(head, shown, tail)
+    return head .. (string.gsub(shown, " ", NBSP)) .. tail
+end
+
+function Message.KeepLinksWhole(text)
+    if type(text) ~= "string" or not string.find(text, "|H", 1, true) then return text end
+    text = string.gsub(text, "(|H.-|h)(.-)(|h)", noBreaks)
+    text = string.gsub(text, "(|h|r)(|c[^|]*|H)", "%1 %2")
+    text = string.gsub(text, "(|h|r)(|H)", "%1 %2")
+    return text
+end
+
 -- Same character? Accepts "Name" and "Name-Realm".
 local function sameName(a, b)
     if not a or not b then return false end

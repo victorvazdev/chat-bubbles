@@ -20,9 +20,6 @@ local Config, Rows, Hyperlinks = ns.Config, ns.Rows, ns.Hyperlinks
 local L = ns.L
 local KIND, LAYOUT, C = Config.KIND, Config.LAYOUT, Config.COLORS
 
-local YELL = {
-    CHAT_MSG_YELL = true, CHAT_MSG_MONSTER_YELL = true, CHAT_MSG_RAID_WARNING = true,
-}
 local INCOMING_WHISPER = { CHAT_MSG_WHISPER = true, CHAT_MSG_BN_WHISPER = true }
 local LOCK = "|TInterface\\PetBattles\\PetBattle-LockIcon:12:12:0:0|t "
 local SECRET_LINES = 3
@@ -33,11 +30,11 @@ local function bodyText(msg)
         if not ns.Compat.IsSecret(msg.raw) and msg.raw == nil then return L.SECRET_PLACEHOLDER end
         return msg.raw
     end
-    return msg.text
+    return ns.Themes.ReadableColors(ns.Message.KeepLinksWhole(msg.text))
 end
 
 local function textDelta(msg)
-    return YELL[msg.event] and LAYOUT.fontYell or 0
+    return Config.IsYell(msg) and LAYOUT.fontYell or 0
 end
 
 local tinted = {}
@@ -69,8 +66,10 @@ local function nameColor(msg)
     return Rows.ClassColor(msg.senderGUID) or Rows.TypeColor(msg)
 end
 
+-- An NPC yell keeps the NPC name color but uses the yell color for the
+-- tag and the stripe, like a player's yell.
 local function labelColor(msg)
-    if msg.isNPC then return C.npcName end
+    if msg.isNPC and not Config.IsYell(msg) then return C.npcName end
     return Rows.TypeColor(msg)
 end
 
@@ -239,8 +238,7 @@ local function init(frame, item)
             -- channel-colored stripe: on the speaker's side
             local stripe = msg.isSelf and set.stripeRight or set.stripeLeft
             if style.stripe and stripe and not msg.secret then
-                local tc = Rows.TypeColor(msg)
-                if msg.isNPC then tc = C.npcName end
+                local tc = labelColor(msg)
                 stripe:SetVertexColor(tc[1], tc[2], tc[3], C.stripeAlpha[4])
                 stripe:Show()
             end

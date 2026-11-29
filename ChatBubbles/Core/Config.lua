@@ -327,6 +327,17 @@ Config.NPC_EVENTS = {
     CHAT_MSG_RAID_BOSS_WHISPER = true,
 }
 
+-- Yells (player or NPC): larger text, "Yell" tag and yell-colored stripe.
+Config.YELL_EVENTS = {
+    CHAT_MSG_YELL = true,
+    CHAT_MSG_MONSTER_YELL = true,
+    CHAT_MSG_RAID_WARNING = true,
+}
+
+function Config.IsYell(msg)
+    return msg ~= nil and Config.YELL_EVENTS[msg.event] == true
+end
+
 -- Events where the sender is the player and arg2 is the recipient.
 Config.OUTGOING_EVENTS = {
     CHAT_MSG_WHISPER_INFORM = true,

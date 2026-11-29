@@ -5,6 +5,15 @@ describe("Config", function()
         Config = WowEnv.load({ "Core/Config.lua" }).Config
     end)
 
+    it("grito de NPC conta como grito; fala de NPC não", function()
+        assert.is_true(Config.IsYell({ event = "CHAT_MSG_YELL" }))
+        assert.is_true(Config.IsYell({ event = "CHAT_MSG_MONSTER_YELL" }))
+        assert.is_true(Config.IsYell({ event = "CHAT_MSG_RAID_WARNING" }))
+        assert.is_false(Config.IsYell({ event = "CHAT_MSG_MONSTER_SAY" }))
+        assert.is_false(Config.IsYell({ event = "CHAT_MSG_SAY" }))
+        assert.is_false(Config.IsYell(nil))
+    end)
+
     describe("TabForEvent", function()
         local cases = {
             CHAT_MSG_SAY = "LOCAL", CHAT_MSG_YELL = "LOCAL",
