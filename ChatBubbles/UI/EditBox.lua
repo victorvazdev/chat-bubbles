@@ -195,6 +195,22 @@ local function selectPrimaryWindow()
     end
 end
 
+-- Opens the chat box with `text` (e.g. "/p "); Blizzard turns the slash
+-- into the channel as soon as the space is typed.
+function EditBox.OpenWith(text)
+    local open = Compat.Resolve("ChatFrameUtil.OpenChat", "ChatFrame_OpenChat")
+    if open then
+        selectPrimaryWindow()
+        pcall(open, text, _G.ChatFrame1)
+        return
+    end
+    local box = editBox or getEditBox()
+    if not box then return end
+    local activate = Compat.Resolve("ChatFrameUtil.ActivateChat", "ChatEdit_ActivateChat")
+    if activate then pcall(activate, box) else box:Show(); box:SetFocus() end
+    box:SetText(text)
+end
+
 function EditBox.Attach()
     editBox = editBox or getEditBox()
     if not editBox then return end

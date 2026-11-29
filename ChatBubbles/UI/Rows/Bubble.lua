@@ -175,8 +175,8 @@ local function build(frame)
     b.pill = Rows.Themed(b, "pill", "BORDER")
     b.name = Rows.FontString(b, LAYOUT.fontName)
     b.name:SetWordWrap(false)
-    -- Clickable area over the tag (channel/type): right-click opens the
-    -- filter menu; left-click opens the filter, if it already exists.
+    -- Clickable area over the tag (channel/type): left-click opens the chat
+    -- on that channel ("/p", "/1"...); right-click opens the filter menu.
     b.labelHit = CreateFrame("Button", nil, b)
     b.labelHit:RegisterForClicks("LeftButtonUp", "RightButtonUp")
     b.labelHit:SetScript("OnClick", function(self, button)
@@ -185,8 +185,8 @@ local function build(frame)
         if button == "RightButton" then
             ns.Tabs.ShowFilterMenu(self, msg)
         else
-            local spec = ns.Tabs.FilterFor(msg)
-            if spec and ns.Tabs.HasFilter(spec.key) then ns.Tabs.Select(spec.key) end
+            local slash = ns.Message.SlashFor(msg)
+            if slash then ns.EditBox.OpenWith(slash) end
         end
     end)
     b.labelHit:Hide()
@@ -287,7 +287,7 @@ local function init(frame, item)
             b.label:SetText(h.label)
             b.label:SetTextColor(lc[1], lc[2], lc[3])
             b.label:Show()
-            if not msg.secret and ns.Tabs.FilterFor(msg) then
+            if not msg.secret and (ns.Tabs.FilterFor(msg) or ns.Message.SlashFor(msg)) then
                 b.labelHit:ClearAllPoints()
                 b.labelHit:SetAllPoints(b.pill)
                 b.labelHit:Show()

@@ -60,6 +60,30 @@ function Message.KeepLinksWhole(text)
     return text
 end
 
+-- Slash command that opens the chat on a message's channel ("/p ", "/1 ",
+-- "/w Name "), or nil when there is none (NPC, system, Battle.net, secret).
+local SLASH = {
+    SAY = "/s", YELL = "/y", EMOTE = "/e", TEXT_EMOTE = "/e",
+    PARTY = "/p", PARTY_LEADER = "/p",
+    RAID = "/ra", RAID_LEADER = "/ra", RAID_WARNING = "/rw",
+    INSTANCE_CHAT = "/i", INSTANCE_CHAT_LEADER = "/i",
+    GUILD = "/g", OFFICER = "/o",
+}
+
+function Message.SlashFor(msg)
+    if not msg or msg.secret or msg.isNPC then return nil end
+    local t = msg.chatType
+    if t == "CHANNEL" then
+        return type(msg.channelIndex) == "number" and msg.channelIndex > 0
+            and ("/" .. msg.channelIndex .. " ") or nil
+    end
+    if t == "WHISPER" or t == "WHISPER_INFORM" then
+        local who = msg.isOutgoing and msg.target or msg.sender
+        return type(who) == "string" and who ~= "" and ("/w " .. who .. " ") or nil
+    end
+    return SLASH[t] and (SLASH[t] .. " ") or nil
+end
+
 -- Same character? Accepts "Name" and "Name-Realm".
 local function sameName(a, b)
     if not a or not b then return false end
