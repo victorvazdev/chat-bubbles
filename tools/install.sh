@@ -10,7 +10,7 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
-ADDON="ChatBubbles"
+ADDON="MessengerChat"
 DIR="${CB_ADDONS_DIR:-}"
 if [ -z "$DIR" ] && [ -f tools/.addons-dir ]; then
   DIR="$(head -n 1 tools/.addons-dir | tr -d '\r')"

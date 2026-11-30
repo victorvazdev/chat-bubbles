@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
-# Builds dist/ChatBubbles-<version>.zip, ready to extract into the game's
+# Builds dist/MessengerChat-<version>.zip, ready to extract into the game's
 # _forever_/Interface/AddOns folder. Tests and development files
 # stay out of the package.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
-ADDON="ChatBubbles"
+ADDON="MessengerChat"
 TOC="$ADDON/$ADDON.toc"
 VERSION="$(sed -n 's/^## Version: *//p' "$TOC" | tr -d '\r')"
 OUT="dist/$ADDON-$VERSION.zip"

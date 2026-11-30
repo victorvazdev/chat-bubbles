@@ -2,7 +2,7 @@
 # Checks outside the game: Lua 5.1 syntax (via LuaJIT), constructs
 # forbidden in 5.1 and busted tests of the pure modules.
 set -euo pipefail
-cd "$(dirname "$0")/../ChatBubbles"
+cd "$(dirname "$0")/../MessengerChat"
 
 status=0
 while IFS= read -r f; do

@@ -15,7 +15,7 @@ Ao criar o projeto, escolha o editor em **Markdown** e cole a descrição abaixo
 ## Nome
 
 ```
-Chat Bubbles
+Messenger Chat
 ```
 
 ## Resumo
@@ -27,7 +27,7 @@ Replaces the chat window with messenger-style bubbles, class-colored names, filt
 ## Descrição
 
 ```markdown
-**Chat Bubbles** redraws the chat of WoW Forever as a messenger-style conversation: each message is a bubble with the sender's name in class color, a channel tag and the time, and your own messages sit on the right. Blizzard's chat keeps running hidden underneath, so every message, command and link still works, and `/cb native` brings the original chat back at any time.
+**Messenger Chat** redraws the chat of WoW Forever as a messenger-style conversation: each message is a bubble with the sender's name in class color, a channel tag and the time, and your own messages sit on the right. Blizzard's chat keeps running hidden underneath, so every message, command and link still works, and `/mc native` brings the original chat back at any time.
 
 > The interface follows the game language: English, Brazilian Portuguese, German, Spanish (Spain and Mexico), French, Italian, Korean, Russian and Chinese (Simplified and Traditional).
 
@@ -63,20 +63,20 @@ Replaces the chat window with messenger-style bubbles, class-colored names, filt
 - Protected messages are never saved. History can be turned off in the options.
 
 ### Options
-Settings > AddOns > Chat Bubbles (or `/cb config`): theme, font size, background opacity, maximum bubble width, side bar, minimap button, smooth new messages, which tabs to show, fade when idle, messages kept in memory and history between sessions.
+Settings > AddOns > Messenger Chat (or `/mc config`): theme, font size, background opacity, maximum bubble width, side bar, minimap button, smooth new messages, which tabs to show, fade when idle, messages kept in memory and history between sessions.
 
 ## Commands
 | Command | What it does |
 | --- | --- |
-| `/cb config` | Opens the options |
-| `/cb native` | Switches between Chat Bubbles and Blizzard's original chat |
-| `/cb reset` | Resets the window position and size |
-| `/cb test` | Adds sample messages to preview the look (they are not sent to anyone) |
-| `/cb version` | Shows the addon and client version |
-| `/cb stats` | Shows messages and unread counts per tab |
-| `/cb debug` | Logs how messages are received, for bug reports |
+| `/mc config` | Opens the options |
+| `/mc native` | Switches between Messenger Chat and Blizzard's original chat |
+| `/mc reset` | Resets the window position and size |
+| `/mc test` | Adds sample messages to preview the look (they are not sent to anyone) |
+| `/mc version` | Shows the addon and client version |
+| `/mc stats` | Shows messages and unread counts per tab |
+| `/mc debug` | Logs how messages are received, for bug reports |
 
-`/chatbubbles` works too.
+`/messengerchat` works too.
 
 ## Privacy and network
 - The addon never accesses the internet and sends nothing to other players.
@@ -89,7 +89,7 @@ Open source under the **MIT License**: free to use, modify and share, keeping th
 - Font **Lato** by Łukasz Dziedzic, under the SIL Open Font License 1.1 (license included with the addon).
 
 ## Feedback
-Found a bug or have a suggestion? Tell us on Discord. For chat issues, `/cb debug` output and a screenshot help a lot.
+Found a bug or have a suggestion? Tell us on Discord. For chat issues, `/mc debug` output and a screenshot help a lot.
 
 ---
 
@@ -118,15 +118,15 @@ First public release.
 
 ## Envio do arquivo
 
-- **Arquivo:** `dist/ChatBubbles-<versão>.zip` (`tools/package.sh`; o `tools/install.sh` também gera). O zip tem só a pasta `ChatBubbles/` na raiz e não leva os testes.
+- **Arquivo:** `dist/MessengerChat-<versão>.zip` (`tools/package.sh`; o `tools/install.sh` também gera). O zip tem só a pasta `MessengerChat/` na raiz e não leva os testes.
 - **Versão do jogo:** Forever (1.60.1). Não marque Retail nem Classic.
 - **Tipo:** Beta enquanto o teste real de mensagem protegida (masmorra ou chefe) não estiver confirmado no jogo; depois, Release.
 - **Rejeição:** não apague o projeto nem o arquivo para enviar de novo; corrija e responda à moderação.
-- **Versão nova:** suba a versão em `ChatBubbles.toc` (`## Version`) e em `ns.VERSION` (`Core/Init.lua`), e escreva o changelog dela aqui antes de enviar.
+- **Versão nova:** suba a versão em `MessengerChat.toc` (`## Version`) e em `ns.VERSION` (`Core/Init.lua`), e escreva o changelog dela aqui antes de enviar.
 
 ## Imagens
 
-Título e descrição de cada print da galeria, na ordem sugerida. Envie em JPG ou PNG (não WebP). Para as imagens de exemplo, `/cb test` preenche o chat.
+Título e descrição de cada print da galeria, na ordem sugerida. Envie em JPG ou PNG (não WebP). Para as imagens de exemplo, `/mc test` preenche o chat.
 
 1. **Messenger-style chat**: Bubbles with class-colored names, channel tags and time. Your messages sit on the right, and system and loot messages stay as plain lines.
 2. **Minimal theme**: The same chat with the Minimal theme: dark panel, square corners and a teal accent.
@@ -135,4 +135,4 @@ Título e descrição de cada print da galeria, na ordem sugerida. Envie em JPG 
 5. **Protected messages in combat**: In boss fights, protected messages show in a dashed bubble and turn into regular bubbles after combat.
 6. **Combat Log tab**: Blizzard's combat log, with its filter bar, inside the chat window.
 7. **Side bar**: Blizzard's Social, channels and voice, and chat menu buttons, next to the window.
-8. **Options**: Settings > AddOns > Chat Bubbles: theme with preview, font, opacity, smooth new messages, tabs, fade when idle and history.
+8. **Options**: Settings > AddOns > Messenger Chat: theme with preview, font, opacity, smooth new messages, tabs, fade when idle and history.

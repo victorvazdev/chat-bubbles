@@ -1,4 +1,4 @@
-# Chat Bubbles
+# Messenger Chat
 
 Addon for **World of Warcraft Forever** (`## Interface: 16001`) that replaces the look of the native chat with a messenger-style chat: messages in bubbles, names in class color, the time in the corner and tabs that filter a single list.
 
@@ -6,11 +6,11 @@ The native chat keeps running underneath, invisible. The input box is Blizzard's
 
 ## Installation
 
-1. Download the `ChatBubbles-<version>.zip` package.
-2. Extract it into the WoW Forever addons folder, so that you end up with `Interface/AddOns/ChatBubbles/ChatBubbles.toc`:
+1. Download the `MessengerChat-<version>.zip` package.
+2. Extract it into the WoW Forever addons folder, so that you end up with `Interface/AddOns/MessengerChat/MessengerChat.toc`:
    - Windows: `C:\Program Files (x86)\World of Warcraft\_forever_\Interface\AddOns\`
    - macOS: `/Applications/World of Warcraft/_forever_/Interface/AddOns/`
-3. In game, enable **Chat Bubbles** in the addon list.
+3. In game, enable **Messenger Chat** in the addon list.
 
 Other addons that also redraw the chat (for example EllesmereUIChat, Prat, Chatter) may compete for the same frames. If something looks wrong, disable them to compare.
 
@@ -28,16 +28,16 @@ Then just `/reload` in game. If the `.toc` changed or there is a new file, close
 
 | Command | What it does |
 |---|---|
-| `/cb` | Help |
-| `/cb config` | Opens the options in the native panel (Options > AddOns > Chat Bubbles) |
-| `/cb native` | Switches between the native chat and Chat Bubbles, without `/reload` |
-| `/cb reset` | Resets position and size |
-| `/cb test` | Injects sample messages of every kind (including NPC, boss emote and a simulated secret value). They only go into the addon's list |
-| `/cb debug` | Turns ingestion logging in the Log tab on/off (window, event, lineID, kind, tab, drops) |
-| `/cb stats` | Messages and unread counts per tab; whether the observer filter is last |
-| `/cb version` | Version, client build, Forever detection and whether `issecretvalue` exists |
+| `/mc` | Help |
+| `/mc config` | Opens the options in the native panel (Options > AddOns > Messenger Chat) |
+| `/mc native` | Switches between the native chat and Messenger Chat, without `/reload` |
+| `/mc reset` | Resets position and size |
+| `/mc test` | Injects sample messages of every kind (including NPC, boss emote and a simulated secret value). They only go into the addon's list |
+| `/mc debug` | Turns ingestion logging in the Log tab on/off (window, event, lineID, kind, tab, drops) |
+| `/mc stats` | Messages and unread counts per tab; whether the observer filter is last |
+| `/mc version` | Version, client build, Forever detection and whether `issecretvalue` exists |
 
-`/chatbubbles` works the same as `/cb`.
+`/messengerchat` works the same as `/mc`.
 
 ## Options
 
@@ -61,10 +61,10 @@ Then just `/reload` in game. If the `.toc` changed or there is a new file, close
 | Keep history between sessions | on | |
 | Messages kept between sessions | 200 | 50–500 |
 
-Every change applies immediately and is stored in `ChatBubblesDB`. Out-of-range values (hand-edited SavedVariables) are fixed on load.
+Every change applies immediately and is stored in `MessengerChatDB`. Out-of-range values (hand-edited SavedVariables) are fixed on load.
 
 - **Fade when idle:** with no interaction, the frame goes to the chosen opacity. It returns to 100% with the mouse over it, while the input box is in use or when a new message arrives. It uses its own `OnUpdate`, not `UIFrameFadeIn/Out` (which spread taint).
-- **History between sessions:** on by default and saved as text in the SavedVariables file (it can be turned off in the options). Secret messages and `/cb debug` and `/cb test` lines are not stored. Battle.net whispers are stored with the BattleTag and the readable name (the original name is a code that is only valid in its session); in the next session they come back with the readable name and are relinked to the friend once the Battle.net list loads. Restored messages do not count as unread.
+- **History between sessions:** on by default and saved as text in the SavedVariables file (it can be turned off in the options). Secret messages and `/mc debug` and `/mc test` lines are not stored. Battle.net whispers are stored with the BattleTag and the readable name (the original name is a code that is only valid in its session); in the next session they come back with the readable name and are relinked to the friend once the Battle.net list loads. Restored messages do not count as unread.
 
 ## Languages
 
@@ -72,7 +72,7 @@ Every WoW language: English (US and UK), Portuguese (Brazil), German, Spanish (S
 
 ## Themes
 
-On the main page of Options > AddOns > Chat Bubbles, under Theme, with a preview of each theme (images in `Media/Themes/`). The switch applies immediately; picking a theme sets the background opacity to the one it suggests (you can adjust it afterwards).
+On the main page of Options > AddOns > Messenger Chat, under Theme, with a preview of each theme (images in `Media/Themes/`). The switch applies immediately; picking a theme sets the background opacity to the one it suggests (you can adjust it afterwards).
 
 | Theme | Look |
 |---|---|
@@ -83,17 +83,17 @@ Themes live in `Core/Themes.lua` (colors, the shape of each texture and the bubb
 
 ## Side bar
 
-To the left of the window sit the buttons from the side of Blizzard's chat: **Social** (online friends and quick join, with the counter), **Channels and voice** (deafen/mute show up in a voice channel), **text-to-speech** (if the client has it) and, at the bottom, the **chat menu** (emotes, languages, commands). They are the original buttons reparented, so everything works as in the native chat. It can be turned off in `/cb config` (Appearance > Side bar); with `/cb native` they go back to their original place.
+To the left of the window sit the buttons from the side of Blizzard's chat: **Social** (online friends and quick join, with the counter), **Channels and voice** (deafen/mute show up in a voice channel), **text-to-speech** (if the client has it) and, at the bottom, the **chat menu** (emotes, languages, commands). They are the original buttons reparented, so everything works as in the native chat. It can be turned off in `/mc config` (Appearance > Side bar); with `/mc native` they go back to their original place.
 
 ## Other chat addons
 
-Addons that also replace the chat (such as **EllesmereUI Chat**) do not get along with Chat Bubbles: both draw the chat and it shows up twice. With EllesmereUI Chat loaded, Chat Bubbles shows a notice once at login. To keep only Chat Bubbles, disable the "EllesmereUI Chat" addon in the AddOns list (the rest of EllesmereUI keeps working) or hide its chat in the EllesmereUI options; to keep only EllesmereUI, use `/cb native`.
+Addons that also replace the chat (such as **EllesmereUI Chat**) do not get along with Messenger Chat: both draw the chat and it shows up twice. With EllesmereUI Chat loaded, Messenger Chat shows a notice once at login. To keep only Messenger Chat, disable the "EllesmereUI Chat" addon in the AddOns list (the rest of EllesmereUI keeps working) or hide its chat in the EllesmereUI options; to keep only EllesmereUI, use `/mc native`.
 
 The side bar keeps Blizzard's buttons visible and clickable even if another chat addon tries to blank them (EllesmereUI Chat makes them transparent and unclickable); when they leave the bar they go back to the state they were in.
 
 ## Tabs
 
-- **Combat Log**, next to General: shows Blizzard's own combat log window (with its filter bar) inside the chat. It does not go through the bubble list; the original frames are borrowed while the tab is open and go back when you leave it or with `/cb native`.
+- **Combat Log**, next to General: shows Blizzard's own combat log window (with its filter bar) inside the chat. It does not go through the bubble list; the original frames are borrowed while the tab is open and go back when you leave it or with `/mc native`.
 
 | Tab | Shows |
 |---|---|
@@ -106,7 +106,7 @@ The side bar keeps Blizzard's buttons visible and clickable even if another chat
 | Log | System, loot, money, XP, reputation, achievements, addon `print` |
 
 - Tabs are filters over the same list. The event → tab mapping lives only in `Config.EVENT_TAB` (`Core/Config.lua`).
-- Each fixed tab can be turned on and off in Options > AddOns > Chat Bubbles > Tabs. By default only the Combat Log is on.
+- Each fixed tab can be turned on and off in Options > AddOns > Messenger Chat > Tabs. By default only the Combat Log is on.
 - **Whisper conversations:** the first whisper exchanged with someone (received or sent) creates a tab with only that conversation, without switching the current tab; a received message already counts as unread and the tab is highlighted. It can be turned off in Options > Tabs.
 - **Single channel filter:** right-clicking a bubble's tag (e.g. "2. Trade", "Guild") opens a menu to create a tab with only that channel (or message type). On whispers, the filter is the **conversation** with that person (received and sent); on Battle.net, by BattleTag. Left-clicking the tag opens the chat box on that channel ("Party" → `/p`, "1. General" → `/1`, a whisper → `/w name`); an existing filter is opened from the right-click menu. Right-clicking the filter's tab removes it. Filters are saved.
 - **Right-clicking a player's name** opens Blizzard's player menu (Invite, Whisper, Ignore, Report...).
@@ -143,7 +143,7 @@ The frames (`ChatFrameN`, `ChatFrameNTab`, `ChatFrameNButtonFrame`, `GeneralDock
 - `Hide()` was ruled out because Blizzard calls `Show()` on these frames in many places (dock, tabs, temporary windows). It would need a hook on `Show` that hides again, causing a back-and-forth.
 - Alpha 0 alone would leave the frames receiving clicks (invisible links) and fighting the tab fade.
 - With a hidden parent, `IsShown()` stays `true` for Blizzard's code, nothing is drawn, and events and `AddMessage` keep working. No Blizzard function is replaced.
-- Restoring means giving back the original parent (`/cb native`), without `/reload`.
+- Restoring means giving back the original parent (`/mc native`), without `/reload`.
 - Windows created later (temporary whisper, "New Window") are hidden through hooks on `FCF_OpenTemporaryWindow`, `FCF_OpenNewWindow` and `FCF_DockFrame`.
 
 ### Input box
@@ -170,7 +170,7 @@ Validated on client 16001: the `AddMessage` hook receives `(self, text, r, g, b,
 Edge cases:
 
 - A type or channel removed from every native window does not show, just like in the native chat.
-- If the observer does not have the arguments (e.g. an addon added a filter through a path without the hook), the bubble uses the `eventArgs` from before the filters (shown as "unfiltered args" in `/cb debug`).
+- If the observer does not have the arguments (e.g. an addon added a filter through a path without the hook), the bubble uses the `eventArgs` from before the filters (shown as "unfiltered args" in `/mc debug`).
 - System, loot, XP messages etc. use Blizzard's formatted text (already filtered).
 
 ### Secret values
@@ -201,7 +201,7 @@ In combat, instances and boss encounters, text, sender and other fields may arri
 - Battle.net friend alerts (`ChatAlertFrame`) keep Blizzard's look.
 - No italic font in the client: emotes are highlighted only by color and centering.
 - Unread counts and history only exist from login onward, unless history between sessions is on.
-- The real secret value case (instance/boss encounter) can only be checked in game; `/cb test` simulates the drawing.
+- The real secret value case (instance/boss encounter) can only be checked in game; `/mc test` simulates the drawing.
 
 ## Tests
 
@@ -217,26 +217,26 @@ tools/check.sh
 README.md
 tools/                     check.sh, install.sh, package.sh, make_media.py
 docs/                      CurseForge page texts and mockups
-ChatBubbles/
-  ChatBubbles.toc
+MessengerChat/
+  MessengerChat.toc
   Core/Init.lua            namespace, events, SavedVariables, lifecycle
   Core/Compat.lua          client, issecretvalue, API Resolve(), combat queue
   Core/Config.lua          defaults, options, event->tab mapping, colors, sizes
   Core/Locale.lua          en-US and pt-BR (base for the translations)
   Locales/                 deDE, esES, esMX, frFR, itIT, koKR, ruRU, zhCN, zhTW (enGB uses en-US)
   Core/Themes.lua          themes (colors, shapes, bubble style)
-  Core/Slash.lua           /cb
+  Core/Slash.lua           /mc
   Model/Message.lua        normalization, grouping, name link, recovery
   Model/MessageStore.lua   single list, per-tab indexes, limit, unread
   Model/Timeline.lua       list items: dates, grouping
   Model/TabState.lua       per-tab scrolling, badges, tab widths, filters
   Model/History.lua        history between sessions
   Ingest/LineCache.lua     lineID/text rings for deduplication
-  Ingest/Debug.lua         /cb debug (lines straight into the store, no recursion)
+  Ingest/Debug.lua         /mc debug (lines straight into the store, no recursion)
   Ingest/Events.lua        observer filter
   Ingest/AddMessageHook.lua  AddMessage hook + deduplication rules
   Ingest/Recovery.lua      recovery of secret messages after combat
-  Ingest/TestMessages.lua  /cb test
+  Ingest/TestMessages.lua  /mc test
   UI/NativeChat.lua        hide/restore the native chat
   UI/MainFrame.lua         main frame, move/resize
   UI/EditBox.lua           reuse of ChatFrame1EditBox
@@ -261,7 +261,7 @@ To rename the addon: folder, `.toc` name, `## SavedVariables`, `ns.PREFIX`/`ns.D
 
 ## Suggested screenshots
 
-For the addon page (CurseForge, Wago), with `/cb test` in a city:
+For the addon page (CurseForge, Wago), with `/mc test` in a city:
 
 1. **Overview** in General: grouped guild bubbles, my message on the right, a whisper, an NPC in parchment, an orange emote and system lines.
 2. **Tabs with badges:** in General, with a whisper conversation tab highlighted and counters on other tabs.
@@ -269,12 +269,12 @@ For the addon page (CurseForge, Wago), with `/cb test` in a city:
 4. **Boss banner and raid warning** (Onyxia and "Everyone out of the fire!").
 5. **Protected message:** the dashed bubble during a boss fight in a dungeon and, next to it, the same bubble already recovered after combat.
 6. **Item tooltip** with the mouse over a link in a bubble.
-7. **Options** in Options > AddOns > Chat Bubbles (`/cb config`): a main page (theme, appearance, chat buttons) and the Tabs and Behavior (fade, history) subpages, all with Blizzard's own controls.
+7. **Options** in Options > AddOns > Messenger Chat (`/mc config`): a main page (theme, appearance, chat buttons) and the Tabs and Behavior (fade, history) subpages, all with Blizzard's own controls.
 8. **Input box** in use, with the channel prefix ("Guild:").
 
 ## License
 
-Chat Bubbles is released under the [MIT License](LICENSE): you may use, modify and redistribute it, keeping the copyright notice. A copy of the license ships inside the addon folder (`ChatBubbles/LICENSE`). The Lato font keeps its own license (see below).
+Messenger Chat is released under the [MIT License](LICENSE): you may use, modify and redistribute it, keeping the copyright notice. A copy of the license ships inside the addon folder (`MessengerChat/LICENSE`). The Lato font keeps its own license (see below).
 
 ## Credits
 

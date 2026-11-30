@@ -9,7 +9,7 @@ import struct
 import zlib
 from pathlib import Path
 
-OUT = Path(__file__).resolve().parent.parent / "ChatBubbles" / "Media"
+OUT = Path(__file__).resolve().parent.parent / "MessengerChat" / "Media"
 SS = 4  # supersampling for antialiasing
 
 
