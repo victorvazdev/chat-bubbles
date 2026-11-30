@@ -21,6 +21,7 @@ local L = ns.L
 local KIND, LAYOUT, C = Config.KIND, Config.LAYOUT, Config.COLORS
 
 local INCOMING_WHISPER = { CHAT_MSG_WHISPER = true, CHAT_MSG_BN_WHISPER = true }
+local OUTGOING_WHISPER = { CHAT_MSG_WHISPER_INFORM = true, CHAT_MSG_BN_WHISPER_INFORM = true }
 local LOCK = "|TInterface\\PetBattles\\PetBattle-LockIcon:12:12:0:0|t "
 local SECRET_LINES = 3
 
@@ -48,13 +49,23 @@ local function bgColor(msg)
         local base = msg.isSelf and C.bubbleSelf or C.bubbleOther
         return ns.Themes.Tint(base, Rows.TypeColor(msg), tint, tinted)
     end
-    if msg.isSelf then return C.bubbleSelf end
+    if msg.isSelf then
+        -- themes where your bubbles match the received ones (Minimal):
+        -- a whisper you send is the whisper color, the rest the neutral one
+        if ns.Themes.BubbleStyle().selfLikeOthers then
+            return OUTGOING_WHISPER[msg.event] and C.bubbleWhisper or C.bubbleOther
+        end
+        return C.bubbleSelf
+    end
     if INCOMING_WHISPER[msg.event] then return C.bubbleWhisper end
     return C.bubbleOther
 end
 
 -- Outline (themes with an outline): same logic as the background.
 local function borderColor(msg)
+    if msg.isSelf and ns.Themes.BubbleStyle().selfLikeOthers then
+        return OUTGOING_WHISPER[msg.event] and C.bubbleBorderWhisper or C.bubbleBorder
+    end
     if msg.isSelf then return C.bubbleBorderSelf end
     if msg.isNPC then return C.bubbleBorderNPC end
     if INCOMING_WHISPER[msg.event] then return C.bubbleBorderWhisper end

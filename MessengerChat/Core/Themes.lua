@@ -83,7 +83,9 @@ Themes.LIST = {
         panelBehindTabs = true,   -- tabs inside the panel, like EllesmereUI on Forever
         -- "dark glass" bubbles + channel stripe: translucent, thin light
         -- outline and a side stripe in the channel color
-        bubble = { stripe = true, sheen = false, shadow = false, outline = true },
+        -- your own bubbles look like the received ones of the same channel
+        -- (neutral glass; purple for whispers)
+        bubble = { stripe = true, sheen = false, shadow = false, outline = true, selfLikeOthers = true },
         colors = {
             frameBg = { 0.03, 0.045, 0.05 },
             frameBorder = { 0, 0, 0, 1 },          -- thin black border (1 px)
@@ -95,12 +97,10 @@ Themes.LIST = {
 
             -- dark glass: the scenery shows through the bubbles
             bubbleOther = { 0.063, 0.063, 0.071, 0.82 },
-            bubbleSelf = { 0.03, 0.27, 0.21, 0.82 },      -- dark teal
             bubbleWhisper = { 0.27, 0.17, 0.34, 0.82 },
             bubbleNPC = { 0.28, 0.22, 0.12, 0.82 },
             bubbleSecret = { 0.05, 0.065, 0.08, 0.80 },
             bubbleBorder = { 1, 1, 1, 0.14 },
-            bubbleBorderSelf = { 0.05, 0.82, 0.61, 0.50 },
             bubbleBorderWhisper = { 0.78, 0.55, 0.90, 0.45 },
             bubbleBorderNPC = { 1.00, 0.82, 0.45, 0.35 },
             bubbleText = { 1, 1, 1, 1 },
