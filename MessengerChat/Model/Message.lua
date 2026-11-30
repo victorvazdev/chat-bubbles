@@ -268,6 +268,10 @@ function Message.FromEvent(event, args, formatted, r, g, b, now, ctx)
         -- color. The renderer shows msg.raw (FontString:SetText accepts it).
         msg.secret = true
         msg.kind = KIND.SECRET
+        -- The Battle.net friend ID is often still readable: keep it, so a
+        -- recovered Battle.net whisper finds its conversation filter.
+        msg.bnSenderID = readable(args[A.BN_SENDER_ID], "number")
+        if msg.bnSenderID == 0 then msg.bnSenderID = nil end
         return msg
     end
 
@@ -331,7 +335,15 @@ function Message.Upgrade(msg, text, sender, guid, ctx)
     msg.sender = sender
     msg.senderGUID = readable(guid, "string")
     if msg.senderGUID == "" then msg.senderGUID = nil end
-    finishStructured(msg, ctx or {})
+    ctx = ctx or {}
+    -- Battle.net whisper without the friend ID: resolve it from the name
+    -- (in *_INFORM the name is the recipient, who is also the friend).
+    if not msg.bnSenderID and ctx.bnIDFor and msg.chatType
+        and string.sub(msg.chatType, 1, 3) == "BN_" then
+        local ok, id = pcall(ctx.bnIDFor, sender)
+        if ok and type(id) == "number" and id ~= 0 then msg.bnSenderID = id end
+    end
+    finishStructured(msg, ctx)
     return true
 end
 

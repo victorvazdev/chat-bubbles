@@ -49,7 +49,7 @@ Replaces the chat window with messenger-style bubbles, class-colored names, filt
 - **General** shows everything. The **Combat Log** tab shows Blizzard's own combat log, with its filter bar, inside the chat window.
 - **One tab per whisper conversation:** the first whisper with someone, received or sent, opens a tab with only that conversation (Battle.net friends included), highlighted while it has unread messages. It can be turned off in the options.
 - **Local**, **Guild**, **Party/Raid**, **Whispers** (all whispers together), **Channels** and **Log** tabs can be turned on in the options. Filter tabs with no messages stay hidden until the first one arrives.
-- **Unread counters** on each tab. New whispers also highlight their tab. Scrolling the General tab or sending a message clears the counters.
+- **Unread counters** on each tab. New whispers also highlight their tab. Scrolling the General tab or sending a message clears the counters, except on whisper conversation tabs, which clear only when opened.
 - **Create your own filters:** right-click the tag of a bubble to create a tab with only that channel (for example only Trade). On a whisper, the filter is the **conversation with that person**, received and sent (Battle.net friends by BattleTag). Right-click a filter tab to remove it. Left-click a tag to start typing on that channel (`/p`, `/g`, `/1`...).
 
 ### Window
@@ -95,6 +95,13 @@ Found a bug or have a suggestion? Tell us on Discord. For chat issues, `/mc debu
 
 **Discord:** https://discord.gg/swbUGj2XZs
 
+```
+
+## Changelog da versão 1.0.1
+
+```markdown
+- Fixed: whispers sent or received during combat in instances now show in the conversation's filter tab once combat ends (Battle.net whispers included).
+- Whisper conversation tabs keep their unread counter when you send a message or scroll the General tab; it clears when you open the conversation.
 ```
 
 ## Changelog da versão 1.0.0

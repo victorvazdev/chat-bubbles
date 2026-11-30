@@ -111,6 +111,59 @@ describe("Valores secretos: recuperação e caminho completo", function()
             assert.are.equal(ns.Recovery.CAP, r:Pending())
         end)
 
+        it("sussurro recuperado entra no filtro da conversa, na ordem", function()
+            local TabState = ns.TabState
+            local store = ns.MessageStore.New({ activeTab = "GERAL" })
+            local spec = { key = "WH:kael", chatType = "WHISPER", person = "kael" }
+            store:AddView(spec.key, TabState.Predicate(spec))
+            local before = WowEnv.args({ text = "oi", sender = "Kael", lineID = 1 })
+            store:Add(ns.Message.FromEvent("CHAT_MSG_WHISPER", before, "oi", 1, 1, 1, 90, ctx))
+            local sent = store:Add(secretMsg("CHAT_MSG_WHISPER_INFORM", 2))
+            local got = store:Add(secretMsg("CHAT_MSG_WHISPER", 3))
+            local after = WowEnv.args({ text = "e aí", sender = "Kael", lineID = 4 })
+            store:Add(ns.Message.FromEvent("CHAT_MSG_WHISPER", after, "e aí", 1, 1, 1, 110, ctx))
+            assert.are.equal(2, store:Count(spec.key))
+
+            local lines = { [2] = { "vou", "Kael", nil }, [3] = { "beleza", "Kael", "Player-1-K" } }
+            local r = ns.Recovery.New(api(lines), ctx)
+            r:Track(sent); r:Track(got)
+            local n, list = r:Tick(false)
+            assert.are.equal(2, n)
+            for _, m in ipairs(list) do store:Reindex(m) end
+            assert.are.equal(4, store:Count(spec.key))
+            assert.are.equal("vou", store:Get(spec.key, 2).text)
+            assert.are.equal("beleza", store:Get(spec.key, 3).text)
+            -- de novo não duplica
+            assert.are.equal(0, store:Reindex(got))
+            assert.are.equal(4, store:Count(spec.key))
+        end)
+
+        it("sussurro Battle.net recuperado guarda o amigo (ID legível ou pelo nome)", function()
+            local a = WowEnv.args({ lineID = 8, bnSenderID = 42 })
+            a[1] = WowEnv.secret("t"); a[2] = WowEnv.secret("n")
+            local m = ns.Message.FromEvent("CHAT_MSG_BN_WHISPER", a, WowEnv.secret("f"), 1, 1, 1, 100, ctx)
+            assert.are.equal(42, m.bnSenderID)
+
+            local b = WowEnv.args({ lineID = 9 })
+            b[1] = WowEnv.secret("t"); b[2] = WowEnv.secret("n")
+            local m2 = ns.Message.FromEvent("CHAT_MSG_BN_WHISPER_INFORM", b, WowEnv.secret("f"), 1, 1, 1, 100, ctx)
+            assert.is_nil(m2.bnSenderID)
+            local bctx = { playerName = "Victor Vaz", bnIDFor = function(name)
+                return name == "|Kq7|k" and 7 or nil
+            end }
+            assert.is_true(ns.Message.Upgrade(m2, "oi", "|Kq7|k", nil, bctx))
+            assert.are.equal(7, m2.bnSenderID)
+            assert.is_true(m2.isSelf)
+
+            local store = ns.MessageStore.New({ activeTab = "GERAL" })
+            local spec = { key = "BN:ana#1", chatType = "BN_WHISPER", person = "ana#1" }
+            store:AddView(spec.key, ns.TabState.Predicate(spec, function(id)
+                return id == 7 and "Ana#1" or nil
+            end))
+            store:Add(m2)
+            assert.are.equal(1, store:Count(spec.key))
+        end)
+
         it("erro na API não derruba", function()
             local r = ns.Recovery.New({ GetChatLineText = function() error("x") end }, ctx)
             r:Track(secretMsg("CHAT_MSG_PARTY", 1))

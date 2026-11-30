@@ -40,7 +40,7 @@ cd MessengerChat && eval "$(luarocks path --local)" && ~/.luarocks/bin/busted te
 
 ## Arquitetura (visão geral)
 
-Ordem de carga e de eventos importa: veja `MessengerChat.toc`. Ciclo de vida em `Core/Init.lua`: `ADDON_LOADED` → `Config.ApplyDefaults` → `Config.Migrate` → `Config.Sanitize` → `ns.Fire("DB_READY", db)`; `PLAYER_LOGIN` → `ns.Fire("ENABLE")`. Módulos se comunicam por `ns.On/ns.Fire` (`MESSAGE_ADDED`, `MESSAGES_TRIMMED`, `MESSAGES_UPDATED`, `THEME_CHANGED`, `NATIVE_TOGGLED`, `FRAME_RESIZED`), cada listener em `pcall`.
+Ordem de carga e de eventos importa: veja `MessengerChat.toc`. Ciclo de vida em `Core/Init.lua`: `ADDON_LOADED` → `Config.ApplyDefaults` → `Config.Migrate` → `Config.Sanitize` → `ns.Fire("DB_READY", db)`; `PLAYER_LOGIN` → `ns.Fire("ENABLE")`. Módulos se comunicam por `ns.On/ns.Fire` (`MESSAGE_ADDED`, `MESSAGES_TRIMMED`, `MESSAGES_UPDATED`, `MESSAGE_RECOVERED`, `THEME_CHANGED`, `NATIVE_TOGGLED`, `FRAME_RESIZED`), cada listener em `pcall`.
 
 **Híbrido:** o chat nativo continua vivo (fonte dos dados), mas invisível — `UI/NativeChat.lua` reparenta os frames para um "hider". Nosso frame (`UI/MainFrame.lua`) ocupa o lugar; outros módulos **emprestam frames originais da Blizzard** e os devolvem ao estado original no `/mc native` (`NATIVE_TOGGLED`):
 - `UI/EditBox.lua`: `ChatFrame1EditBox` no rodapé (comandos protegidos continuam funcionando).

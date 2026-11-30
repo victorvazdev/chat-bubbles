@@ -23,7 +23,7 @@
 - **One tab per whisper conversation:** the first whisper with someone, received or sent, opens a tab with only that conversation (Battle.net friends included), highlighted while it has unread messages. Sending a whisper takes you to its tab. It can be turned off in the options.
 - **Whisper sound from other conversations:** the game stays silent for 5 minutes after a whisper; Messenger Chat still plays the whisper sound when someone else whispers you during a conversation. It can be turned off.
 - **Local**, **Guild**, **Party/Raid**, **Whispers** (all whispers together), **Channels** and **Log** tabs can be turned on in the options. Filter tabs with no messages stay hidden until the first one arrives.
-- **Unread counters** on each tab. New whispers also highlight their tab. Scrolling the General tab or sending a message clears the counters.
+- **Unread counters** on each tab. New whispers also highlight their tab. Scrolling the General tab or sending a message clears the counters, except on whisper conversation tabs, which clear only when opened.
 - **Create your own filters:** right-click the tag of a bubble to create a tab with only that channel (for example only Trade). On a whisper, the filter is the **conversation with that person**, received and sent (Battle.net friends by BattleTag). By default, messages of a created filter show only in its tab and come back to General when the filter is removed. Right-click a filter tab to remove it.
 - **Type where you are reading:** left-click a tag to start typing on that channel (`/p`, `/g`, `/1`...), and opening the input box on a filter tab already targets that channel or conversation. A target you pick yourself (Whisper in the friends list, a reply) is always kept.
 

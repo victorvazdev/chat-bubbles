@@ -105,6 +105,35 @@ function MessageStore:RemoveView(key)
     if self.activeTab == key then self.activeTab = ALL end
 end
 
+-- Puts an existing message into the views that accept it now (a protected
+-- message recovered after combat: its sender was unknown when it arrived).
+-- Keeps each index in id order and counts it as unread. Returns how many
+-- views received it.
+function MessageStore:Reindex(msg)
+    local id = msg and msg.id
+    if not id or self.items[id] ~= msg then return 0 end
+    local added = 0
+    for key, accepts in pairs(self.views) do
+        local index = self.tabs[key]
+        local ok, yes = pcall(accepts, msg)
+        if index and ok and yes then
+            -- position: after the last id smaller than this one
+            local pos = index.tail + 1
+            while pos > index.head and index.ids[pos - 1] >= id do pos = pos - 1 end
+            if index.ids[pos] ~= id then
+                for i = index.tail, pos, -1 do index.ids[i + 1] = index.ids[i] end
+                index.ids[pos] = id
+                index.tail = index.tail + 1
+                if key ~= self.activeTab and not msg.isSelf and not msg.noUnread then
+                    self.unread[key] = self.unread[key] + 1
+                end
+                added = added + 1
+            end
+        end
+    end
+    return added
+end
+
 -- Is the message in any view (user-created filter)?
 function MessageStore:InAnyView(msg)
     for _, accepts in pairs(self.views) do
@@ -185,8 +214,11 @@ function MessageStore:SetActiveTab(tab)
 end
 
 -- Clears unread on every tab (scrolled General or sent a message).
-function MessageStore:ClearUnread()
-    for tab in pairs(self.unread) do self.unread[tab] = 0 end
+-- keep(tab): optional; tabs it returns true for keep their counter.
+function MessageStore:ClearUnread(keep)
+    for tab in pairs(self.unread) do
+        if not (keep and keep(tab)) then self.unread[tab] = 0 end
+    end
 end
 
 function MessageStore:Unread(tab)

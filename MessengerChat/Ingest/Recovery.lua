@@ -56,10 +56,10 @@ function Recovery:TryOne(msg)
     return false, restricted
 end
 
--- One round. Returns how many messages were recovered.
+-- One round. Returns how many messages were recovered and the list of them.
 function Recovery:Tick(inCombat)
-    if inCombat or #self.queue == 0 then return 0 end
-    local keep, upgraded = {}, 0
+    if inCombat or #self.queue == 0 then return 0, {} end
+    local keep, upgraded, list = {}, 0, {}
     for _, entry in ipairs(self.queue) do
         if not entry.msg.secret then
             -- already resolved another way
@@ -67,6 +67,7 @@ function Recovery:Tick(inCombat)
             local ok, restricted = self:TryOne(entry.msg)
             if ok then
                 upgraded = upgraded + 1
+                list[#list + 1] = entry.msg
             else
                 if not restricted then entry.tries = entry.tries + 1 end
                 if entry.tries < Recovery.MAX_TRIES then keep[#keep + 1] = entry end
@@ -74,7 +75,7 @@ function Recovery:Tick(inCombat)
         end
     end
     self.queue = keep
-    return upgraded
+    return upgraded, list
 end
 
 ------------------------------------------------------------------------
@@ -89,9 +90,15 @@ if ns.On then
     end
 
     local function tick()
-        local n = recovery:Tick(Compat.InCombat())
+        local n, list = recovery:Tick(Compat.InCombat())
         if n > 0 then
             if ns.Debug then ns.Debug(("recuperadas %d mensagens protegidas"):format(n)) end
+            -- Now that the sender is known, the message enters the created
+            -- filters (and opens its whisper conversation tab).
+            for _, msg in ipairs(list) do
+                if ns.store then ns.store:Reindex(msg) end
+                ns.Fire("MESSAGE_RECOVERED", msg)
+            end
             ns.Fire("MESSAGES_UPDATED")
         end
         if recovery:Pending() == 0 then stop() end
@@ -100,9 +107,11 @@ if ns.On then
     ns.On("ENABLE", function()
         local api = _G.C_ChatInfo
         if type(api) ~= "table" or type(api.GetChatLineText) ~= "function" then return end
+        local bnID = _G.BNet_GetBNetIDAccount
         recovery = Recovery.New(api, {
             playerGUID = Compat.Readable(UnitGUID("player"), nil),
             playerName = Compat.Readable(UnitName("player"), nil),
+            bnIDFor = type(bnID) == "function" and bnID or nil,
         })
         ns.recovery = recovery
     end)
