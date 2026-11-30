@@ -50,6 +50,7 @@ Then just `/reload` in game. If the `.toc` changed or there is a new file, close
 | Side bar | on | |
 | Minimap button | on | Click opens the options, right-click hides it, drag moves it around the minimap |
 | Smooth new messages | on | New messages fade in and the list scrolls to them with an animation |
+| Whisper sound from other conversations | on | Plays the whisper sound when someone else whispers during a conversation (the game stays silent for 5 min after a whisper) |
 | Tabs (Options > Tabs) | Combat Log on; Local, Guild, Party/Raid, Whispers, Channels and Log off | |
 | A new whisper opens a tab for the conversation | on | |
 | Messages of a created filter show only in its tab (hidden from General; they come back when the filter is removed) | on | |

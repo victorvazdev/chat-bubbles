@@ -53,6 +53,7 @@ ns.LocaleStrings.itIT = {
     OPT_sideBar = "Barra laterale (Social, canali, menu chat)",
     OPT_minimapButton = "Pulsante della minimappa", MINIMAP_CLICK = "Clic: apri le opzioni", MINIMAP_DRAG = "Trascina: sposta attorno alla minimappa",
     OPT_smoothMessages = "Nuovi messaggi graduali",
+    OPT_whisperSound = "Suono di sussurro da altre conversazioni (anche entro 5 min dall'ultimo)",
     MINIMAP_RIGHT = "Clic destro: nascondi questo pulsante", MINIMAP_HIDDEN = "Pulsante della minimappa nascosto. Riattivalo in /cb config (Aspetto > Pulsante della minimappa).",
     OPT_bgAlpha = "Opacità dello sfondo", OPT_bubbleWidth = "Larghezza massima fumetto",
     OPT_fadeWhenIdle = "Sfuma quando inattivo", OPT_fadeAlpha = "Opacità sfumata",

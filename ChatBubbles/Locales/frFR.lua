@@ -53,6 +53,7 @@ ns.LocaleStrings.frFR = {
     OPT_sideBar = "Barre latérale (Social, canaux, menu de discussion)",
     OPT_minimapButton = "Bouton de la minicarte", MINIMAP_CLICK = "Clic : ouvrir les options", MINIMAP_DRAG = "Glisser : déplacer autour de la minicarte",
     OPT_smoothMessages = "Nouveaux messages en douceur",
+    OPT_whisperSound = "Son de chuchotement des autres conversations (même moins de 5 min après le dernier)",
     MINIMAP_RIGHT = "Clic droit : masquer ce bouton", MINIMAP_HIDDEN = "Bouton de la minicarte masqué. Réactivez-le dans /cb config (Apparence > Bouton de la minicarte).",
     OPT_bgAlpha = "Opacité du fond", OPT_bubbleWidth = "Largeur max. des bulles",
     OPT_fadeWhenIdle = "Estomper en cas d'inactivité", OPT_fadeAlpha = "Opacité estompée",

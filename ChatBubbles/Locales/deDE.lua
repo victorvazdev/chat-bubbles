@@ -53,6 +53,7 @@ ns.LocaleStrings.deDE = {
     OPT_sideBar = "Seitenleiste (Kontakte, Kanäle, Chatmenü)",
     OPT_minimapButton = "Minikartenknopf", MINIMAP_CLICK = "Klick: Optionen öffnen", MINIMAP_DRAG = "Ziehen: um die Minikarte bewegen",
     OPT_smoothMessages = "Neue Nachrichten sanft einblenden",
+    OPT_whisperSound = "Flüsterton für andere Gespräche (auch innerhalb von 5 Min. nach dem letzten)",
     MINIMAP_RIGHT = "Rechtsklick: diesen Knopf ausblenden", MINIMAP_HIDDEN = "Minikartenknopf ausgeblendet. Wieder aktivieren unter /cb config (Aussehen > Minikartenknopf).",
     OPT_bgAlpha = "Hintergrund-Deckkraft", OPT_bubbleWidth = "Maximale Blasenbreite",
     OPT_fadeWhenIdle = "Bei Inaktivität ausblenden", OPT_fadeAlpha = "Deckkraft ausgeblendet",

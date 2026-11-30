@@ -38,6 +38,7 @@ Config.defaults = {
     -- { key, chatType, channel? }
     customTabs = {},
     autoWhisperTabs = true,   -- a new whisper creates a tab for that conversation
+    whisperSound = true,      -- whisper sound for other conversations, even in the game's 5-minute silence
     exclusiveFilters = true,  -- messages of a created filter show only in its tab
     sideBar = true,           -- side bar with Social, Channels/voice and the chat menu
     minimap = { show = true, angle = 225 },   -- minimap button (angle in degrees)
@@ -158,6 +159,7 @@ Config.OPTIONS = {
     { key = "tab_GRUPO", path = { "tabsEnabled", "GRUPO" }, kind = "check", apply = "tabs" },
     { key = "tab_SUSSURROS", path = { "tabsEnabled", "SUSSURROS" }, kind = "check", apply = "tabs" },
     { key = "autoWhisperTabs", path = { "autoWhisperTabs" }, kind = "check", apply = "none" },
+    { key = "whisperSound", path = { "whisperSound" }, kind = "check", apply = "none" },
     { key = "exclusiveFilters", path = { "exclusiveFilters" }, kind = "check", apply = "list" },
     { key = "tab_CANAIS", path = { "tabsEnabled", "CANAIS" }, kind = "check", apply = "tabs" },
     { key = "tab_LOG", path = { "tabsEnabled", "LOG" }, kind = "check", apply = "tabs" },

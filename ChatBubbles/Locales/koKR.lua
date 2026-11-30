@@ -53,6 +53,7 @@ ns.LocaleStrings.koKR = {
     OPT_sideBar = "측면 바 (친구, 채널, 대화 메뉴)",
     OPT_minimapButton = "미니맵 버튼", MINIMAP_CLICK = "클릭: 설정 열기", MINIMAP_DRAG = "드래그: 미니맵 주위로 이동",
     OPT_smoothMessages = "새 메시지 부드럽게 표시",
+    OPT_whisperSound = "다른 대화의 귓속말 알림음 (마지막 알림 후 5분 이내에도)",
     MINIMAP_RIGHT = "오른쪽 클릭: 이 버튼 숨기기", MINIMAP_HIDDEN = "미니맵 버튼을 숨겼습니다. /cb config (모양 > 미니맵 버튼)에서 다시 켤 수 있습니다.",
    
     OPT_bgAlpha = "배경 불투명도", OPT_bubbleWidth = "말풍선 최대 너비",

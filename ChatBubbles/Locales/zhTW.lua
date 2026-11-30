@@ -53,6 +53,7 @@ ns.LocaleStrings.zhTW = {
     OPT_sideBar = "側邊欄（好友、頻道、聊天選單）",
     OPT_minimapButton = "小地圖按鈕", MINIMAP_CLICK = "點擊：開啟設定", MINIMAP_DRAG = "拖曳：沿小地圖移動",
     OPT_smoothMessages = "新訊息平滑出現",
+    OPT_whisperSound = "其他對話的密語提示音（即使距上次不到5分鐘）",
     MINIMAP_RIGHT = "右鍵：隱藏此按鈕", MINIMAP_HIDDEN = "小地圖按鈕已隱藏。可在 /cb config（外觀 > 小地圖按鈕）中重新開啟。",
    
     OPT_bgAlpha = "背景不透明度", OPT_bubbleWidth = "泡泡最大寬度",

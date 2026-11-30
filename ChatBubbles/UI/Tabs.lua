@@ -294,6 +294,32 @@ end
 -- creates that person's tab (autoWhisperTabs option). The message that opened
 -- the conversation goes into the tab and, if received, counts as unread.
 -- A whisper I send also takes me to that conversation's tab, if it exists.
+-- Whisper sound. Blizzard plays SOUNDKIT.TELL_MESSAGE only when no whisper
+-- arrived in the last CHAT_TELL_ALERT_TIME (5 min, ChatFrame.tellTimer), so a
+-- second person whispering during a conversation was silent. We play it
+-- when Blizzard will not, the whisper is from a conversation other than the
+-- open tab, and that conversation has not sounded in the same window.
+-- Runs from AddMessage, before Blizzard updates tellTimer.
+local lastWhisperSound = {}
+
+local function whisperSound(msg, spec)
+    if not ns.db.whisperSound then return end
+    if msg.test or msg.restored or msg.isOutgoing or msg.isSelf then return end
+    if msg.chatType ~= "WHISPER" and msg.chatType ~= "BN_WHISPER" then return end
+    local now = GetTime()
+    local window = tonumber(_G.CHAT_TELL_ALERT_TIME) or 300
+    local key = (spec and spec.key) or "?"
+    local frame = _G.ChatFrame1
+    local timer = frame and frame.tellTimer
+    local blizzardPlays = type(timer) ~= "number" or now > timer
+    local last = lastWhisperSound[key]
+    lastWhisperSound[key] = now
+    if blizzardPlays or ns.store.activeTab == key then return end
+    if last and now - last <= window then return end
+    local kit = _G.SOUNDKIT and _G.SOUNDKIT.TELL_MESSAGE
+    if kit and type(PlaySound) == "function" then pcall(PlaySound, kit) end
+end
+
 local function autoWhisperTab(msg)
     if msg.test or msg.restored or msg.secret then return end
     local spec = Tabs.FilterFor(msg)
@@ -382,6 +408,8 @@ ns.On("MESSAGE_ADDED", function(msg)
     if msg.isSelf and not msg.test and not msg.restored then
         ns.store:ClearUnread()
     end
+    local okSound, errSound = pcall(whisperSound, msg, (not msg.secret) and Tabs.FilterFor(msg) or nil)
+    if not okSound then ns.ReportError(errSound) end
     local ok, err = pcall(autoWhisperTab, msg)
     if not ok then ns.ReportError(err) end
     Tabs.Refresh()
