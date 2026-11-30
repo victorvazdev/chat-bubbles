@@ -160,6 +160,39 @@ end
 
 local hooksInstalled = false
 local presetting = false   -- the box is being opened on a filter's channel
+-- Set when Blizzard (or another addon) opens the box on a chosen target:
+-- Whisper in the friends list, reply, /w from a link... The filter preset
+-- must not override that choice.
+local explicitTarget = false
+
+local EXPLICIT_OPENERS = {
+    { "ChatFrameUtil", "SendTell" }, { "ChatFrameUtil", "SendBNetTell" },
+    { "ChatFrameUtil", "ReplyTell" }, { "ChatFrameUtil", "ReplyTell2" },
+    { nil, "ChatFrame_SendTell" }, { nil, "ChatFrame_SendBNetTell" },
+    { nil, "ChatFrame_ReplyTell" }, { nil, "ChatFrame_ReplyTell2" },
+}
+
+local function markExplicit() explicitTarget = true end
+
+-- Opening with text (e.g. "/w Name ") is also a chosen target.
+local function markExplicitOpen(text)
+    if type(text) == "string" and text ~= "" then explicitTarget = true end
+end
+
+local function hookOpeners()
+    for _, ref in ipairs(EXPLICIT_OPENERS) do
+        local owner = ref[1] and _G[ref[1]] or _G
+        if type(owner) == "table" and type(owner[ref[2]]) == "function" then
+            hooksecurefunc(owner, ref[2], markExplicit)
+        end
+    end
+    if type(_G.ChatFrameUtil) == "table" and type(_G.ChatFrameUtil.OpenChat) == "function" then
+        hooksecurefunc(_G.ChatFrameUtil, "OpenChat", markExplicitOpen)
+    end
+    if type(_G.ChatFrame_OpenChat) == "function" then
+        hooksecurefunc("ChatFrame_OpenChat", markExplicitOpen)
+    end
+end
 local function installHooks()
     if hooksInstalled then return end
     hooksInstalled = true
@@ -186,9 +219,16 @@ local function installHooks()
     editBox:HookScript("OnEditFocusGained", paintFocus)
     -- In a created filter tab, an empty box opens on that filter's
     -- conversation or channel (on the next frame, after Blizzard's own setup).
+    pcall(hookOpeners)
     editBox:HookScript("OnEditFocusGained", function(box)
+        -- the opener's post-hook runs after this, before the timer below
+        explicitTarget = false
         if not attached or presetting then return end
         C_Timer.After(0, function()
+            if explicitTarget then
+                explicitTarget = false
+                return
+            end
             if presetting or not box:HasFocus() or box:GetText() ~= "" then return end
             local tab = ns.store and ns.store.activeTab
             local slash = ns.TabState.ReplySlash(ns.store, tab)
