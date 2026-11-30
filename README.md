@@ -272,6 +272,10 @@ For the addon page (CurseForge, Wago), with `/cb test` in a city:
 7. **Options** in Options > AddOns > Chat Bubbles (`/cb config`): a main page (theme, appearance, chat buttons) and the Tabs and Behavior (fade, history) subpages, all with Blizzard's own controls.
 8. **Input box** in use, with the channel prefix ("Guild:").
 
+## License
+
+Chat Bubbles is released under the [MIT License](LICENSE): you may use, modify and redistribute it, keeping the copyright notice. A copy of the license ships inside the addon folder (`ChatBubbles/LICENSE`). The Lato font keeps its own license (see below).
+
 ## Credits
 
 The **Lato** font (`Media/Fonts/Lato-Regular.ttf`), © 2010 Łukasz Dziedzic, is distributed with the addon under the SIL Open Font License 1.1; the license text is in `Media/Fonts/OFL.txt` and the notice in `THIRD_PARTY_NOTICES`. It covers the Latin alphabet (including accents); text in other alphabets uses the game's own fonts.

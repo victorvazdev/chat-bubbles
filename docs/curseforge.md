@@ -82,6 +82,9 @@ Settings > AddOns > Chat Bubbles (or `/cb config`): theme, font size, background
 - The addon never accesses the internet and sends nothing to other players.
 - History between sessions is saved locally, as plain text, in the addon's SavedVariables. Turn it off in the options if you don't want chat saved to disk.
 
+## License
+Open source under the **MIT License**: free to use, modify and share, keeping the copyright notice. The license file ships with the addon.
+
 ## Credits
 - Font **Lato** by Łukasz Dziedzic, under the SIL Open Font License 1.1 (license included with the addon).
 

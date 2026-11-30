@@ -71,4 +71,5 @@ Ordem de carga e de eventos importa: veja `ChatBubbles.toc`. Ciclo de vida em `C
 ## Outros
 
 - `Media/` é gerado por `tools/make_media.py` (inclui `Logo.png`); prévias de tema em `Media/Themes/` são prints do usuário. Lato (OFL) em `Media/Fonts/` com aviso em `THIRD_PARTY_NOTICES`.
+- Licença MIT: `LICENSE` na raiz e uma cópia idêntica em `ChatBubbles/LICENSE` (vai no .zip); mantenha as duas iguais.
 - Repositório git em https://github.com/victorvazdev/chat-bubbles (branch `main`). Ideias de WhisperMessenger e EllesmereUI foram usadas sem copiar código (sem créditos no README nem na página do CurseForge, por escolha do usuário); se um dia copiar código MIT, registre em `THIRD_PARTY_NOTICES`.
