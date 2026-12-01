@@ -47,7 +47,7 @@ ns.LocaleStrings.zhCN = {
     OPTIONS_TITLE = "Messenger Chat - 设置",
     OPTIONS_OPEN = "打开设置",
     OPTIONS_DESC = "即时通讯风格的聊天框。也可用 /mc config 打开。",
-    SECTION_LOOK = "外观", SECTION_FADE = "闲置", SECTION_HISTORY = "历史记录", SECTION_CHAT = "聊天", SECTION_TAB_BAR = "标签栏", PAGE_BEHAVIOR = "行为", SECTION_FILTERS = "已创建的过滤器", OPT_exclusiveTabs = "已启用标签（公会、队伍/团队……）的消息只在其中显示（不在综合中显示）", OPT_exclusiveFilters = "已创建过滤器的消息只在其标签中显示（不在综合中显示）",
+    SECTION_LOOK = "外观", SECTION_FADE = "闲置", SECTION_HISTORY = "历史记录", SECTION_CHAT = "聊天", SECTION_TAB_BAR = "标签栏", PAGE_BEHAVIOR = "行为", SECTION_FILTERS = "已创建的过滤器", OPT_returnToGeneral = "闲置时返回综合", OPT_returnDelay = "返回前等待", OPT_exclusiveTabs = "已启用标签（公会、队伍/团队……）的消息只在其中显示（不在综合中显示）", OPT_exclusiveFilters = "已创建过滤器的消息只在其标签中显示（不在综合中显示）",
     OPT_fontSize = "字体大小", OPT_theme = "主题",
     THEME_MESSENGERCHAT = "现代", THEME_MINIMAL = "Minimal",
     OPT_sideBar = "侧边栏（好友、频道、聊天菜单）",

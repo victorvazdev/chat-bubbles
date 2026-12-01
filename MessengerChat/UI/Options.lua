@@ -256,7 +256,8 @@ local SECTIONS = {
     { title = "SECTION_LOOK", keys = { "theme", "fontSize", "bgAlpha", "bubbleWidth", "sideBar", "minimapButton", "smoothMessages" } },
     { title = "SECTION_TABS", keys = { "tab_COMBATE", "tab_LOCAL", "tab_GUILDA", "tab_GRUPO",
         "tab_SUSSURROS", "autoWhisperTabs", "whisperSound", "tab_CANAIS", "tab_LOG", "exclusiveTabs", "exclusiveFilters" } },
-    { title = "SECTION_FADE", keys = { "fadeWhenIdle", "fadeAlpha", "fadeDelay" } },
+    { title = "SECTION_FADE", keys = { "fadeWhenIdle", "fadeAlpha", "fadeDelay",
+        "returnToGeneral", "returnDelay" } },
     { title = "SECTION_HISTORY", keys = { "historyLimit", "persistHistory", "persistCount" } },
 }
 
@@ -577,6 +578,8 @@ local function createNativePages()
     local fade = addOption(behavior, "fadeWhenIdle")
     addOption(behavior, "fadeAlpha", fade, "fadeWhenIdle")
     addOption(behavior, "fadeDelay", fade, "fadeWhenIdle")
+    local back = addOption(behavior, "returnToGeneral")
+    addOption(behavior, "returnDelay", back, "returnToGeneral")
     header(behavior, L.SECTION_HISTORY)
     addOption(behavior, "historyLimit")
     local persist = addOption(behavior, "persistHistory")

@@ -47,6 +47,8 @@ Config.defaults = {
     fadeWhenIdle = false,
     fadeAlpha = 0.35,
     fadeDelay = 15,           -- seconds without interaction
+    returnToGeneral = false,  -- go back to General after `returnDelay` minutes without interaction
+    returnDelay = 5,          -- minutes
     appearance = {
         bgAlpha = 0.25,       -- same default transparency as Blizzard's chat
         fontSize = 15,
@@ -159,6 +161,9 @@ Config.OPTIONS = {
       min = 0.1, max = 0.8, step = 0.05, apply = "fade", percent = true },
     { key = "fadeDelay", path = { "fadeDelay" }, kind = "slider",
       min = 5, max = 60, step = 5, apply = "fade", suffix = "s" },
+    { key = "returnToGeneral", path = { "returnToGeneral" }, kind = "check", apply = "fade" },
+    { key = "returnDelay", path = { "returnDelay" }, kind = "slider",
+      min = 1, max = 30, step = 1, apply = "fade", suffix = " min" },
     { key = "tab_COMBATE", path = { "tabsEnabled", "COMBATE" }, kind = "check", apply = "tabs" },
     { key = "tab_LOCAL", path = { "tabsEnabled", "LOCAL" }, kind = "check", apply = "tabs" },
     { key = "tab_GUILDA", path = { "tabsEnabled", "GUILDA" }, kind = "check", apply = "tabs" },

@@ -213,14 +213,6 @@ function MessageStore:SetActiveTab(tab)
     if self.unread[tab] then self.unread[tab] = 0 end
 end
 
--- Clears unread on every tab (scrolled General or sent a message).
--- keep(tab): optional; tabs it returns true for keep their counter.
-function MessageStore:ClearUnread(keep)
-    for tab in pairs(self.unread) do
-        if not (keep and keep(tab)) then self.unread[tab] = 0 end
-    end
-end
-
 function MessageStore:Unread(tab)
     if tab == ALL or tab == self.activeTab then return 0 end
     return self.unread[tab] or 0

@@ -280,17 +280,6 @@ local function create(body)
     if scrollBox.SetInterpolateScroll then pcall(scrollBox.SetInterpolateScroll, scrollBox, true) end
     if scrollBar.SetInterpolateScroll then pcall(scrollBar.SetInterpolateScroll, scrollBar, true) end
 
-    -- Scrolling the General tab = read everything: clears the tab counters.
-    local function touched()
-        if currentTab == "GERAL" and ns.Tabs.ClearUnread then ns.Tabs.ClearUnread() end
-    end
-    scrollBox:HookScript("OnMouseWheel", touched)
-    local track = scrollBar.Track
-    local thumb = track and (track.Thumb or (track.GetThumb and track:GetThumb()))
-    for _, f in ipairs({ scrollBar, track, thumb }) do
-        if f and f.HookScript then pcall(f.HookScript, f, "OnMouseDown", touched) end
-    end
-
     -- Width changed: heights change; rebuilds the list (debounced).
     lastWidth = scrollBox:GetWidth() or 0
     scrollBox:HookScript("OnSizeChanged", function(_, w)

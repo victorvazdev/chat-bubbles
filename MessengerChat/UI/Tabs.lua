@@ -393,22 +393,10 @@ ns.On("DB_READY", function(db)
     end
 end)
 
--- Clears the counters of every tab: called when scrolling the General tab (see
--- MessageList) and when I send a message. Whisper conversation tabs keep
--- theirs: they clear only when the conversation is opened.
-function Tabs.ClearUnread()
-    if not header then return end
-    ns.store:ClearUnread(TabState.IsConversation)
-    Tabs.Refresh()
-end
-
 ns.On("MESSAGE_ADDED", function(msg)
     if not header then return end
-    -- My message (goes out through the chat and comes back as an event): I read the rest.
-    -- The /mc test ones do not count, so the sample shows the counters.
-    if msg.isSelf and not msg.test and not msg.restored then
-        ns.store:ClearUnread(TabState.IsConversation)
-    end
+    -- Unread counters clear only when their tab is opened (SetActiveTab),
+    -- never when sending a message or scrolling General.
     local okSound, errSound = pcall(whisperSound, msg, (not msg.secret) and Tabs.FilterFor(msg) or nil)
     if not okSound then ns.ReportError(errSound) end
     local ok, err = pcall(autoWhisperTab, msg)
