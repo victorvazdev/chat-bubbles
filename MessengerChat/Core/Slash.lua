@@ -39,8 +39,13 @@ commands.stats = function()
         tostring(last), type(list) == "table" and #list or "?"))
 end
 
-commands.test = function()
-    ns.Print(L.TEST_DONE:format(ns.TestMessages.Inject()))
+-- /mc test: one message at a time (to film); /mc test fast: all at once.
+commands.test = function(arg)
+    if arg == "fast" or arg == "rapido" then
+        ns.Print(L.TEST_DONE:format(ns.TestMessages.Inject(false)))
+    else
+        ns.TestMessages.Inject(true)
+    end
 end
 
 commands.config = function()
@@ -68,7 +73,7 @@ local key = string.upper(ns.PREFIX)
 _G["SLASH_" .. key .. "1"] = "/mc"
 _G["SLASH_" .. key .. "2"] = "/messengerchat"
 SlashCmdList[key] = function(msg)
-    local cmd = string.lower(string.match(msg or "", "^%s*(%S*)") or "")
-    local fn = commands[cmd]
-    if fn then fn() else help() end
+    local cmd, arg = string.match(msg or "", "^%s*(%S*)%s*(%S*)")
+    local fn = commands[string.lower(cmd or "")]
+    if fn then fn(string.lower(arg or "")) else help() end
 end

@@ -206,7 +206,7 @@ describe("Valores secretos: recuperação e caminho completo", function()
             local self_, outgoing = false, false
             for _, m in ipairs(list) do
                 if m.isSelf and m.event == "CHAT_MSG_GUILD" then self_ = true end
-                if m.isSelf and m.target == "Sylvenna Luar" then outgoing = true end
+                if m.isSelf and m.target == "Sylvenna Moonbrook" then outgoing = true end
             end
             assert.is_true(self_); assert.is_true(outgoing)
             local store = ns.MessageStore.New()
@@ -215,6 +215,28 @@ describe("Valores secretos: recuperação e caminho completo", function()
             local grouped = false
             for _, it in ipairs(items) do if it.continued then grouped = true end end
             assert.is_true(grouped)
+        end)
+
+        it("conversas Battle.net caem nos filtros pela BattleTag, sem anúncio de legado", function()
+            local list = ns.TestMessages.Build(100000, ctx)
+            local store = ns.MessageStore.New({ activeTab = "GERAL" })
+            local keys = {}
+            for i, f in ipairs(ns.TestMessages.FRIENDS) do
+                local spec = ns.TabState.FilterFor({ chatType = "BN_WHISPER", bnTag = f.tag })
+                keys[i] = spec.key
+                store:AddView(spec.key, ns.TabState.Predicate(spec))
+            end
+            for _, m in ipairs(list) do
+                assert.are_not.equal("CHAT_MSG_GUILD_ACHIEVEMENT", m.event)
+                store:Add(m)
+            end
+            assert.are.equal(8, store:Count(keys[1]))
+            assert.are.equal(1, store:Count(keys[2]))
+            assert.are.equal(1, store:Unread(keys[2]))
+            local sent = store:Get(keys[1], 4)
+            assert.is_true(sent.isSelf)
+            assert.are.equal("Aurora", sent.target)
+            assert.is_true(#sent.text > 80)
         end)
 
         it("horários terminam antes de agora", function()

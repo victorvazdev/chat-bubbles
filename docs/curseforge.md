@@ -31,6 +31,8 @@ Replaces the chat window with messenger-style bubbles, class-colored names, filt
 
 > The interface follows the game language: English, Brazilian Portuguese, German, Spanish (Spain and Mexico), French, Italian, Korean, Russian and Chinese (Simplified and Traditional).
 
+![Messages arriving in Messenger Chat](https://media.forgecdn.net/attachments/2313/606/video-gif.gif)
+
 ## Features
 
 ### Messages
@@ -52,6 +54,10 @@ Replaces the chat window with messenger-style bubbles, class-colored names, filt
 - **Unread counters** on each tab. New whispers also highlight their tab. A counter clears only when its tab is opened.
 - **Create your own filters:** right-click the tag of a bubble to create a tab with only that channel (for example only Trade). On a whisper, the filter is the **conversation with that person**, received and sent (Battle.net friends by BattleTag). Right-click a filter tab to remove it. Left-click a tag to start typing on that channel (`/p`, `/g`, `/1`...).
 
+![Battle.net conversation tab, with a long message wrapped in the bubble and an unread counter on another conversation](https://media.forgecdn.net/attachments/2313/522/captura-de-tela-2026-12-01-ais-15-46-42-png.png)
+
+![Unread whisper opened in its own conversation tab](https://media.forgecdn.net/attachments/2313/524/captura-de-tela-2026-12-01-ais-15-47-30-png.png)
+
 ### Window
 - Movable and resizable, with the chat input box at the bottom. It is Blizzard's own box, so every command, macro and `/cast` keeps working.
 - **Side bar** with Blizzard's chat buttons: Social (friends and Quick Join, with the online count), channels and voice, and the chat menu (emotes, languages). It can be turned off.
@@ -71,7 +77,7 @@ Settings > AddOns > Messenger Chat (or `/mc config`): theme, font size, backgrou
 | `/mc config` | Opens the options |
 | `/mc native` | Switches between Messenger Chat and Blizzard's original chat |
 | `/mc reset` | Resets the window position and size |
-| `/mc test` | Adds sample messages to preview the look (they are not sent to anyone) |
+| `/mc test` | Adds sample messages one by one to preview the look (`/mc test fast`: all at once; they are not sent to anyone) |
 | `/mc version` | Shows the addon and client version |
 | `/mc stats` | Shows messages and unread counts per tab |
 | `/mc debug` | Logs how messages are received, for bug reports |
@@ -95,6 +101,14 @@ Found a bug or have a suggestion? Tell us on Discord. For chat issues, `/mc debu
 
 **Discord:** https://discord.gg/swbUGj2XZs
 
+```
+
+## Changelog da versão 1.1.1
+
+```markdown
+- `/mc test` now adds the sample messages one by one, with the real time, so you can watch (or record) them arriving; `/mc test fast` adds them all at once.
+- The sample now includes two Battle.net conversations: a long one with a wrapped message, and one with an unread whisper.
+- Sample messages are in English, and the legacy announcement line was removed (Forever does not announce legacies in chat).
 ```
 
 ## Changelog da versão 1.1.0

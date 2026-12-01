@@ -45,7 +45,7 @@
 | `/mc config` | Opens the options |
 | `/mc native` | Switches between Messenger Chat and Blizzard's original chat |
 | `/mc reset` | Resets the window position and size |
-| `/mc test` | Adds sample messages to preview the look (they are not sent to anyone) |
+| `/mc test` | Adds sample messages one by one to preview the look (`/mc test fast`: all at once; they are not sent to anyone) |
 | `/mc version` | Shows the addon and client version |
 | `/mc stats` | Shows messages and unread counts per tab |
 | `/mc debug` | Logs how messages are received, for bug reports |
