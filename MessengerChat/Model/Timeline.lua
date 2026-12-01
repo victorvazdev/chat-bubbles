@@ -73,12 +73,22 @@ function Timeline.Append(state, msg)
     return out
 end
 
--- Full list of a tab from the store. opts.exclusiveFilters: GERAL leaves out
--- the messages that are in some filter.
+-- Full list of a tab from the store. In GERAL:
+--   opts.exclusiveFilters: leaves out the messages that are in some created filter;
+--   opts.exclusiveTabs: set { [tab] = true } of fixed tabs (Guild, Party...)
+--     whose messages are left out.
 function Timeline.Build(store, tab, opts)
     local exclude
-    if tab == "GERAL" and opts and opts.exclusiveFilters and store.InAnyView then
-        exclude = function(msg) return store:InAnyView(msg) end
+    if tab == "GERAL" and opts then
+        local views = opts.exclusiveFilters and store.InAnyView
+        local fixed = type(opts.exclusiveTabs) == "table" and next(opts.exclusiveTabs) ~= nil
+            and opts.exclusiveTabs or nil
+        if views or fixed then
+            exclude = function(msg)
+                if fixed and msg.tab and fixed[msg.tab] then return true end
+                return views and store:InAnyView(msg) or false
+            end
+        end
     end
     local state = Timeline.New(tab, store.Filter and store:Filter(tab) or nil, exclude)
     local items = {}

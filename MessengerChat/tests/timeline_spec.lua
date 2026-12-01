@@ -129,6 +129,28 @@ describe("Timeline", function()
             store:Add(msg)
             assert.are.equal(0, #Timeline.Append(st, msg))
         end)
+
+        it("abas fixas ligadas: as mensagens delas saem da Geral", function()
+            local store = ns.MessageStore.New({ activeTab = "GERAL" })
+            store:Add(bubble("A", base, { event = "CHAT_MSG_CHANNEL", tab = "CANAIS", channelName = "Comércio" }))
+            store:Add(bubble("B", base + 1, { event = "CHAT_MSG_SAY", tab = "LOCAL" }))
+            store:Add(bubble("G", base + 2, { event = "CHAT_MSG_GUILD", tab = "GUILDA" }))
+            local db = { exclusiveTabs = true, tabsEnabled = { GUILDA = true, COMBATE = true } }
+            local fixed = ns.TabState.ExclusiveTabs(db)
+            assert.is_nil(fixed.COMBATE)
+            assert.are.equal("A,B", senders(Timeline.Build(store, "GERAL", { exclusiveTabs = fixed })))
+            assert.are.equal("G", senders(Timeline.Build(store, "GUILDA", { exclusiveTabs = fixed })))
+            local _, st = Timeline.Build(store, "GERAL", { exclusiveTabs = fixed })
+            local msg = store:Add(bubble("H", base + 3, { event = "CHAT_MSG_GUILD", tab = "GUILDA" }))
+            assert.are.equal(0, #Timeline.Append(st, msg))
+            -- opção desligada ou aba desligada: tudo na Geral
+            db.exclusiveTabs = false
+            assert.is_nil(next(ns.TabState.ExclusiveTabs(db)))
+            db.exclusiveTabs, db.tabsEnabled.GUILDA = true, false
+            assert.are.equal("A,B,G,H", senders(Timeline.Build(store, "GERAL",
+                { exclusiveTabs = ns.TabState.ExclusiveTabs(db) })))
+            assert.is_true(ns.Config.defaults.exclusiveTabs)
+        end)
     end)
     it("não repete a mensagem já incluída ao reconstruir a lista", function()
         local store = ns.MessageStore.New({ activeTab = "GERAL" })

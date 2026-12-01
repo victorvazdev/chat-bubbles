@@ -41,7 +41,11 @@ local APPLIERS = {
     end,
     sidebar = function() ns.SideBar.Apply() end,
     minimap = function() ns.MinimapButton.Apply() end,
-    tabs = function() ns.Tabs.Rebuild() end,
+    tabs = function()
+        ns.Tabs.Rebuild()
+        -- a fixed tab turned on/off moves its messages out of / back to General
+        if ns.db.exclusiveTabs then ns.MessageList.Rebuild() end
+    end,
     theme = function()
         ns.Themes.Apply()      -- also suggests the theme's opacity
         Options.Refresh()
@@ -251,7 +255,7 @@ end
 local SECTIONS = {
     { title = "SECTION_LOOK", keys = { "theme", "fontSize", "bgAlpha", "bubbleWidth", "sideBar", "minimapButton", "smoothMessages" } },
     { title = "SECTION_TABS", keys = { "tab_COMBATE", "tab_LOCAL", "tab_GUILDA", "tab_GRUPO",
-        "tab_SUSSURROS", "autoWhisperTabs", "whisperSound", "tab_CANAIS", "tab_LOG", "exclusiveFilters" } },
+        "tab_SUSSURROS", "autoWhisperTabs", "whisperSound", "tab_CANAIS", "tab_LOG", "exclusiveTabs", "exclusiveFilters" } },
     { title = "SECTION_FADE", keys = { "fadeWhenIdle", "fadeAlpha", "fadeDelay" } },
     { title = "SECTION_HISTORY", keys = { "historyLimit", "persistHistory", "persistCount" } },
 }
@@ -561,6 +565,7 @@ local function createNativePages()
     for _, key in ipairs({ "tab_LOCAL", "tab_GUILDA", "tab_GRUPO", "tab_SUSSURROS", "tab_CANAIS", "tab_LOG", "tab_COMBATE" }) do
         addOption(tabs, key)
     end
+    addOption(tabs, "exclusiveTabs")
     header(tabs, L.TAB_SUSSURROS)
     addOption(tabs, "autoWhisperTabs")
     addOption(tabs, "whisperSound")

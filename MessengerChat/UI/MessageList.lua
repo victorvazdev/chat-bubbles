@@ -178,7 +178,8 @@ function MessageList.Rebuild(keepEnd)
     if keepEnd == nil then keepEnd = isAtEnd() end
     local items
     items, state = Timeline.Build(ns.store, currentTab,
-        { exclusiveFilters = ns.db and ns.db.exclusiveFilters == true })
+        { exclusiveFilters = ns.db and ns.db.exclusiveFilters == true,
+          exclusiveTabs = ns.TabState.ExclusiveTabs(ns.db) })
     provider = CreateDataProvider(items)
     local retain = ScrollBoxConstants and ScrollBoxConstants.RetainScrollPosition
     scrollBox:SetDataProvider(provider, retain)

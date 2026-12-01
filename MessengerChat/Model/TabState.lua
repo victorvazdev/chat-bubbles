@@ -125,6 +125,18 @@ function TabState.Enabled(db, tab)
     return type(t) == "table" and t[tab] == true
 end
 
+-- Fixed filter tabs whose messages leave General (exclusiveTabs option):
+-- the enabled ones, except General and the Combat Log (not chat messages).
+-- Returns a set { [tab] = true }, empty with the option off.
+function TabState.ExclusiveTabs(db)
+    local out = {}
+    if not (db and db.exclusiveTabs) then return out end
+    for _, tab in ipairs(Config.TABS) do
+        if tab ~= "GERAL" and tab ~= "COMBATE" and TabState.Enabled(db, tab) then out[tab] = true end
+    end
+    return out
+end
+
 -- Tabs in bar order: General, Combat Log, enabled fixed filters
 -- and, last, the user-created filters.
 function TabState.List(db, store)

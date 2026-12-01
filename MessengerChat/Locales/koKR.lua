@@ -47,7 +47,7 @@ ns.LocaleStrings.koKR = {
     OPTIONS_TITLE = "Messenger Chat - 설정",
     OPTIONS_OPEN = "설정 열기",
     OPTIONS_DESC = "메신저 스타일 대화창. /mc config 로도 열 수 있습니다.",
-    SECTION_LOOK = "모양", SECTION_FADE = "비활성", SECTION_HISTORY = "기록 보관", SECTION_CHAT = "대화창", SECTION_TAB_BAR = "탭 표시줄", PAGE_BEHAVIOR = "동작", SECTION_FILTERS = "만든 필터", OPT_exclusiveFilters = "만든 필터의 메시지는 해당 탭에만 표시 (일반 탭에서 숨김)",
+    SECTION_LOOK = "모양", SECTION_FADE = "비활성", SECTION_HISTORY = "기록 보관", SECTION_CHAT = "대화창", SECTION_TAB_BAR = "탭 표시줄", PAGE_BEHAVIOR = "동작", SECTION_FILTERS = "만든 필터", OPT_exclusiveTabs = "켜진 탭(길드, 파티/공격대...)의 메시지는 해당 탭에만 표시 (일반 탭에서 숨김)", OPT_exclusiveFilters = "만든 필터의 메시지는 해당 탭에만 표시 (일반 탭에서 숨김)",
     OPT_fontSize = "글꼴 크기", OPT_theme = "테마",
     THEME_MESSENGERCHAT = "모던", THEME_MINIMAL = "Minimal",
     OPT_sideBar = "측면 바 (친구, 채널, 대화 메뉴)",

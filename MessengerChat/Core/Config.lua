@@ -40,6 +40,7 @@ Config.defaults = {
     autoWhisperTabs = true,   -- a new whisper creates a tab for that conversation
     whisperSound = true,      -- whisper sound for other conversations, even in the game's 5-minute silence
     exclusiveFilters = true,  -- messages of a created filter show only in its tab
+    exclusiveTabs = true,     -- messages of an enabled fixed tab (Guild, Party...) show only in it
     sideBar = true,           -- side bar with Social, Channels/voice and the chat menu
     minimap = { show = true, angle = 225 },   -- minimap button (angle in degrees)
     smoothMessages = true,    -- new messages fade in and the list scrolls to them with an animation
@@ -166,6 +167,7 @@ Config.OPTIONS = {
     { key = "autoWhisperTabs", path = { "autoWhisperTabs" }, kind = "check", apply = "none" },
     { key = "whisperSound", path = { "whisperSound" }, kind = "check", apply = "none" },
     { key = "exclusiveFilters", path = { "exclusiveFilters" }, kind = "check", apply = "list" },
+    { key = "exclusiveTabs", path = { "exclusiveTabs" }, kind = "check", apply = "list" },
     { key = "tab_CANAIS", path = { "tabsEnabled", "CANAIS" }, kind = "check", apply = "tabs" },
     { key = "tab_LOG", path = { "tabsEnabled", "LOG" }, kind = "check", apply = "tabs" },
     { key = "historyLimit", path = { "historyLimit" }, kind = "slider",

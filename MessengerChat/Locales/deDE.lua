@@ -47,7 +47,7 @@ ns.LocaleStrings.deDE = {
     OPTIONS_TITLE = "Messenger Chat - Optionen",
     OPTIONS_OPEN = "Optionen öffnen",
     OPTIONS_DESC = "Chat im Messenger-Stil. Auch mit /mc config erreichbar.",
-    SECTION_LOOK = "Aussehen", SECTION_FADE = "Inaktivität", SECTION_HISTORY = "Verlauf", SECTION_CHAT = "Chat", SECTION_TAB_BAR = "Tabs in der Leiste", PAGE_BEHAVIOR = "Verhalten", SECTION_FILTERS = "Erstellte Filter", OPT_exclusiveFilters = "Nachrichten eines erstellten Filters nur in dessen Tab zeigen (nicht in Allgemein)",
+    SECTION_LOOK = "Aussehen", SECTION_FADE = "Inaktivität", SECTION_HISTORY = "Verlauf", SECTION_CHAT = "Chat", SECTION_TAB_BAR = "Tabs in der Leiste", PAGE_BEHAVIOR = "Verhalten", SECTION_FILTERS = "Erstellte Filter", OPT_exclusiveTabs = "Nachrichten eines aktivierten Tabs (Gilde, Gruppe/Schlachtzug...) nur dort zeigen (nicht in Allgemein)", OPT_exclusiveFilters = "Nachrichten eines erstellten Filters nur in dessen Tab zeigen (nicht in Allgemein)",
     OPT_fontSize = "Schriftgröße", OPT_theme = "Design",
     THEME_MESSENGERCHAT = "Modern", THEME_MINIMAL = "Minimal",
     OPT_sideBar = "Seitenleiste (Kontakte, Kanäle, Chatmenü)",

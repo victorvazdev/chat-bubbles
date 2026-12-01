@@ -4,7 +4,7 @@
 ## Notes: Messenger-style chat: bubbles, class colors and filter tabs.
 ## Notes-ptBR: Chat estilo mensageiro: balões, cores de classe e abas de filtro.
 ## Category: Chat
-## Version: 1.0.1
+## Version: 1.1.0
 ## SavedVariables: MessengerChatDB
 
 # Order matters: Init creates the namespace and the event dispatcher;
