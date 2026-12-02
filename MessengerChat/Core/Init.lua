@@ -9,7 +9,7 @@ local addonName, ns = ...
 ns.name = addonName
 ns.PREFIX = "MessengerChat"      -- prefix for global frames and SlashCmdList
 ns.DB_NAME = "MessengerChatDB"   -- must match "## SavedVariables" in the .toc
-ns.VERSION = "1.2.0"
+ns.VERSION = "1.3.0"
 
 -- Prefixed global name, for frames that need a name (e.g. "MessengerChatFrame").
 function ns.GlobalName(suffix)

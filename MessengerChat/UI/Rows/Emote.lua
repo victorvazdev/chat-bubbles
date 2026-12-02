@@ -14,9 +14,9 @@ local WIDTH_RATIO = 0.9
 
 local function bodyText(msg)
     if msg.event == "CHAT_MSG_EMOTE" and msg.sender then
-        return Rows.SenderMarkup(msg, C.emote) .. " " .. msg.text
+        return Rows.SenderMarkup(msg, C.emote) .. " " .. ns.Hyperlinks.Linkify(msg.text)
     end
-    return msg.text
+    return ns.Hyperlinks.Linkify(msg.text)
 end
 
 local function measure(item, width)

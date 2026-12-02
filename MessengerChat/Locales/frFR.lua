@@ -47,7 +47,7 @@ ns.LocaleStrings.frFR = {
     OPTIONS_TITLE = "Messenger Chat - Options",
     OPTIONS_OPEN = "Ouvrir les options",
     OPTIONS_DESC = "Discussion façon messagerie. S'ouvre aussi avec /mc config.",
-    SECTION_LOOK = "Apparence", SECTION_FADE = "Inactivité", SECTION_HISTORY = "Historique", SECTION_CHAT = "Discussion", SECTION_TAB_BAR = "Onglets dans la barre", PAGE_BEHAVIOR = "Comportement", SECTION_FILTERS = "Filtres créés", OPT_returnToGeneral = "Revenir à Général en cas d’inactivité", OPT_returnDelay = "Revenir après", OPT_exclusiveTabs = "Les messages d’un onglet activé (Guilde, Groupe/Raid...) n’apparaissent que dans celui-ci (pas dans Général)", OPT_exclusiveFilters = "Les messages d’un filtre créé n’apparaissent que dans son onglet (pas dans Général)",
+    SECTION_LOOK = "Apparence", SECTION_FADE = "Inactivité", SECTION_HISTORY = "Historique", SECTION_CHAT = "Discussion", SECTION_TAB_BAR = "Onglets dans la barre", PAGE_BEHAVIOR = "Comportement", SECTION_FILTERS = "Filtres créés", URL_TOOLTIP = "Cliquez pour copier le lien", URL_COPY_HINT = "Lien sélectionné : %s pour copier, Échap pour fermer", OPT_returnToGeneral = "Revenir à Général en cas d’inactivité", OPT_returnDelay = "Revenir après", OPT_exclusiveTabs = "Les messages d’un onglet activé (Guilde, Groupe/Raid...) n’apparaissent que dans celui-ci (pas dans Général)", OPT_exclusiveFilters = "Les messages d’un filtre créé n’apparaissent que dans son onglet (pas dans Général)",
     OPT_fontSize = "Taille de police", OPT_theme = "Thème",
     THEME_MESSENGERCHAT = "Moderne", THEME_MINIMAL = "Minimal",
     OPT_sideBar = "Barre latérale (Social, canaux, menu de discussion)",

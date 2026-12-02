@@ -47,7 +47,7 @@ ns.LocaleStrings.itIT = {
     OPTIONS_TITLE = "Messenger Chat - Opzioni",
     OPTIONS_OPEN = "Apri opzioni",
     OPTIONS_DESC = "Chat in stile messaggistica. Si apre anche con /mc config.",
-    SECTION_LOOK = "Aspetto", SECTION_FADE = "Inattività", SECTION_HISTORY = "Cronologia", SECTION_CHAT = "Chat", SECTION_TAB_BAR = "Schede nella barra", PAGE_BEHAVIOR = "Comportamento", SECTION_FILTERS = "Filtri creati", OPT_returnToGeneral = "Torna a Generale quando inattivo", OPT_returnDelay = "Torna dopo", OPT_exclusiveTabs = "I messaggi di una scheda attiva (Gilda, Gruppo/Incursione...) appaiono solo in essa (non in Generale)", OPT_exclusiveFilters = "I messaggi di un filtro creato appaiono solo nella sua scheda (non in Generale)",
+    SECTION_LOOK = "Aspetto", SECTION_FADE = "Inattività", SECTION_HISTORY = "Cronologia", SECTION_CHAT = "Chat", SECTION_TAB_BAR = "Schede nella barra", PAGE_BEHAVIOR = "Comportamento", SECTION_FILTERS = "Filtri creati", URL_TOOLTIP = "Clicca per copiare il link", URL_COPY_HINT = "Link selezionato: premi %s per copiare, Esc per chiudere", OPT_returnToGeneral = "Torna a Generale quando inattivo", OPT_returnDelay = "Torna dopo", OPT_exclusiveTabs = "I messaggi di una scheda attiva (Gilda, Gruppo/Incursione...) appaiono solo in essa (non in Generale)", OPT_exclusiveFilters = "I messaggi di un filtro creato appaiono solo nella sua scheda (non in Generale)",
     OPT_fontSize = "Dimensione carattere", OPT_theme = "Tema",
     THEME_MESSENGERCHAT = "Moderno", THEME_MINIMAL = "Minimal",
     OPT_sideBar = "Barra laterale (Social, canali, menu chat)",

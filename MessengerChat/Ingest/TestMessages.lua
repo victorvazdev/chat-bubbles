@@ -66,6 +66,7 @@ function TestMessages.Build(now, ctx, color)
     event("CHAT_MSG_GUILD", "I'm in! Bringing my paladin.", me, { [12] = ctx.playerGUID })
     event("CHAT_MSG_GUILD", "Look what just dropped: " .. link, "Brokkar Stonehammer")
     event("CHAT_MSG_GUILD", "I still can't believe it.", "Brokkar Stonehammer", nil, 15)  -- grouped
+    event("CHAT_MSG_GUILD", "Raid guide here: https://www.example.com/raid-guide", "Thalyria Windcrest", nil, 12)
     -- Forever legacies are achievement links with IDs from 62000 (the GUID is
     -- whose progress the tooltip shows). The game does not announce them in
     -- chat; players link them.

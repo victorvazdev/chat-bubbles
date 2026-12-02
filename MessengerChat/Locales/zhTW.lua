@@ -47,7 +47,7 @@ ns.LocaleStrings.zhTW = {
     OPTIONS_TITLE = "Messenger Chat - 設定",
     OPTIONS_OPEN = "開啟設定",
     OPTIONS_DESC = "即時通訊風格的聊天框。也可用 /mc config 開啟。",
-    SECTION_LOOK = "外觀", SECTION_FADE = "閒置", SECTION_HISTORY = "歷史記錄", SECTION_CHAT = "聊天", SECTION_TAB_BAR = "標籤列", PAGE_BEHAVIOR = "行為", SECTION_FILTERS = "已建立的過濾器", OPT_returnToGeneral = "閒置時返回綜合", OPT_returnDelay = "返回前等待", OPT_exclusiveTabs = "已啟用標籤（公會、隊伍/團隊……）的訊息只在其中顯示（不在綜合中顯示）", OPT_exclusiveFilters = "已建立過濾器的訊息只在其標籤中顯示（不在綜合中顯示）",
+    SECTION_LOOK = "外觀", SECTION_FADE = "閒置", SECTION_HISTORY = "歷史記錄", SECTION_CHAT = "聊天", SECTION_TAB_BAR = "標籤列", PAGE_BEHAVIOR = "行為", SECTION_FILTERS = "已建立的過濾器", URL_TOOLTIP = "點擊複製連結", URL_COPY_HINT = "已選取連結：按 %s 複製，Esc 關閉", OPT_returnToGeneral = "閒置時返回綜合", OPT_returnDelay = "返回前等待", OPT_exclusiveTabs = "已啟用標籤（公會、隊伍/團隊……）的訊息只在其中顯示（不在綜合中顯示）", OPT_exclusiveFilters = "已建立過濾器的訊息只在其標籤中顯示（不在綜合中顯示）",
     OPT_fontSize = "字型大小", OPT_theme = "主題",
     THEME_MESSENGERCHAT = "現代", THEME_MINIMAL = "Minimal",
     OPT_sideBar = "側邊欄（好友、頻道、聊天選單）",

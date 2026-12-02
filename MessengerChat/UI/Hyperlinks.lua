@@ -15,6 +15,116 @@ local Compat = ns.Compat
 local Hyperlinks = {}
 ns.Hyperlinks = Hyperlinks
 
+------------------------------------------------------------------------
+-- Web addresses: messages show them as links of our own type
+-- (|Haddon:<addon>:url:<address>|h). The game cannot open a browser, so a
+-- click shows a box with the address selected, ready for Ctrl+C.
+-- The click reaches us through Blizzard's flow: SetItemRef forwards "addon"
+-- links to the EventRegistry "SetItemRef" callback; a hook on SetItemRef
+-- covers clients without that.
+------------------------------------------------------------------------
+Hyperlinks.URL_TYPE = "addon:" .. ns.name .. ":" .. ns.Message.URL_PREFIX
+
+function Hyperlinks.Linkify(text)
+    if Compat.IsSecret(text) then return text end
+    return ns.Message.LinkifyURLs(text, Hyperlinks.URL_TYPE)
+end
+
+local function urlOf(link)
+    if Compat.IsSecret(link) then return nil end
+    return ns.Message.URLFromLink(link, Hyperlinks.URL_TYPE)
+end
+
+local copy
+
+local function createCopy()
+    local Rows, C, L = ns.Rows, ns.Config.COLORS, ns.L
+    local main = ns.MainFrame.Get()
+    copy = CreateFrame("Frame", nil, main)
+    copy:SetFrameStrata("DIALOG")
+    copy:SetPoint("BOTTOMLEFT", main.footer, "TOPLEFT", 0, 4)
+    copy:SetPoint("BOTTOMRIGHT", main.footer, "TOPRIGHT", 0, 4)
+    copy:SetHeight(58)
+    copy:EnableMouse(true)
+    copy.bg = Rows.Themed(copy, "box")
+    copy.bg:SetAllPoints()
+    copy.border = Rows.Themed(copy, "boxBorder", "BORDER")
+    copy.border:SetAllPoints()
+
+    copy.label = copy:CreateFontString(nil, "OVERLAY")
+    Rows.SetFont(copy.label, -2)
+    copy.label:SetPoint("TOPLEFT", 10, -8)
+    copy.label:SetPoint("RIGHT", -10, 0)
+    copy.label:SetJustifyH("LEFT")
+    copy.label:SetTextColor(1, 1, 1, 0.65)
+    local key = (type(IsMacClient) == "function" and IsMacClient()) and "Cmd+C" or "Ctrl+C"
+    copy.label:SetText(L.URL_COPY_HINT:format(key))
+
+    local field = CreateFrame("Frame", nil, copy)
+    field:SetPoint("TOPLEFT", copy.label, "BOTTOMLEFT", -4, -4)
+    field:SetPoint("RIGHT", -6, 0)
+    field:SetHeight(22)
+    field.bg = Rows.Themed(field, "pill")
+    field.bg:SetAllPoints()
+    Rows.Paint(field.bg, { 0, 0, 0, 0.35 })
+
+    local edit = CreateFrame("EditBox", nil, field)
+    edit:SetPoint("TOPLEFT", 6, 0)
+    edit:SetPoint("BOTTOMRIGHT", -6, 0)
+    edit:SetAutoFocus(false)
+    edit:SetFontObject(_G.ChatFontNormal or _G.GameFontHighlight)
+    -- Read-only: any edit goes back to the address, selected.
+    edit:SetScript("OnTextChanged", function(e, userInput)
+        if userInput then
+            e:SetText(copy.url or "")
+            e:HighlightText()
+        end
+    end)
+    edit:SetScript("OnEditFocusLost", function() copy:Hide() end)
+    edit:SetScript("OnEscapePressed", function(e) e:ClearFocus() end)
+    edit:SetScript("OnEnterPressed", function(e) e:ClearFocus() end)
+    copy.edit = edit
+    copy:Hide()
+end
+
+-- Shows the address in the copy box, already selected.
+function Hyperlinks.ShowCopy(url)
+    if type(url) ~= "string" or url == "" then return end
+    if not copy then createCopy() end
+    local C = ns.Config.COLORS
+    ns.Rows.Paint(copy.bg, C.dateBg)
+    if C.frameBorder then
+        ns.Rows.Paint(copy.border, C.frameBorder)
+        copy.border:Show()
+    else
+        copy.border:Hide()
+    end
+    copy.url = url
+    copy.edit:SetText(url)
+    copy:Show()
+    copy.edit:SetFocus()
+    copy.edit:HighlightText()
+    copy.edit:SetCursorPosition(0)
+    copy.edit:HighlightText()
+end
+
+local function onItemRef(link)
+    local url = urlOf(link)
+    if url then Hyperlinks.ShowCopy(url) end
+end
+
+if ns.On then
+    ns.On("ENABLE", function()
+        local registry = _G.EventRegistry
+        if type(registry) == "table" and type(registry.RegisterCallback) == "function" then
+            pcall(registry.RegisterCallback, registry, "SetItemRef", function(_, link) onItemRef(link) end, Hyperlinks)
+        end
+        if type(_G.SetItemRef) == "function" then
+            hooksecurefunc("SetItemRef", function(link) onItemRef(link) end)
+        end
+    end)
+end
+
 -- Types GameTooltip:SetHyperlink can show on hover.
 local TOOLTIP_TYPES = {
     item = true, spell = true, enchant = true, quest = true, achievement = true,
@@ -121,6 +231,8 @@ end
 
 function Hyperlinks.OnClick(_, link, text, button)
     if Compat.AnySecret(link, text) or type(link) ~= "string" then return end
+    local url = urlOf(link)
+    if url then Hyperlinks.ShowCopy(url) return end
     if button == "RightButton" and playerMenu(link) then return end
     if tryCombatPin(link) then return end
     local setItemRef = Compat.Resolve("SetItemRef")
@@ -134,6 +246,12 @@ end
 
 function Hyperlinks.OnEnter(owner, link)
     if Compat.IsSecret(link) or type(link) ~= "string" then return end
+    if urlOf(link) then
+        GameTooltip:SetOwner(owner, "ANCHOR_CURSOR_RIGHT")
+        GameTooltip:SetText(ns.L.URL_TOOLTIP)
+        GameTooltip:Show()
+        return
+    end
     if not TOOLTIP_TYPES[linkType(link) or ""] then return end
     GameTooltip:SetOwner(owner, "ANCHOR_CURSOR_RIGHT")
     if pcall(GameTooltip.SetHyperlink, GameTooltip, link) then

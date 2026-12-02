@@ -22,7 +22,7 @@ local function bodyText(msg)
         if not ns.Compat.IsSecret(msg.raw) and msg.raw == nil then return L.SECRET_PLACEHOLDER end
         return msg.raw
     end
-    return msg.text
+    return ns.Hyperlinks.Linkify(msg.text)
 end
 
 local function measure(item, width)

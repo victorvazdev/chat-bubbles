@@ -31,7 +31,7 @@ local function bodyText(msg)
         if not ns.Compat.IsSecret(msg.raw) and msg.raw == nil then return L.SECRET_PLACEHOLDER end
         return msg.raw
     end
-    return ns.Themes.ReadableColors(ns.Message.KeepLinksWhole(msg.text))
+    return ns.Themes.ReadableColors(ns.Message.KeepLinksWhole(ns.Hyperlinks.Linkify(msg.text)))
 end
 
 local function textDelta(msg)

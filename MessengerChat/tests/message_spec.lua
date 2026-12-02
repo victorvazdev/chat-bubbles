@@ -271,4 +271,37 @@ describe("Message", function()
             assert.are.same({ { 4, 1, 6 }, { 0, 2, 8 }, { 0, 3, 7 } }, rects)
         end)
     end)
+
+    describe("links da internet", function()
+        local T = "addon:MessengerChat:url:"
+        local M
+
+        before_each(function() M = ns.Message end)
+
+        it("vira link clicável, sem a pontuação do fim", function()
+            local out = M.LinkifyURLs("veja https://exemplo.com/a?b=1. ok", T)
+            assert.are.equal("veja " .. M.URL_COLOR .. "|H" .. T .. "https://exemplo.com/a?b=1|hhttps://exemplo.com/a?b=1|h|r. ok", out)
+            assert.are.equal("https://exemplo.com/a?b=1", M.URLFromLink(T .. "https://exemplo.com/a?b=1", T))
+            assert.is_nil(M.URLFromLink("item:123", T))
+        end)
+
+        it("aceita www. e vários links", function()
+            local urls = M.FindURLs("www.site.com.br e http://a.b, fim")
+            assert.are.equal(2, #urls)
+            assert.are.equal("www.site.com.br", urls[1].url)
+            assert.are.equal("http://a.b", urls[2].url)
+            assert.are.equal(0, #M.FindURLs("www. sozinho"))
+        end)
+
+        it("não mexe em links do jogo, cores e texturas", function()
+            local item = "|cffa335ee|Hitem:19019::::|h[https://nao.mexe]|h|r"
+            local color = "|cff00ff00https://verde.com|r"
+            local out = M.LinkifyURLs(item .. " " .. color, T)
+            assert.is_truthy(string.find(out, item, 1, true))
+            assert.is_truthy(string.find(out, "|cff00ff00" .. M.URL_COLOR .. "|H" .. T .. "https://verde.com|h", 1, true))
+            assert.are.equal("sem link nenhum", M.LinkifyURLs("sem link nenhum", T))
+            local tex = "|TInterface\\Icons\\x.png:12|t www.a.com"
+            assert.is_truthy(string.find(M.LinkifyURLs(tex, T), "|TInterface\\Icons\\x.png:12|t ", 1, true))
+        end)
+    end)
 end)

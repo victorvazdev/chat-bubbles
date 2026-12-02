@@ -40,6 +40,7 @@ Replaces the chat window with messenger-style bubbles, class-colored names, filt
 - **Your messages on the right**, the others on the left. Consecutive messages from the same person in the same channel are grouped, with the name only on the first one.
 - **Day separators** ("Today", "Yesterday" or the date).
 - **Links work as in Blizzard's chat:** items, spells, quests and achievements show their tooltip on mouseover and open on click.
+- **Web links** (http://, https://, www.) become clickable: a click opens a box with the address selected, ready to copy with Ctrl+C (the game can't open a browser).
 - **Right-click a player's name** to open Blizzard's player menu (Invite, Whisper, Ignore, Report...). Left-click to whisper.
 - **System messages, loot and addon messages** show as plain lines in their original colors, without a bubble.
 - **Emotes** are centered, **NPC speech** uses parchment-colored bubbles and **boss emotes** show as a full-width banner.
@@ -102,6 +103,13 @@ Found a bug or have a suggestion? Tell us on Discord. For chat issues, `/mc debu
 
 **Discord:** https://discord.gg/swbUGj2XZs
 
+```
+
+## Changelog da versão 1.3.0
+
+```markdown
+- Web links (http://, https://, www.) in chat are now clickable: hovering shows a hint, and a click opens a box with the address selected, ready to copy with Ctrl+C (Cmd+C on Mac). Item and player links are unchanged.
+- `/mc test` now includes a message with a web link.
 ```
 
 ## Changelog da versão 1.2.0

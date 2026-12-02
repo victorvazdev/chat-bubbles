@@ -47,7 +47,7 @@ ns.LocaleStrings.ruRU = {
     OPTIONS_TITLE = "Messenger Chat - Настройки",
     OPTIONS_OPEN = "Открыть настройки",
     OPTIONS_DESC = "Чат в стиле мессенджера. Также открывается командой /mc config.",
-    SECTION_LOOK = "Внешний вид", SECTION_FADE = "Бездействие", SECTION_HISTORY = "История", SECTION_CHAT = "Чат", SECTION_TAB_BAR = "Вкладки на панели", PAGE_BEHAVIOR = "Поведение", SECTION_FILTERS = "Созданные фильтры", OPT_returnToGeneral = "Возвращаться в «Общий» при бездействии", OPT_returnDelay = "Вернуться через", OPT_exclusiveTabs = "Сообщения включённой вкладки (Гильдия, Группа/Рейд...) показываются только в ней (не в «Общем»)", OPT_exclusiveFilters = "Сообщения созданного фильтра показываются только в его вкладке (не в «Общем»)",
+    SECTION_LOOK = "Внешний вид", SECTION_FADE = "Бездействие", SECTION_HISTORY = "История", SECTION_CHAT = "Чат", SECTION_TAB_BAR = "Вкладки на панели", PAGE_BEHAVIOR = "Поведение", SECTION_FILTERS = "Созданные фильтры", URL_TOOLTIP = "Нажмите, чтобы скопировать ссылку", URL_COPY_HINT = "Ссылка выделена: %s — копировать, Esc — закрыть", OPT_returnToGeneral = "Возвращаться в «Общий» при бездействии", OPT_returnDelay = "Вернуться через", OPT_exclusiveTabs = "Сообщения включённой вкладки (Гильдия, Группа/Рейд...) показываются только в ней (не в «Общем»)", OPT_exclusiveFilters = "Сообщения созданного фильтра показываются только в его вкладке (не в «Общем»)",
     OPT_fontSize = "Размер шрифта", OPT_theme = "Тема",
     THEME_MESSENGERCHAT = "Современная", THEME_MINIMAL = "Minimal",
     OPT_sideBar = "Боковая панель (контакты, каналы, меню чата)",

@@ -47,7 +47,7 @@ ns.LocaleStrings.esES = {
     OPTIONS_TITLE = "Messenger Chat - Opciones",
     OPTIONS_OPEN = "Abrir opciones",
     OPTIONS_DESC = "Chat al estilo mensajería. También se abre con /mc config.",
-    SECTION_LOOK = "Apariencia", SECTION_FADE = "Inactividad", SECTION_HISTORY = "Historial", SECTION_CHAT = "Chat", SECTION_TAB_BAR = "Pestañas en la barra", PAGE_BEHAVIOR = "Comportamiento", SECTION_FILTERS = "Filtros creados", OPT_returnToGeneral = "Volver a General al estar inactivo", OPT_returnDelay = "Volver después de", OPT_exclusiveTabs = "Los mensajes de una pestaña activada (Hermandad, Grupo/Banda...) solo aparecen en ella (no en General)", OPT_exclusiveFilters = "Los mensajes de un filtro creado solo aparecen en su pestaña (no en General)",
+    SECTION_LOOK = "Apariencia", SECTION_FADE = "Inactividad", SECTION_HISTORY = "Historial", SECTION_CHAT = "Chat", SECTION_TAB_BAR = "Pestañas en la barra", PAGE_BEHAVIOR = "Comportamiento", SECTION_FILTERS = "Filtros creados", URL_TOOLTIP = "Haz clic para copiar el enlace", URL_COPY_HINT = "Enlace seleccionado: pulsa %s para copiar, Esc para cerrar", OPT_returnToGeneral = "Volver a General al estar inactivo", OPT_returnDelay = "Volver después de", OPT_exclusiveTabs = "Los mensajes de una pestaña activada (Hermandad, Grupo/Banda...) solo aparecen en ella (no en General)", OPT_exclusiveFilters = "Los mensajes de un filtro creado solo aparecen en su pestaña (no en General)",
     OPT_fontSize = "Tamaño de fuente", OPT_theme = "Tema",
     THEME_MESSENGERCHAT = "Moderno", THEME_MINIMAL = "Minimal",
     OPT_sideBar = "Barra lateral (Social, canales, menú del chat)",

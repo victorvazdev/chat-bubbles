@@ -60,6 +60,93 @@ function Message.KeepLinksWhole(text)
     return text
 end
 
+-- Web addresses in a message become clickable links of our own (the click
+-- opens a box to copy them; UI/Hyperlinks.lua). Accepts http://, https://
+-- and www.; trailing punctuation ("site.com.") is not part of the address.
+-- The game's escape sequences are kept untouched: hyperlinks (|H...|h...|h),
+-- colors (|c...), textures (|T...|t, |A...|a) and Battle.net names (|K...|k).
+Message.URL_PREFIX = "url:"
+Message.URL_COLOR = "|cff66bbff"
+local URL_PATTERNS = { "[Hh][Tt][Tt][Pp][Ss]?://[^%s|<>\"]+", "[Ww][Ww][Ww]%.[^%s|<>\"]+" }
+
+-- Addresses in a plain run of text (no escape sequences): { { url, first, last } }.
+function Message.FindURLs(s)
+    local out, pos = {}, 1
+    while true do
+        local first, last
+        for _, pattern in ipairs(URL_PATTERNS) do
+            local a, b = string.find(s, pattern, pos)
+            if a and (not first or a < first) then first, last = a, b end
+        end
+        if not first then break end
+        local url = string.gsub(string.sub(s, first, last), "[%.,;:!%?%)%]}'\"]+$", "")
+        last = first + #url - 1
+        if #url > 4 and not string.find(url, "^[Ww][Ww][Ww]%.$") then
+            out[#out + 1] = { url = url, first = first, last = last }
+        end
+        pos = math.max(last, first) + 1
+    end
+    return out
+end
+
+local function linkifyRun(run, linkType)
+    local urls = Message.FindURLs(run)
+    if #urls == 0 then return run end
+    local parts, pos = {}, 1
+    for _, u in ipairs(urls) do
+        parts[#parts + 1] = string.sub(run, pos, u.first - 1)
+        parts[#parts + 1] = Message.URL_COLOR .. "|H" .. linkType .. u.url .. "|h" .. u.url .. "|h|r"
+        pos = u.last + 1
+    end
+    parts[#parts + 1] = string.sub(run, pos)
+    return table.concat(parts)
+end
+
+-- Escape sequence starting at `i` (text[i] == "|"): returns its end, or nil.
+local function escapeEnd(text, i)
+    local c = string.sub(text, i + 1, i + 1)
+    if c == "H" then
+        local _, e = string.find(text, "|h.-|h", i + 2)
+        return e
+    elseif c == "c" then
+        return i + 9
+    elseif c == "T" or c == "A" or c == "K" then
+        local _, e = string.find(text, "|" .. string.lower(c), i + 2, true)
+        return e
+    end
+    return i + 1   -- |r, ||, |n...
+end
+
+-- text with its addresses turned into links. linkType: "addon:<addon>:url:".
+function Message.LinkifyURLs(text, linkType)
+    if type(text) ~= "string" then return text end
+    if not (string.find(text, "://", 1, true) or string.find(string.lower(text), "www.", 1, true)) then
+        return text
+    end
+    local parts, pos, len = {}, 1, #text
+    while pos <= len do
+        local bar = string.find(text, "|", pos, true)
+        if not bar then
+            parts[#parts + 1] = linkifyRun(string.sub(text, pos), linkType)
+            break
+        end
+        if bar > pos then parts[#parts + 1] = linkifyRun(string.sub(text, pos, bar - 1), linkType) end
+        local e = escapeEnd(text, bar) or len
+        parts[#parts + 1] = string.sub(text, bar, e)
+        pos = e + 1
+    end
+    return table.concat(parts)
+end
+
+-- Address inside one of our links ("addon:<addon>:url:<address>"), or nil.
+function Message.URLFromLink(link, linkType)
+    if type(link) ~= "string" then return nil end
+    local n = #linkType
+    if string.sub(link, 1, n) ~= linkType then return nil end
+    local url = string.sub(link, n + 1)
+    return url ~= "" and url or nil
+end
+
 -- Slash command that opens the chat on a message's channel ("/p ", "/1 ",
 -- "/w Name "), or nil when there is none (NPC, system, Battle.net, secret).
 local SLASH = {
