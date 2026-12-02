@@ -52,6 +52,7 @@ Replaces the chat window with messenger-style bubbles, class-colored names, filt
 - **One tab per whisper conversation:** the first whisper with someone, received or sent, opens a tab with only that conversation (Battle.net friends included), highlighted while it has unread messages. It can be turned off in the options.
 - **Local**, **Guild**, **Party/Raid**, **Whispers** (all whispers together), **Channels** and **Log** tabs can be turned on in the options. By default, their messages show only in their tab and leave General (an option shows them in both). Filter tabs with no messages stay hidden until the first one arrives.
 - **Unread counters** on each tab. New whispers also highlight their tab. A counter clears only when its tab is opened.
+- **Tabs that don't fit** go to a menu at the end of the bar, which opens upward with each tab's name and unread count; the button shows the total unread of the tabs inside.
 - **Create your own filters:** right-click the tag of a bubble to create a tab with only that channel (for example only Trade). On a whisper, the filter is the **conversation with that person**, received and sent (Battle.net friends by BattleTag). Right-click a filter tab to remove it. Left-click a tag to start typing on that channel (`/p`, `/g`, `/1`...).
 
 ![Battle.net conversation tab, with a long message wrapped in the bubble and an unread counter on another conversation](https://media.forgecdn.net/attachments/2313/522/captura-de-tela-2026-12-01-ais-15-46-42-png.png)
@@ -101,6 +102,12 @@ Found a bug or have a suggestion? Tell us on Discord. For chat issues, `/mc debu
 
 **Discord:** https://discord.gg/swbUGj2XZs
 
+```
+
+## Changelog da versão 1.2.0
+
+```markdown
+- Tabs that don't fit in the bar with their full name now go to a menu at the end of the bar. The button shows the total unread of the tabs inside (highlighted for new whispers), and the menu opens upward with each tab's name and unread count. The open tab always stays in the bar.
 ```
 
 ## Changelog da versão 1.1.1

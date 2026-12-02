@@ -60,6 +60,37 @@ describe("TabState", function()
         end)
     end)
 
+    describe("Overflow", function()
+        local function join(t) return table.concat(t, ",") end
+
+        it("tudo cabe: nenhuma aba vai para o menu", function()
+            local bar, menu = TabState.Overflow({ 30, 30, 30 }, { 0, 0, 0 }, 200, 4, 2, 30, 1)
+            assert.are.equal("1,2,3", join(bar))
+            assert.are.equal(0, #menu)
+        end)
+
+        it("não cabe: as últimas vão para o menu, em ordem, reservando o botão", function()
+            -- each tab = 38; 5 tabs = 198 > 150; budget = 150 - 30 - 2 = 118 -> 3 tabs (118)
+            local bar, menu = TabState.Overflow({ 30, 30, 30, 30, 30 }, { 0, 0, 0, 0, 0 }, 150, 4, 2, 30, 1)
+            assert.are.equal("1,2,3", join(bar))
+            assert.are.equal("4,5", join(menu))
+        end)
+
+        it("aba ativa no menu fica na barra no lugar das últimas", function()
+            local bar, menu = TabState.Overflow({ 30, 30, 30, 30, 30 }, { 0, 0, 0, 0, 0 }, 150, 4, 2, 30, 5)
+            assert.are.equal("1,2,5", join(bar))
+            assert.are.equal("3,4", join(menu))
+        end)
+
+        it("a Geral fica mesmo sem espaço; a contagem entra na largura", function()
+            local bar, menu = TabState.Overflow({ 100, 30 }, { 0, 0 }, 60, 4, 2, 20, 1)
+            assert.are.equal("1", join(bar))
+            assert.are.equal("2", join(menu))
+            bar = TabState.Overflow({ 30, 30, 30 }, { 0, 20, 0 }, 130, 4, 2, 30, 1)
+            assert.are.equal("1,2", join(bar))
+        end)
+    end)
+
     describe("Fit", function()
         local function sum(t, extra)
             local s = extra or 0

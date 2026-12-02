@@ -6,6 +6,10 @@
 -- Tab shape: rounded top and flat bottom, resting on the window's top
 -- edge (the header has no background).
 --
+-- Tabs that do not fit with their full names go to an overflow button at the
+-- end of the bar (chevron + their unread total), which opens a menu upward
+-- with each tab's name and unread count.
+--
 -- Which tabs show: General always; the fixed ones per the options
 -- (db.tabsEnabled); and the filters created by right-clicking a channel's
 -- tag (db.customTabs), which become store views.
@@ -29,9 +33,16 @@ local MIN_TEXT = 18
 -- Tab colors come from the theme (Config.COLORS.tab*, Core/Themes.lua).
 local C = Config.COLORS
 
+-- Overflow button and menu
+local MORE_ICON, MORE_PAD = 12, 8
+local MORE_W = MORE_ICON + 2 * MORE_PAD
+local ROW_H, ROW_PAD, POP_PAD, POP_MIN_W, POP_MAX_W = 22, 8, 4, 120, 260
+
 local header
 local buttons = {}       -- in bar order
 local byKey = {}         -- tab key -> button (hidden ones included)
+local more, popup        -- overflow button and its menu
+local overflow = {}      -- buttons that went to the menu, in bar order
 
 -- Definition of a user-created filter, or nil.
 local function customSpec(key)
@@ -103,6 +114,204 @@ local function paint(b)
     b.count = count
 end
 
+------------------------------------------------------------------------
+-- Overflow button and menu
+------------------------------------------------------------------------
+-- Unread total and highlight of the tabs in the menu.
+local function overflowBadge()
+    local total, highlight = 0, false
+    for _, b in ipairs(overflow) do
+        local count, hl = TabState.Badge(ns.store, b.tab)
+        total = total + count
+        highlight = highlight or hl
+    end
+    return total, highlight
+end
+
+local function paintBadge(badge, textFs, count)
+    Rows.Paint(badge.bg, C.badgeBg)
+    if count > 0 then
+        textFs:SetText(count > 99 and "99+" or tostring(count))
+        badge:Show()
+    else
+        badge:Hide()
+    end
+end
+
+local function paintMore()
+    if not more or not more:IsShown() then return end
+    local count, highlight = overflowBadge()
+    local bg, text
+    if popup and popup:IsShown() then
+        bg, text = C.tabActiveBg, C.tabActiveText
+    elseif highlight then
+        bg, text = C.tabHighlightBg, C.tabHighlightText
+    elseif more:IsMouseOver() then
+        bg, text = C.tabHoverBg, C.tabActiveText
+    else
+        bg, text = C.tabIdleBg, C.tabIdleText
+    end
+    if bg then
+        Rows.Paint(more.bg, bg)
+        more.bg:Show()
+    else
+        more.bg:Hide()
+    end
+    more.icon:SetVertexColor(text[1], text[2], text[3], text[4] or 1)
+    paintBadge(more.badge, more.badgeText, count)
+    more.count = count
+end
+
+local function paintRow(r)
+    if r:IsMouseOver() then
+        Rows.Paint(r.hl, C.tabHoverBg)
+        r.hl:Show()
+    else
+        r.hl:Hide()
+    end
+    local text = r.highlight and C.tabHighlightText or C.tabActiveText
+    r.text:SetTextColor(text[1], text[2], text[3], text[4] or 1)
+end
+
+local function popupRow(i)
+    local r = popup.rows[i]
+    if r then return r end
+    r = CreateFrame("Button", nil, popup)
+    r:SetHeight(ROW_H)
+    r.hl = Rows.Themed(r, "pill")
+    r.hl:SetAllPoints()
+    r.hl:Hide()
+    r.text = r:CreateFontString(nil, "OVERLAY")
+    Rows.SetFont(r.text, FONT)
+    Rows.StrongShadow(r.text)
+    r.text:SetWordWrap(false)
+    r.text:SetJustifyH("LEFT")
+    r.text:SetPoint("LEFT", r, "LEFT", ROW_PAD, 0)
+    r.badge = CreateFrame("Frame", nil, r)
+    r.badge.bg = Rows.Themed(r.badge, "pill")
+    r.badge.bg:SetAllPoints()
+    r.badge:SetPoint("RIGHT", r, "RIGHT", -ROW_PAD, 0)
+    r.badgeText = r.badge:CreateFontString(nil, "OVERLAY")
+    Rows.SetFont(r.badgeText, BADGE_FONT)
+    r.badgeText:SetPoint("CENTER", 0, 0)
+    r.badgeText:SetTextColor(1, 1, 1)
+    r.badge:Hide()
+    r:RegisterForClicks("LeftButtonUp", "RightButtonUp")
+    r:SetScript("OnClick", function(self, button)
+        if button == "RightButton" then
+            if customSpec(self.tab) then
+                local tab = self.tab
+                ns.Menu.Open(self, Tabs.Label(tab), {
+                    { text = L.MENU_REMOVE_FILTER, fn = function() Tabs.RemoveFilter(tab) end },
+                })
+            end
+            return
+        end
+        popup:Hide()
+        Tabs.Select(self.tab)
+    end)
+    r:SetScript("OnEnter", paintRow)
+    r:SetScript("OnLeave", paintRow)
+    popup.rows[i] = r
+    return r
+end
+
+-- Fills the menu with the overflowed tabs: name on the left, unread on the right.
+local function fillPopup()
+    if not popup or not popup:IsShown() then return end
+    if #overflow == 0 then popup:Hide() return end
+    local width = POP_MIN_W
+    for _, b in ipairs(overflow) do
+        local count = TabState.Badge(ns.store, b.tab)
+        local need = Rows.TextWidth(Tabs.Label(b.tab), FONT) + badgeWidth(count) + 2 * ROW_PAD + 2 * POP_PAD + 8
+        width = math.max(width, need)
+    end
+    width = math.min(width, POP_MAX_W)
+    for i, b in ipairs(overflow) do
+        local r = popupRow(i)
+        local count, highlight = TabState.Badge(ns.store, b.tab)
+        local bw = badgeWidth(count)
+        r.tab, r.highlight = b.tab, highlight
+        r:ClearAllPoints()
+        r:SetPoint("TOPLEFT", popup, "TOPLEFT", POP_PAD, -(POP_PAD + (i - 1) * ROW_H))
+        r:SetWidth(width - 2 * POP_PAD)
+        r.text:SetText(Tabs.Label(b.tab))
+        r.text:SetWidth(width - 2 * POP_PAD - 2 * ROW_PAD - bw - (bw > 0 and 4 or 0))
+        r.badge:SetSize(math.max(0, bw - BADGE_GAP), BADGE_H)
+        paintBadge(r.badge, r.badgeText, count)
+        paintRow(r)
+        r:Show()
+    end
+    for i = #overflow + 1, #popup.rows do popup.rows[i]:Hide() end
+    popup:SetSize(width, #overflow * ROW_H + 2 * POP_PAD)
+    Rows.Paint(popup.bg, C.dateBg)
+    if C.frameBorder then
+        Rows.Paint(popup.border, C.frameBorder)
+        popup.border:Show()
+    else
+        popup.border:Hide()
+    end
+    popup:ClearAllPoints()
+    popup:SetPoint("BOTTOMRIGHT", more, "TOPRIGHT", 0, 2)
+end
+
+local function createOverflow()
+    more = CreateFrame("Button", nil, header)
+    more.bg = Rows.Themed(more, "tab")
+    more.bg:SetAllPoints()
+    more.icon = more:CreateTexture(nil, "ARTWORK")
+    more.icon:SetTexture(Rows.MEDIA .. "Chevron.png")
+    more.icon:SetSize(MORE_ICON, MORE_ICON)
+    more.icon:SetPoint("LEFT", more, "LEFT", MORE_PAD, 0)
+    more.badge = CreateFrame("Frame", nil, more)
+    more.badge.bg = Rows.Themed(more.badge, "pill")
+    more.badge.bg:SetAllPoints()
+    more.badge:SetPoint("LEFT", more.icon, "RIGHT", BADGE_GAP, 0)
+    more.badgeText = more.badge:CreateFontString(nil, "OVERLAY")
+    Rows.SetFont(more.badgeText, BADGE_FONT)
+    more.badgeText:SetPoint("CENTER", 0, 0)
+    more.badgeText:SetTextColor(1, 1, 1)
+    more.badge:Hide()
+    more:Hide()
+
+    popup = CreateFrame("Frame", nil, header)
+    popup:SetFrameStrata("DIALOG")
+    popup:SetClampedToScreen(true)
+    popup:EnableMouse(true)
+    popup.bg = Rows.Themed(popup, "box")
+    popup.bg:SetAllPoints()
+    popup.border = Rows.Themed(popup, "boxBorder", "BORDER")
+    popup.border:SetAllPoints()
+    popup.rows = {}
+    popup:Hide()
+    -- A click outside the menu (and outside the button) closes it.
+    popup:SetScript("OnShow", function(self)
+        pcall(self.RegisterEvent, self, "GLOBAL_MOUSE_DOWN")
+        paintMore()
+    end)
+    popup:SetScript("OnHide", function(self)
+        pcall(self.UnregisterEvent, self, "GLOBAL_MOUSE_DOWN")
+        paintMore()
+    end)
+    popup:SetScript("OnEvent", function(self)
+        if not self:IsMouseOver() and not more:IsMouseOver() then self:Hide() end
+    end)
+
+    more:SetScript("OnClick", function()
+        if popup:IsShown() then
+            popup:Hide()
+        else
+            popup:Show()
+            fillPopup()
+        end
+    end)
+    more:RegisterForDrag("LeftButton")
+    more:SetScript("OnDragStart", ns.MainFrame.StartMove)
+    more:SetScript("OnDragStop", ns.MainFrame.StopMove)
+    more:SetScript("OnEnter", paintMore)
+    more:SetScript("OnLeave", paintMore)
+end
+
 -- Positions the buttons in the header space.
 function Tabs.Layout()
     if not header then return end
@@ -113,15 +322,34 @@ function Tabs.Layout()
         b:SetShown(b.visible)
         if b.visible then shown[#shown + 1] = b end
     end
-    local texts, badges = {}, {}
+    local allTexts, allBadges, active, unread = {}, {}, nil, 0
     for i, b in ipairs(shown) do
         -- measured on every layout: the font (Lato) may finish loading
         -- after the first measurement
         b.textW = Rows.TextWidth(Tabs.Label(b.tab), FONT)
-        texts[i] = b.textW
-        badges[i] = badgeWidth(b.count or 0)
+        allTexts[i] = b.textW
+        allBadges[i] = badgeWidth(b.count or 0)
+        if b.tab == ns.store.activeTab then active = i end
+        unread = unread + (b.count or 0)
     end
-    local widths, textWidths = TabState.Fit(texts, badges, header:GetWidth() - 2 * MARGIN,
+    local available = header:GetWidth() - 2 * MARGIN
+    -- Tabs that do not fit with the full name go to the overflow menu.
+    local barIdx, menuIdx = TabState.Overflow(allTexts, allBadges, available, PAD_MIN, SPACING,
+        MORE_W + badgeWidth(unread), active)
+    overflow = {}
+    for _, i in ipairs(menuIdx) do
+        overflow[#overflow + 1] = shown[i]
+        shown[i]:Hide()
+    end
+    local bar, texts, badges = {}, {}, {}
+    for k, i in ipairs(barIdx) do
+        bar[k], texts[k], badges[k] = shown[i], allTexts[i], allBadges[i]
+    end
+    local moreW = MORE_W + badgeWidth((overflowBadge()))
+    if #overflow > 0 then available = available - moreW - SPACING end
+    shown = bar
+
+    local widths, textWidths = TabState.Fit(texts, badges, available,
         PAD_MAX, PAD_MIN, SPACING, MIN_TEXT)
     local x = MARGIN
     for i, b in ipairs(shown) do
@@ -142,6 +370,21 @@ function Tabs.Layout()
         b.badge:SetSize(math.max(0, bw - BADGE_GAP), BADGE_H)
         x = x + w + SPACING
     end
+
+    if more then
+        if #overflow > 0 then
+            more:ClearAllPoints()
+            more:SetPoint("BOTTOMLEFT", header, "BOTTOMLEFT", x, 0)
+            more:SetSize(moreW, TAB_H)
+            more.badge:SetSize(math.max(0, moreW - MORE_W - BADGE_GAP), BADGE_H)
+            more:Show()
+            paintMore()
+            fillPopup()
+        else
+            more:Hide()
+            popup:Hide()
+        end
+    end
 end
 
 function Tabs.Refresh()
@@ -152,7 +395,16 @@ function Tabs.Refresh()
         if badgeWidth(before) ~= badgeWidth(b.count) then relayout = true end
         if (b.visible == true) ~= isVisible(b) then relayout = true end
     end
-    if relayout then Tabs.Layout() end
+    -- the overflow button's total changed width
+    if more and more:IsShown() and badgeWidth(more.count or 0) ~= badgeWidth((overflowBadge())) then
+        relayout = true
+    end
+    if relayout then
+        Tabs.Layout()
+    else
+        paintMore()
+        fillPopup()
+    end
 end
 
 -- Font size changed in the options.
@@ -162,6 +414,14 @@ function Tabs.ApplyFonts()
         Rows.StrongShadow(b.text)
         Rows.SetFont(b.badgeText, BADGE_FONT)
         b.textW = Rows.TextWidth(Tabs.Label(b.tab), FONT)
+    end
+    if more then
+        Rows.SetFont(more.badgeText, BADGE_FONT)
+        for _, r in ipairs(popup.rows) do
+            Rows.SetFont(r.text, FONT)
+            Rows.StrongShadow(r.text)
+            Rows.SetFont(r.badgeText, BADGE_FONT)
+        end
     end
     Tabs.Layout()
 end
@@ -257,6 +517,7 @@ local function create(frame)
     header = frame.header
     if header.title then header.title:Hide() end   -- the tabs take the title's place
     header:HookScript("OnSizeChanged", Tabs.Layout)
+    createOverflow()
     Tabs.Rebuild()
 end
 

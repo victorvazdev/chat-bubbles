@@ -189,6 +189,31 @@ def grip(size=16):
     return rows
 
 
+def chevron(size=16, thickness=2.2):
+    """Upward chevron (^), white: the tab overflow button."""
+    a, b, c = (3.5, size - 5.5), (size / 2, 5.0), (size - 3.5, size - 5.5)
+
+    def seg_dist(px, py, p, q):
+        dx, dy = q[0] - p[0], q[1] - p[1]
+        t = max(0.0, min(1.0, ((px - p[0]) * dx + (py - p[1]) * dy) / (dx * dx + dy * dy)))
+        return ((px - p[0] - t * dx) ** 2 + (py - p[1] - t * dy) ** 2) ** 0.5
+
+    rows = []
+    for y in range(size):
+        row = bytearray()
+        for x in range(size):
+            hits = 0
+            for sy in range(SS):
+                for sx in range(SS):
+                    px = x + (sx + 0.5) / SS
+                    py = y + (sy + 0.5) / SS
+                    if min(seg_dist(px, py, a, b), seg_dist(px, py, b, c)) <= thickness / 2:
+                        hits += 1
+            row += bytes((255, 255, 255, round(255 * hits / (SS * SS))))
+        rows.append(bytes(row))
+    return rows
+
+
 def _in_rrect(px, py, x0, y0, x1, y1, r):
     if px < x0 or px > x1 or py < y0 or py > y1:
         return False
@@ -338,4 +363,5 @@ if __name__ == "__main__":
     write_png(OUT / "Dot.png", corners(16, (8, 8, 8, 8)))  # ends of the scroll bar
     # tabs: rounded top, flat bottom
     write_png(OUT / "Tab.png", corners(16, (6, 6, 0, 0)))
+    write_png(OUT / "Chevron.png", chevron(16))  # tab overflow button
     print("ok:", ", ".join(p.name for p in sorted(OUT.glob("*.png"))))

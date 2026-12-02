@@ -106,6 +106,47 @@ function TabState.Fit(texts, badges, available, padMax, padMin, spacing, minText
     return widths, textWidths
 end
 
+-- Which tabs stay in the bar when they do not all fit with their full names.
+--   texts, badges  as in Fit; pad = smallest padding (names are never cut here)
+--   moreW          width of the overflow button (reserved only when needed)
+--   active         index of the active tab: it always stays in the bar
+-- Tabs stay in order while they fit (the first, General, always stays); the
+-- rest go to the overflow menu. An overflowed active tab takes the place of
+-- the last ones that fit. Returns the bar indices (in order) and the menu
+-- indices (in order); the menu list is empty when everything fits.
+function TabState.Overflow(texts, badges, available, pad, spacing, moreW, active)
+    local n = #texts
+    local function w(i) return texts[i] + (badges[i] or 0) + 2 * pad end
+    local all, total = {}, 0
+    for i = 1, n do
+        all[i] = i
+        total = total + w(i) + (i > 1 and spacing or 0)
+    end
+    if total <= available then return all, {} end
+
+    local budget = available - moreW - spacing
+    local keep, used = {}, 0
+    for i = 1, n do
+        local need = w(i) + (#keep > 0 and spacing or 0)
+        if i > 1 and used + need > budget then break end
+        keep[#keep + 1] = i
+        used = used + need
+    end
+    if active and active > #keep and active <= n then
+        while #keep > 1 and used + spacing + w(active) > budget do
+            local last = table.remove(keep)
+            used = used - w(last) - spacing
+        end
+        keep[#keep + 1] = active
+    end
+    local inBar, menu = {}, {}
+    for _, i in ipairs(keep) do inBar[i] = true end
+    for i = 1, n do
+        if not inBar[i] then menu[#menu + 1] = i end
+    end
+    return keep, menu
+end
+
 -- Valid saved tab, or GERAL. With `list` (TabState.List), only what is in
 -- the bar now counts (tabs turned off and removed filters go back to General).
 function TabState.Valid(tab, list)
