@@ -21,7 +21,7 @@ Messenger Chat
 ## Resumo
 
 ```
-Replaces the chat window with messenger-style bubbles, class-colored names, filter tabs, themes and history between sessions.
+Replaces the chat window with messenger-style bubbles, class-colored names, custom tabs, themes and history between sessions.
 ```
 
 ## Descrição
@@ -42,19 +42,21 @@ Replaces the chat window with messenger-style bubbles, class-colored names, filt
 - **Links work as in Blizzard's chat:** items, spells, quests and achievements show their tooltip on mouseover and open on click.
 - **Web links** (http://, https://, www.) become clickable: a click opens a box with the address selected, ready to copy with Ctrl+C (the game can't open a browser).
 - **Right-click a player's name** to open Blizzard's player menu (Invite, Whisper, Ignore, Report...). Left-click to whisper.
+- **Right-click a bubble** for one menu with everything: invite the player to your group (or ask to join theirs, as Blizzard's player menu would), create or open the tab for that channel or conversation, copy the message, or delete it for you (it leaves the chat and the saved history; nobody else is affected).
 - **System messages, loot and addon messages** show as plain lines in their original colors, without a bubble.
 - **Emotes** are centered, **NPC speech** uses parchment-colored bubbles and **boss emotes** show as a full-width banner.
 - **Protected messages in combat:** in instances and boss fights the game hides some message contents from addons. Those messages show in a dashed bubble marked "in combat" and turn into regular bubbles when combat ends.
 - **Smooth new messages**: each new message fades in softly and the list glides down to it instead of jumping. It can be turned off in the options.
 - Korean and Cyrillic text use the game's own fonts automatically, letter by letter.
 
-### Tabs and filters
+### Tabs
 - **General** shows everything. The **Combat Log** tab shows Blizzard's own combat log, with its filter bar, inside the chat window.
 - **One tab per whisper conversation:** the first whisper with someone, received or sent, opens a tab with only that conversation (Battle.net friends included), highlighted while it has unread messages. It can be turned off in the options.
-- **Local**, **Guild**, **Party/Raid**, **Whispers** (all whispers together), **Channels** and **Log** tabs can be turned on in the options. By default, their messages show only in their tab and leave General (an option shows them in both). Filter tabs with no messages stay hidden until the first one arrives.
+- **Local**, **Guild**, **Party/Raid**, **Whispers** (all whispers together), **Channels** and **Log** tabs can be turned on in the options. By default, their messages show only in their tab and leave General (one option, shared with created and personalized tabs, shows them in both). Tabs with no messages stay hidden until the first one arrives.
 - **Unread counters** on each tab. New whispers also highlight their tab. A counter clears only when its tab is opened.
 - **Tabs that don't fit** go to a menu at the end of the bar, which opens upward with each tab's name and unread count; the button shows the total unread of the tabs inside.
-- **Create your own filters:** right-click the tag of a bubble to create a tab with only that channel (for example only Trade). On a whisper, the filter is the **conversation with that person**, received and sent (Battle.net friends by BattleTag). Right-click a filter tab to remove it. Left-click a tag to start typing on that channel (`/p`, `/g`, `/1`...).
+- **Create your own tabs:** right-click the tag of a bubble to create a tab with only that channel (for example only Trade). On a whisper, the tab is the **conversation with that person**, received and sent (Battle.net friends by BattleTag). Right-click a created tab to remove it. Left-click a tag to start typing on that channel (`/p`, `/g`, `/1`...).
+- **Personalized tabs:** the **Personalized tabs** page (Options > AddOns > Messenger Chat) builds a tab that joins several sources: give it a name and tick chat types (Say, Guild, Party, Whisper, NPC...) and channels (Trade, General, LookingForGroup...). Right-click the tab and choose Edit tab to change it later.
 
 ![Battle.net conversation tab, with a long message wrapped in the bubble and an unread counter on another conversation](https://media.forgecdn.net/attachments/2313/522/captura-de-tela-2026-12-01-ais-15-46-42-png.png)
 
@@ -103,6 +105,16 @@ Found a bug or have a suggestion? Tell us on Discord. For chat issues, `/mc debu
 
 **Discord:** https://discord.gg/swbUGj2XZs
 
+```
+
+## Changelog da versão 1.4.0
+
+```markdown
+- Personalized tabs: a new **Personalized tabs** page in the options builds tabs that join several chat types (Say, Guild, Party, Whisper, NPC...) and channels (Trade, General...). Each tab can be edited or deleted from the list, or edited from its right-click menu.
+- Right-click a bubble for one menu with everything: invite the player to your group or ask to join theirs (Battle.net friends playing included), create or open the tab for that channel or conversation, copy the message, or delete it for you (it also leaves the saved history).
+- The options "messages of an enabled tab show only in it" and "messages of a created filter show only in its tab" are now a single option, which also covers personalized tabs. If you had turned either one off, it starts off.
+- "Filter" is now called "tab" everywhere in the addon.
+- Fixed: the right-click menu of an NPC bubble showed "MONSTER_SAY" as its title.
 ```
 
 ## Changelog da versão 1.3.0
@@ -169,7 +181,7 @@ Título e descrição de cada print da galeria, na ordem sugerida. Envie em JPG 
 1. **Messenger-style chat**: Bubbles with class-colored names, channel tags and time. Your messages sit on the right, and system and loot messages stay as plain lines.
 2. **Minimal theme**: The same chat with the Minimal theme: dark panel, square corners and a teal accent.
 3. **Tabs and unread counters**: General and Combat Log tabs plus one tab per whisper conversation, with unread counters and the highlighted conversation tab.
-4. **Custom filters**: Right-click a bubble's tag to create a tab with only that channel or that whisper conversation.
+4. **Custom tabs**: Right-click a bubble's tag to create a tab with only that channel or that whisper conversation.
 5. **Protected messages in combat**: In boss fights, protected messages show in a dashed bubble and turn into regular bubbles after combat.
 6. **Combat Log tab**: Blizzard's combat log, with its filter bar, inside the chat window.
 7. **Side bar**: Blizzard's Social, channels and voice, and chat menu buttons, next to the window.

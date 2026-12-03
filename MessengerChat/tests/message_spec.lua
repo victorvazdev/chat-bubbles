@@ -41,6 +41,30 @@ describe("Message", function()
         assert.are.equal("SUSSURROS", m.tab)
     end)
 
+    it("jogador para o convite de grupo: autor da mensagem ou destino do sussurro", function()
+        local sent = Message.FromEvent("CHAT_MSG_WHISPER_INFORM",
+            WowEnv.args({ text = "oi", sender = "Diivx Forever-Azralon", lineID = 3, guid = "Player-1-D" }), "", 1, 1, 1, 0, ctx)
+        local name, guid = Message.GroupPartner(sent)
+        assert.are.equal("Diivx Forever-Azralon", name)
+        assert.are.equal("Player-1-D", guid)
+        local got = Message.FromEvent("CHAT_MSG_WHISPER",
+            WowEnv.args({ text = "oi", sender = "Diivx Forever", lineID = 4, guid = "Player-1-D" }), "", 1, 1, 1, 0, ctx)
+        assert.are.equal("Diivx Forever", (Message.GroupPartner(got)))
+        local say = Message.FromEvent("CHAT_MSG_SAY", WowEnv.args({ text = "oi", sender = "Ana", lineID = 5 }), "", 1, 1, 1, 0, ctx)
+        assert.are.equal("Ana", (Message.GroupPartner(say)))
+        local mine = Message.FromEvent("CHAT_MSG_SAY", WowEnv.args({ text = "oi", sender = "Victor Vaz", lineID = 6 }), "", 1, 1, 1, 0, ctx)
+        assert.is_nil(Message.GroupPartner(mine))
+        assert.is_nil(Message.GroupPartner({ chatType = "MONSTER_SAY", sender = "Pregoeiro", isNPC = true }))
+        assert.is_nil(Message.GroupPartner({ chatType = "SYSTEM" }))
+        assert.is_nil(Message.GroupPartner({ chatType = "BN_WHISPER", sender = "Ana" }))
+    end)
+
+    it("texto puro para copiar: links mostram o texto, sem cores nem ícones", function()
+        local t = "olha |cffa335ee|Hitem:19019::::|h[Trovão]|h|r |TInterface\\x:12|tagora |cff00ff00verde|r ||"
+        assert.are.equal("olha [Trovão] agora verde |", Message.PlainText(t))
+        assert.are.equal("", Message.PlainText(nil))
+    end)
+
     it("canal numerado guarda índice e nome", function()
         local a = WowEnv.args({ text = "vendo", sender = "Vin", lineID = 2,
             channelIndex = 2, channelBase = "Comércio", channelString = "2. Comércio - Ventobravo" })

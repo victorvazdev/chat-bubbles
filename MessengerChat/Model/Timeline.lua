@@ -33,6 +33,7 @@ end
 
 -- Does the message show in this tab?
 function Timeline.Accepts(state, msg)
+    if msg.deleted then return false end   -- "delete for me"
     if state.tab == "GERAL" then
         if state.exclude then
             local ok, yes = pcall(state.exclude, msg)

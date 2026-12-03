@@ -180,8 +180,38 @@ local function showLinkBackgrounds(b, msg, lay)
     for i = n + 1, #b.linkBgs do b.linkBgs[i]:Hide() end
 end
 
+-- Right-click on the bubble or its tag (outside names and links): a single
+-- menu with the group invite (whispers), the filter items, copying the
+-- message and deleting it for me (it leaves the chat and the history).
+local function messageMenu(owner, msg)
+    local title, entries = ns.Tabs.MenuEntries(msg)
+    if not msg.secret then
+        local text = ns.Message.PlainText(msg.text)
+        if text ~= "" then
+            entries[#entries + 1] = { text = L.MENU_COPY_MESSAGE,
+                fn = function() Hyperlinks.ShowCopy(text, "COPY_HINT") end }
+        end
+    end
+    entries[#entries + 1] = { text = L.MENU_DELETE_FOR_ME, fn = function()
+        if ns.store:Delete(msg) then
+            ns.Fire("MESSAGES_UPDATED")
+            if ns.Tabs.Refresh then ns.Tabs.Refresh() end
+        end
+    end }
+    ns.Menu.Open(owner, title, entries)
+end
+
 local function build(frame)
     local b = Hyperlinks.CreateLinkFrame(frame)
+    b:EnableMouse(true)
+    -- Over a link (name, item...) the right-click belongs to the link.
+    b:HookScript("OnHyperlinkEnter", function() b.overLink = true end)
+    b:HookScript("OnHyperlinkLeave", function() b.overLink = false end)
+    b:HookScript("OnMouseUp", function(self, button)
+        if button == "RightButton" and not self.overLink and self.msg then
+            messageMenu(self, self.msg)
+        end
+    end)
     -- Three backgrounds, one visible at a time: all corners equal (grouped
     -- message) or, on the sender's first message, the top corner on the
     -- speaker's side tighter (left for others, right
@@ -229,7 +259,7 @@ local function build(frame)
         local msg = b.msg
         if not msg then return end
         if button == "RightButton" then
-            ns.Tabs.ShowFilterMenu(self, msg)
+            messageMenu(self, msg)
         else
             local slash = ns.Message.SlashFor(msg)
             if slash then

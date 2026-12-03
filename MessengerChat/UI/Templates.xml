@@ -31,4 +31,19 @@
             </OnLoad>
         </Scripts>
     </Frame>
+    <!-- Personalized tabs form (one tall row): same forwarding, own pool. -->
+    <Frame name="MessengerChatSettingsFormTemplate" virtual="true">
+        <Size y="40"/>
+        <Scripts>
+            <OnLoad>
+                self.Init = function(frame, initializer)
+                    local fn = initializer and initializer.cbInitFrame
+                    if fn then fn(initializer, frame) end
+                end
+                self.Release = function(frame)
+                    if frame.cbRelease then frame.cbRelease(frame) end
+                end
+            </OnLoad>
+        </Scripts>
+    </Frame>
 </Ui>

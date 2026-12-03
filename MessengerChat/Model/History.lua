@@ -34,7 +34,7 @@ local function isBattleNet(msg)
 end
 
 local function keep(msg)
-    if msg.secret or msg.debug or msg.test then return false end
+    if msg.secret or msg.debug or msg.test or msg.deleted then return false end
     if type(msg.text) ~= "string" then return false end
     return true
 end

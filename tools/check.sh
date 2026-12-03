@@ -12,7 +12,7 @@ while IFS= read -r f; do
 done < <(find . -name '*.lua' -not -path './tests/*')
 
 # LuaJIT accepts goto and some operators that WoW's Lua 5.1 does not.
-if grep -rnE '\bgoto\b|::[A-Za-z_]+::|[^/]//[^/]|<<|>>' --include='*.lua' Core Ingest Model UI 2>/dev/null; then
+if grep -rnE '\bgoto\b|::[A-Za-z_]+::|[^:/]//[^/]|<<|>>' --include='*.lua' Core Ingest Model UI 2>/dev/null; then
   echo "construção não suportada em Lua 5.1 encontrada"; status=1
 fi
 

@@ -57,8 +57,7 @@ local function createCopy()
     copy.label:SetPoint("RIGHT", -10, 0)
     copy.label:SetJustifyH("LEFT")
     copy.label:SetTextColor(1, 1, 1, 0.65)
-    local key = (type(IsMacClient) == "function" and IsMacClient()) and "Cmd+C" or "Ctrl+C"
-    copy.label:SetText(L.URL_COPY_HINT:format(key))
+    copy.key = (type(IsMacClient) == "function" and IsMacClient()) and "Cmd+C" or "Ctrl+C"
 
     local field = CreateFrame("Frame", nil, copy)
     field:SetPoint("TOPLEFT", copy.label, "BOTTOMLEFT", -4, -4)
@@ -87,10 +86,12 @@ local function createCopy()
     copy:Hide()
 end
 
--- Shows the address in the copy box, already selected.
-function Hyperlinks.ShowCopy(url)
+-- Shows text in the copy box, already selected. hint: locale key of the
+-- line above it (default: the link one).
+function Hyperlinks.ShowCopy(url, hint)
     if type(url) ~= "string" or url == "" then return end
     if not copy then createCopy() end
+    copy.label:SetText(ns.L[hint or "URL_COPY_HINT"]:format(copy.key))
     local C = ns.Config.COLORS
     ns.Rows.Paint(copy.bg, C.dateBg)
     if C.frameBorder then

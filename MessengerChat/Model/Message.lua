@@ -147,6 +147,36 @@ function Message.URLFromLink(link, linkType)
     return url ~= "" and url or nil
 end
 
+-- Message text as the reader sees it, for copying: game links keep their
+-- visible text ("[Item]"), colors, textures and Battle.net name codes go away.
+function Message.PlainText(text)
+    if type(text) ~= "string" then return "" end
+    text = string.gsub(text, "|H.-|h(.-)|h", "%1")
+    text = string.gsub(text, "|c%x%x%x%x%x%x%x%x", "")
+    text = string.gsub(text, "|r", "")
+    text = string.gsub(text, "|T.-|t", "")
+    text = string.gsub(text, "|A.-|a", "")
+    text = string.gsub(text, "|K.-|k", "")
+    text = string.gsub(text, "||", "|")
+    return text
+end
+
+-- Player to invite to the group (or ask to join) from a message: the author
+-- of any player message, or the recipient of a whisper I sent. Returns the
+-- name (with realm, as it came) and the GUID when known. nil for Battle.net,
+-- NPC, system lines, secret messages and my own messages in other chats.
+local BATTLE_NET = { BN_WHISPER = true, BN_WHISPER_INFORM = true, BN_INLINE_TOAST_BROADCAST = true }
+function Message.GroupPartner(msg)
+    if type(msg) ~= "table" or msg.secret or msg.isNPC or msg.bnSenderID or msg.bnTag then return nil end
+    if not msg.chatType or BATTLE_NET[msg.chatType] then return nil end
+    if msg.chatType == "WHISPER_INFORM" then
+        if type(msg.target) ~= "string" or msg.target == "" then return nil end
+        return msg.target, msg.targetGUID
+    end
+    if msg.isSelf or type(msg.sender) ~= "string" or msg.sender == "" then return nil end
+    return msg.sender, msg.senderGUID
+end
+
 -- Slash command that opens the chat on a message's channel ("/p ", "/1 ",
 -- "/w Name "), or nil when there is none (NPC, system, Battle.net, secret).
 local SLASH = {
@@ -319,6 +349,7 @@ local function finishStructured(msg, ctx)
         -- In *_INFORM, arg2 is the recipient; the speaker is the player.
         msg.isSelf = true
         msg.target = msg.sender
+        msg.targetGUID = msg.senderGUID   -- in *_INFORM, arg12 is the recipient's
         msg.sender = ctx.playerName
         msg.senderGUID = ctx.playerGUID
     elseif msg.senderGUID and ctx.playerGUID then

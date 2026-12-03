@@ -255,8 +255,82 @@ function TabState.FilterFor(msg, bnTag)
     return { key = "CT:" .. t, chatType = t }
 end
 
+------------------------------------------------------------------------
+-- Personalized filters (Options > Tabs): several chat types and channels in
+-- one tab, named by the player. Stored in db.customTabs like the others:
+--   { key = "MF:<n>", chatType = "MULTI", label, types = { source keys },
+--     channels = { channel names } }
+------------------------------------------------------------------------
+TabState.SOURCES = {
+    { key = "SAY", types = { "SAY" } },
+    { key = "YELL", types = { "YELL" } },
+    { key = "EMOTE", types = { "EMOTE", "TEXT_EMOTE" } },
+    { key = "GUILD", types = { "GUILD", "GUILD_ACHIEVEMENT" } },
+    { key = "OFFICER", types = { "OFFICER" } },
+    { key = "PARTY", types = { "PARTY", "PARTY_LEADER" } },
+    { key = "RAID", types = { "RAID", "RAID_LEADER", "RAID_WARNING" } },
+    { key = "INSTANCE_CHAT", types = { "INSTANCE_CHAT", "INSTANCE_CHAT_LEADER" } },
+    { key = "WHISPER", types = { "WHISPER" } },        -- received and sent
+    { key = "BN_WHISPER", types = { "BN_WHISPER" } },
+    { key = "NPC", types = { "MONSTER_SAY", "MONSTER_YELL", "MONSTER_EMOTE", "MONSTER_WHISPER",
+        "MONSTER_PARTY", "RAID_BOSS_EMOTE", "RAID_BOSS_WHISPER" } },
+}
+local SOURCE_BY_KEY = {}
+for _, src in ipairs(TabState.SOURCES) do SOURCE_BY_KEY[src.key] = src end
+
+function TabState.IsMulti(spec)
+    return type(spec) == "table" and spec.chatType == "MULTI"
+end
+
+-- Key for a new personalized filter: "MF:<n>", n above the ones in use.
+function TabState.NewMultiKey(customTabs)
+    local n = 0
+    for _, f in ipairs(customTabs or {}) do
+        local k = type(f) == "table" and type(f.key) == "string" and tonumber(string.match(f.key, "^MF:(%d+)$"))
+        if k and k > n then n = k end
+    end
+    return "MF:" .. (n + 1)
+end
+
+-- Validated personalized filter, or nil (no name or nothing chosen).
+-- types: list of SOURCES keys; channels: list of channel names.
+function TabState.MultiSpec(key, name, types, channels)
+    if type(name) ~= "string" then return nil end
+    name = string.gsub(string.gsub(name, "^%s+", ""), "%s+$", "")
+    if name == "" then return nil end
+    local t, c = {}, {}
+    for _, k in ipairs(types or {}) do
+        if SOURCE_BY_KEY[k] then t[#t + 1] = k end
+    end
+    for _, ch in ipairs(channels or {}) do
+        if type(ch) == "string" and ch ~= "" then c[#c + 1] = ch end
+    end
+    if #t + #c == 0 then return nil end
+    return { key = key, chatType = "MULTI", label = name, types = t, channels = c }
+end
+
 -- Predicate of a user-created filter.
 function TabState.Predicate(spec, bnTag)
+    if spec.chatType == "MULTI" then
+        local types, channels = {}, {}
+        for _, k in ipairs(type(spec.types) == "table" and spec.types or {}) do
+            local src = SOURCE_BY_KEY[k]
+            if src then
+                for _, t in ipairs(src.types) do types[t] = true end
+            end
+        end
+        for _, ch in ipairs(type(spec.channels) == "table" and spec.channels or {}) do
+            if type(ch) == "string" then channels[string.lower(ch)] = true end
+        end
+        return function(msg)
+            if msg.chatType == "CHANNEL" then
+                local base = TabState.ChannelBase(msg.channelName)
+                return base ~= nil and channels[string.lower(base)] == true
+            end
+            local t = baseType(msg.chatType)
+            return t ~= nil and types[t] == true
+        end
+    end
     if spec.chatType == "WHISPER" and spec.person then
         return function(msg)
             return WHISPER[msg.chatType] == true and personKey(partner(msg)) == spec.person

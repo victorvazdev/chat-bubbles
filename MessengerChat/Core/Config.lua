@@ -39,8 +39,9 @@ Config.defaults = {
     customTabs = {},
     autoWhisperTabs = true,   -- a new whisper creates a tab for that conversation
     whisperSound = true,      -- whisper sound for other conversations, even in the game's 5-minute silence
-    exclusiveFilters = true,  -- messages of a created filter show only in its tab
-    exclusiveTabs = true,     -- messages of an enabled fixed tab (Guild, Party...) show only in it
+    -- messages of an enabled fixed tab (Guild, Party...), a created filter or
+    -- a personalized filter show only in their tab, not in General
+    exclusiveTabs = true,
     sideBar = true,           -- side bar with Social, Channels/voice and the chat menu
     minimap = { show = true, angle = 225 },   -- minimap button (angle in degrees)
     smoothMessages = true,    -- new messages fade in and the list scrolls to them with an animation
@@ -116,7 +117,13 @@ function Config.Migrate(db)
         -- its default theme's key
         if db.theme == "CHAT" .. "BUBBLES" then db.theme = "MESSENGERCHAT" end
     end
-    db.styleVersion = 13
+    if v < 14 then
+        -- "only in its tab" for fixed tabs and for created filters became one
+        -- option (exclusiveTabs): off if the player had turned either one off
+        if db.exclusiveFilters == false then db.exclusiveTabs = false end
+        db.exclusiveFilters = nil
+    end
+    db.styleVersion = 14
     return db
 end
 
@@ -171,7 +178,6 @@ Config.OPTIONS = {
     { key = "tab_SUSSURROS", path = { "tabsEnabled", "SUSSURROS" }, kind = "check", apply = "tabs" },
     { key = "autoWhisperTabs", path = { "autoWhisperTabs" }, kind = "check", apply = "none" },
     { key = "whisperSound", path = { "whisperSound" }, kind = "check", apply = "none" },
-    { key = "exclusiveFilters", path = { "exclusiveFilters" }, kind = "check", apply = "list" },
     { key = "exclusiveTabs", path = { "exclusiveTabs" }, kind = "check", apply = "list" },
     { key = "tab_CANAIS", path = { "tabsEnabled", "CANAIS" }, kind = "check", apply = "tabs" },
     { key = "tab_LOG", path = { "tabsEnabled", "LOG" }, kind = "check", apply = "tabs" },

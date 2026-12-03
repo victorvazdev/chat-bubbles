@@ -58,6 +58,12 @@ function Tabs.Label(key)
     if spec then
         if spec.label then return spec.label end
         if spec.channel then return spec.channel end
+        -- NPC speech (MONSTER_SAY, RAID_BOSS_EMOTE...): same name as the bubble tag
+        local t = spec.chatType
+        if string.find(t, "^MONSTER_") or string.find(t, "^RAID_BOSS_") then
+            if t == "MONSTER_YELL" then return L.LABEL_NPC .. " · " .. L.LABEL_YELL end
+            return L.LABEL_NPC
+        end
         local l = L["LABEL_" .. spec.chatType]
         if l == "LABEL_" .. spec.chatType then return spec.chatType end
         return l
@@ -471,10 +477,14 @@ local function createButton(tab)
     b:RegisterForClicks("LeftButtonUp", "RightButtonUp")
     b:SetScript("OnClick", function(self, button)
         if button == "RightButton" then
-            if customSpec(tab) then
-                ns.Menu.Open(self, Tabs.Label(tab), {
-                    { text = L.MENU_REMOVE_FILTER, fn = function() Tabs.RemoveFilter(tab) end },
-                })
+            local spec = customSpec(tab)
+            if spec then
+                local entries = {}
+                if TabState.IsMulti(spec) and ns.Options.HasCustomTabsPage() then
+                    entries[1] = { text = L.MENU_EDIT_FILTER, fn = function() ns.Options.EditCustomTab(tab) end }
+                end
+                entries[#entries + 1] = { text = L.MENU_REMOVE_FILTER, fn = function() Tabs.RemoveFilter(tab) end }
+                ns.Menu.Open(self, Tabs.Label(tab), entries)
             end
             return
         end
@@ -541,13 +551,13 @@ function Tabs.AddFilter(spec, quiet)
     if not customSpec(spec.key) then
         local list = ns.db.customTabs
         list[#list + 1] = { key = spec.key, chatType = spec.chatType, channel = spec.channel,
-            person = spec.person, label = spec.label }
+            person = spec.person, label = spec.label, types = spec.types, channels = spec.channels }
         addView(spec)
         if not quiet then ns.Print(L.FILTER_ADDED:format(Tabs.Label(spec))) end
     end
     Tabs.Rebuild()
-    -- exclusiveFilters: the filter's messages leave the General list
-    if ns.db.exclusiveFilters and ns.MessageList.Rebuild then ns.MessageList.Rebuild() end
+    -- exclusiveTabs: the filter's messages leave the General list
+    if ns.db.exclusiveTabs and ns.MessageList.Rebuild then ns.MessageList.Rebuild() end
     if not quiet then Tabs.Select(spec.key) end
 end
 
@@ -596,6 +606,29 @@ local function autoWhisperTab(msg)
     end
 end
 
+-- Saves an edited personalized filter (same key): new name and sources.
+function Tabs.UpdateFilter(spec)
+    local f = customSpec(spec.key)
+    if not f then return Tabs.AddFilter(spec) end
+    f.label, f.types, f.channels = spec.label, spec.types, spec.channels
+    addView(f)   -- same key: swaps the predicate and indexes again
+    Tabs.Rebuild()
+    if ns.MessageList.Rebuild then ns.MessageList.Rebuild() end
+end
+
+-- Personalized filters, in bar order.
+function Tabs.MultiFilters()
+    local out = {}
+    for _, f in ipairs(ns.db.customTabs or {}) do
+        if TabState.IsMulti(f) then out[#out + 1] = f end
+    end
+    return out
+end
+
+function Tabs.FilterSpec(key)
+    return customSpec(key)
+end
+
 function Tabs.RemoveFilter(key)
     local wasActive = ns.db.activeTab == key or ns.store.activeTab == key
     local list = ns.db.customTabs
@@ -611,7 +644,7 @@ function Tabs.RemoveFilter(key)
     if wasActive then
         -- closed the tab being viewed: back to General
         Tabs.Select("GERAL")
-    elseif ns.db.exclusiveFilters and ns.MessageList.Rebuild then
+    elseif ns.db.exclusiveTabs and ns.MessageList.Rebuild then
         -- the filter's messages come back to General
         ns.MessageList.Rebuild()
     end
@@ -622,22 +655,116 @@ function Tabs.HasFilter(key)
 end
 
 -- Right-click menu on a bubble's tag (UI/Rows/Bubble.lua).
-function Tabs.ShowFilterMenu(owner, msg)
-    local spec = Tabs.FilterFor(msg)
-    if not spec then return end
-    local label = Tabs.Label(spec)
-    local entries
-    if customSpec(spec.key) then
-        entries = {
-            { text = L.MENU_OPEN_FILTER:format(label), fn = function() Tabs.Select(spec.key) end },
-            { text = L.MENU_REMOVE_FILTER, fn = function() Tabs.RemoveFilter(spec.key) end },
-        }
-    else
-        entries = {
-            { text = L.MENU_ADD_FILTER:format(label), fn = function() Tabs.AddFilter(spec) end },
-        }
+------------------------------------------------------------------------
+-- Group invite from a player message's menu. Which action shows follows the
+-- game's own rule (GetDisplayedInviteType, the same as Blizzard's player
+-- menu): invite, suggest the invite to the leader (in a group without being
+-- leader or assistant) or request to join (without a group, when the person
+-- is in one). Without that function, or with a secret value: invite.
+------------------------------------------------------------------------
+local INVITE_TYPES = { INVITE = true, SUGGEST_INVITE = true, REQUEST_INVITE = true }
+
+local function inviteType(guid)
+    local fn = _G.GetDisplayedInviteType
+    if type(fn) ~= "function" or type(guid) ~= "string" or ns.Compat.IsSecret(guid) then return "INVITE" end
+    local ok, kind = pcall(fn, guid)
+    if not ok or ns.Compat.IsSecret(kind) or not INVITE_TYPES[kind] then return "INVITE" end
+    return kind
+end
+
+local function inGroupWith(name)
+    local ok, party, raid = pcall(function() return UnitInParty(name), UnitInRaid(name) end)
+    if not ok or ns.Compat.AnySecret(party, raid) then return false end
+    return (party and true or false) or raid ~= nil
+end
+
+-- GUID of the person: the message's, else the latest message from them.
+local function partnerGUID(name, guid)
+    if guid then return guid end
+    local want = string.lower(string.match(name, "^([^%-]+)") or name)
+    for i = ns.store:Count("GERAL"), 1, -1 do
+        local m = ns.store:Get("GERAL", i)
+        if m and not m.secret and not m.isSelf and not m.isNPC and type(m.sender) == "string"
+            and string.lower(string.match(m.sender, "^([^%-]+)") or m.sender) == want and m.senderGUID then
+            return m.senderGUID
+        end
     end
-    ns.Menu.Open(owner, label, entries)
+    return nil
+end
+
+-- Battle.net friend playing WoW (this same game) right now: the character's
+-- name, GUID and game account, or nil.
+local BN_WHISPERS = { BN_WHISPER = true, BN_WHISPER_INFORM = true }
+local function battleNetCharacter(bnID)
+    local api = _G.C_BattleNet
+    if type(bnID) ~= "number" or not (api and type(api.GetAccountInfoByID) == "function") then return nil end
+    local ok, info = pcall(api.GetAccountInfoByID, bnID)
+    local game = ok and type(info) == "table" and info.gameAccountInfo
+    if type(game) ~= "table" or ns.Compat.AnySecret(game.isOnline, game.clientProgram, game.characterName) then return nil end
+    if not game.isOnline or game.clientProgram ~= (_G.BNET_CLIENT_WOW or "WoW") then return nil end
+    if game.wowProjectID and _G.WOW_PROJECT_ID and game.wowProjectID ~= _G.WOW_PROJECT_ID then return nil end
+    if type(game.characterName) ~= "string" or game.characterName == "" or type(game.gameAccountID) ~= "number" then
+        return nil
+    end
+    local name = game.characterName
+    if type(game.realmName) == "string" and game.realmName ~= "" and not ns.Compat.IsSecret(game.realmName) then
+        name = name .. "-" .. string.gsub(game.realmName, "%s", "")
+    end
+    local guid = type(game.playerGuid) == "string" and not ns.Compat.IsSecret(game.playerGuid) and game.playerGuid or nil
+    return name, guid, game.gameAccountID
+end
+
+-- Battle.net whisper: invite (or ask to join) through the game account,
+-- as Blizzard's friends list does (BNInviteFriend / BNRequestInviteFriend).
+local function battleNetGroupEntry(msg)
+    if msg.test or msg.secret or not BN_WHISPERS[msg.chatType] then return nil end
+    local name, guid, gameID = battleNetCharacter(msg.bnSenderID)
+    if not name or inGroupWith(name) then return nil end
+    local kind = inviteType(guid)
+    if kind == "REQUEST_INVITE" then
+        local request = _G.BNRequestInviteFriend
+        if type(request) ~= "function" then return nil end
+        return { text = L.MENU_REQUEST_INVITE, fn = function() request(gameID) end }
+    end
+    local invite = _G.BNInviteFriend
+    if type(invite) ~= "function" then return nil end
+    return { text = kind == "SUGGEST_INVITE" and L.MENU_SUGGEST_INVITE or L.MENU_INVITE,
+        fn = function() invite(gameID) end }
+end
+
+local function groupEntry(msg)
+    if BN_WHISPERS[msg.chatType] then return battleNetGroupEntry(msg) end
+    local name, guid = ns.Message.GroupPartner(msg)
+    if not name or msg.test or inGroupWith(name) then return nil end
+    local kind = inviteType(partnerGUID(name, guid))
+    local api = _G.C_PartyInfo
+    if kind == "REQUEST_INVITE" then
+        if not (api and type(api.RequestInviteFromUnit) == "function") then return nil end
+        return { text = L.MENU_REQUEST_INVITE, fn = function() api.RequestInviteFromUnit(name) end }
+    end
+    local invite = (api and type(api.InviteUnit) == "function" and api.InviteUnit)
+        or (type(_G.InviteUnit) == "function" and _G.InviteUnit)
+    if not invite then return nil end
+    return { text = kind == "SUGGEST_INVITE" and L.MENU_SUGGEST_INVITE or L.MENU_INVITE,
+        fn = function() invite(name) end }
+end
+
+-- Group and filter items for a message's menu: (title, entries). The title is
+-- the filter's name (nil when the message has no filter).
+function Tabs.MenuEntries(msg)
+    local entries = {}
+    local ok, group = pcall(groupEntry, msg)
+    if ok and group then entries[1] = group end
+    local spec = Tabs.FilterFor(msg)
+    if not spec then return nil, entries end
+    local label = Tabs.Label(spec)
+    if customSpec(spec.key) then
+        entries[#entries + 1] = { text = L.MENU_OPEN_FILTER:format(label), fn = function() Tabs.Select(spec.key) end }
+        entries[#entries + 1] = { text = L.MENU_REMOVE_FILTER, fn = function() Tabs.RemoveFilter(spec.key) end }
+    else
+        entries[#entries + 1] = { text = L.MENU_ADD_FILTER:format(label), fn = function() Tabs.AddFilter(spec) end }
+    end
+    return label, entries
 end
 
 -- The views exist before the restored history and the login messages

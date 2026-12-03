@@ -111,7 +111,7 @@ end
 -- views received it.
 function MessageStore:Reindex(msg)
     local id = msg and msg.id
-    if not id or self.items[id] ~= msg then return 0 end
+    if not id or self.items[id] ~= msg or msg.deleted then return 0 end
     local added = 0
     for key, accepts in pairs(self.views) do
         local index = self.tabs[key]
@@ -132,6 +132,29 @@ function MessageStore:Reindex(msg)
         end
     end
     return added
+end
+
+-- "Delete for me": the message leaves every tab and view and is marked
+-- deleted (General skips it in Timeline; History does not save it).
+-- The General list keeps its slot, so ids stay contiguous. Returns true
+-- when the message was in the store.
+function MessageStore:Delete(msg)
+    local id = msg and msg.id
+    if not id or self.items[id] ~= msg or msg.deleted then return false end
+    msg.deleted = true
+    for tab, index in pairs(self.tabs) do
+        for i = index.head, index.tail do
+            if index.ids[i] == id then
+                for j = i, index.tail - 1 do index.ids[j] = index.ids[j + 1] end
+                index.ids[index.tail] = nil
+                index.tail = index.tail - 1
+                local count = index.tail - index.head + 1
+                if self.unread[tab] and self.unread[tab] > count then self.unread[tab] = count end
+                break
+            end
+        end
+    end
+    return true
 end
 
 -- Is the message in any view (user-created filter)?

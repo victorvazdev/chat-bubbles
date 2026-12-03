@@ -255,7 +255,7 @@ end
 local SECTIONS = {
     { title = "SECTION_LOOK", keys = { "theme", "fontSize", "bgAlpha", "bubbleWidth", "sideBar", "minimapButton", "smoothMessages" } },
     { title = "SECTION_TABS", keys = { "tab_COMBATE", "tab_LOCAL", "tab_GUILDA", "tab_GRUPO",
-        "tab_SUSSURROS", "autoWhisperTabs", "whisperSound", "tab_CANAIS", "tab_LOG", "exclusiveTabs", "exclusiveFilters" } },
+        "tab_SUSSURROS", "autoWhisperTabs", "whisperSound", "tab_CANAIS", "tab_LOG", "exclusiveTabs" } },
     { title = "SECTION_FADE", keys = { "fadeWhenIdle", "fadeAlpha", "fadeDelay",
         "returnToGeneral", "returnDelay" } },
     { title = "SECTION_HISTORY", keys = { "historyLimit", "persistHistory", "persistCount" } },
@@ -543,6 +543,449 @@ local function addThemeRow(page)
     page.Add(init)
 end
 
+------------------------------------------------------------------------
+-- "Personalized tabs" page: the player's personalized tabs (Edit / + New
+-- tab). The form (name, chat types, channels, Save / Cancel / Delete) only
+-- shows after "+ New tab" or "Edit", as one row of our own: a bordered box
+-- with the checkboxes in two columns, like the grouped options of other
+-- addons. The rows are made again whenever the page shows or the form
+-- changes, so the channel list and the tab names are always current.
+------------------------------------------------------------------------
+local SOURCE_LABEL = {
+    SAY = "LABEL_SAY", YELL = "LABEL_YELL", EMOTE = "SRC_EMOTE", GUILD = "LABEL_GUILD",
+    OFFICER = "LABEL_OFFICER", PARTY = "LABEL_PARTY", RAID = "LABEL_RAID",
+    INSTANCE_CHAT = "LABEL_INSTANCE_CHAT", WHISPER = "LABEL_WHISPER",
+    BN_WHISPER = "LABEL_BN_WHISPER", NPC = "LABEL_NPC",
+}
+local customPage
+local draft                 -- nil = form closed; channels: lower -> name
+local draftStatus           -- { text, ok } inside the form (invalid input)
+local savedNotice           -- "Tab saved" under the list, after the form closes
+
+local function openDraft(key)
+    local spec = key and ns.Tabs.FilterSpec(key)
+    if spec and not ns.TabState.IsMulti(spec) then spec = nil end
+    draft = { key = spec and spec.key, name = spec and spec.label or "", types = {}, channels = {} }
+    for _, k in ipairs(spec and spec.types or {}) do draft.types[k] = true end
+    for _, c in ipairs(spec and spec.channels or {}) do draft.channels[string.lower(c)] = c end
+    draftStatus, savedNotice = nil, nil
+end
+
+local function closeDraft()
+    draft, draftStatus = nil, nil
+end
+
+-- Channels to offer: joined now, seen in chat and already in the tab, by name
+-- without the zone ("Trade - City" -> "Trade").
+local function channelNames()
+    local seen, out = {}, {}
+    local function add(name)
+        if type(name) ~= "string" or Compat.IsSecret(name) or name == "" then return end
+        local base = ns.TabState.ChannelBase(name)
+        if not base or base == "" then return end
+        local k = string.lower(base)
+        if not seen[k] then
+            seen[k] = true
+            out[#out + 1] = base
+        end
+    end
+    if type(GetChannelList) == "function" then
+        local ok, list = pcall(function() return { GetChannelList() } end)
+        if ok then
+            for i = 2, #list, 3 do add(list[i]) end
+        end
+    end
+    if ns.store then
+        for _, m in ns.store:Iterate("GERAL") do
+            if m.chatType == "CHANNEL" and not m.secret then add(m.channelName) end
+        end
+    end
+    for _, c in pairs(draft and draft.channels or {}) do add(c) end
+    table.sort(out, function(a, b) return string.lower(a) < string.lower(b) end)
+    return out
+end
+
+local function customRow(page, template, extent, fill)
+    local init = CreateFromMixins(SettingsListElementInitializer)
+    init:Init(template, {})
+    function init.GetExtent() return extent end
+    init.cbInitFrame = function(_, frame) fill(frame) end
+    page.Add(init)
+end
+
+-- Rows of our own in the list: a line of text, or a personalized tab with
+-- Edit and Delete (Delete asks for a second click). Frames come from one
+-- pool, so each kind hides the other's parts.
+local function rowParts(frame)
+    if frame.cbText then return end
+    frame.cbText = frame:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
+    frame.cbText:SetJustifyH("LEFT")
+    frame.cbText:SetPoint("LEFT", frame, "LEFT", 37, 0)
+    frame.cbText:SetPoint("RIGHT", frame, "RIGHT", -20, 0)
+    frame.cbTabName = frame:CreateFontString(nil, "OVERLAY", "GameFontNormal")
+    frame.cbTabName:SetJustifyH("LEFT")
+    frame.cbTabName:SetWordWrap(false)
+    frame.cbTabName:SetPoint("LEFT", frame, "LEFT", 37, 0)
+    frame.cbTabName:SetPoint("RIGHT", frame, "CENTER", -50, 0)
+    local template = Compat.HasTemplate("UIPanelButtonTemplate") and "UIPanelButtonTemplate" or nil
+    frame.cbEditBtn = CreateFrame("Button", nil, frame, template)
+    frame.cbEditBtn:SetSize(140, 26)
+    frame.cbEditBtn:SetPoint("LEFT", frame, "CENTER", -40, 0)
+    frame.cbEditBtn:SetText(L.EDITOR_EDIT)
+    frame.cbDeleteBtn = CreateFrame("Button", nil, frame, template)
+    frame.cbDeleteBtn:SetSize(140, 26)
+    frame.cbDeleteBtn:SetPoint("LEFT", frame.cbEditBtn, "RIGHT", 8, 0)
+    if not template then
+        frame.cbEditBtn:SetNormalFontObject("GameFontNormal")
+        frame.cbDeleteBtn:SetNormalFontObject("GameFontNormal")
+    end
+    frame.cbRelease = function(f)
+        f.cbConfirm = nil
+        if f.cbConfirmTimer then f.cbConfirmTimer:Cancel() end
+        f.cbConfirmTimer = nil
+    end
+end
+
+local function textRow(page, text, r, g, b)
+    customRow(page, "MessengerChatSettingsRowTemplate", 26, function(frame)
+        rowParts(frame)
+        frame.cbTabName:Hide()
+        frame.cbEditBtn:Hide()
+        frame.cbDeleteBtn:Hide()
+        frame.cbText:SetText(text)
+        frame.cbText:SetTextColor(r or 0.7, g or 0.7, b or 0.7)
+        frame.cbText:Show()
+    end)
+end
+
+local function tabRow(page, f, onEdit, onDelete)
+    customRow(page, "MessengerChatSettingsRowTemplate", 34, function(frame)
+        rowParts(frame)
+        frame.cbText:Hide()
+        frame.cbTabName:SetText(f.label or f.key)
+        frame.cbTabName:Show()
+        frame.cbEditBtn:SetScript("OnClick", onEdit)
+        frame.cbEditBtn:Show()
+        frame.cbConfirm = nil
+        frame.cbDeleteBtn:SetText(L.EDITOR_REMOVE)
+        frame.cbDeleteBtn:SetScript("OnClick", function(btn)
+            if frame.cbConfirm then
+                frame.cbRelease(frame)
+                onDelete()
+                return
+            end
+            -- first click: ask to confirm for a few seconds
+            frame.cbConfirm = true
+            btn:SetText(L.EDITOR_CONFIRM)
+            if C_Timer and C_Timer.NewTimer then
+                frame.cbConfirmTimer = C_Timer.NewTimer(4, function()
+                    frame.cbConfirm, frame.cbConfirmTimer = nil, nil
+                    btn:SetText(L.EDITOR_REMOVE)
+                end)
+            end
+        end)
+        frame.cbDeleteBtn:Show()
+    end)
+end
+
+-- Form geometry
+local BOX_LEFT, BOX_RIGHT, IN = 30, 20, 14
+local CHECK_ROW, LABEL_H, BUTTON_H = 30, 20, 22
+
+local function box(parent, alpha)
+    local f = CreateFrame("Frame", nil, parent, Compat.HasTemplate("BackdropTemplate") and "BackdropTemplate" or nil)
+    if f.SetBackdrop then
+        f:SetBackdrop({
+            bgFile = "Interface\\ChatFrame\\ChatFrameBackground",
+            edgeFile = "Interface\\Tooltips\\UI-Tooltip-Border",
+            tile = true, tileSize = 16, edgeSize = 16,
+            insets = { left = 3, right = 3, top = 3, bottom = 3 },
+        })
+        f:SetBackdropColor(0.1, 0.1, 0.1, alpha)
+        f:SetBackdropBorderColor(0.4, 0.4, 0.4)
+    end
+    return f
+end
+
+local function fontString(parent, font)
+    local fs = parent:CreateFontString(nil, "OVERLAY", font or "GameFontNormal")
+    fs:SetJustifyH("LEFT")
+    return fs
+end
+
+local function panelButton(parent, text, onClick)
+    local template = Compat.HasTemplate("UIPanelButtonTemplate") and "UIPanelButtonTemplate" or nil
+    local b = CreateFrame("Button", nil, parent, template)
+    b:SetSize(130, BUTTON_H)
+    b:SetText(text)
+    if not template then b:SetNormalFontObject("GameFontNormal") end
+    b:SetScript("OnClick", onClick)
+    return b
+end
+
+local function check(parent, onClick)
+    local template = Compat.HasTemplate("UICheckButtonTemplate") and "UICheckButtonTemplate" or nil
+    local cb = CreateFrame("CheckButton", nil, parent, template)
+    cb:SetSize(26, 26)
+    if not template then
+        cb:SetNormalTexture("Interface\\Buttons\\UI-CheckBox-Up")
+        cb:SetCheckedTexture("Interface\\Buttons\\UI-CheckBox-Check")
+    end
+    cb.label = fontString(cb, "GameFontNormal")
+    cb.label:SetPoint("LEFT", cb, "RIGHT", 4, 0)
+    cb.label:SetWordWrap(false)
+    cb:SetScript("OnClick", onClick)
+    return cb
+end
+
+-- Lays checks out in two columns inside `inner`, from its top.
+local function grid(inner, checks)
+    for i, cb in ipairs(checks) do
+        local col, row = (i - 1) % 2, math.floor((i - 1) / 2)
+        cb:ClearAllPoints()
+        if col == 0 then
+            cb:SetPoint("TOPLEFT", inner, "TOPLEFT", 10, -8 - row * CHECK_ROW)
+        else
+            cb:SetPoint("TOPLEFT", inner, "TOP", 4, -8 - row * CHECK_ROW)
+        end
+        cb.label:SetPoint("RIGHT", inner, col == 0 and "CENTER" or "RIGHT", -6, 0)
+        cb:Show()
+    end
+end
+
+local function gridHeight(n)
+    return math.max(1, math.ceil(n / 2)) * CHECK_ROW + 12
+end
+
+local rebuildCustomPage
+
+local function saveDraft()
+    local TabState = ns.TabState
+    local types, channels = {}, {}
+    for _, src in ipairs(TabState.SOURCES) do
+        if draft.types[src.key] then types[#types + 1] = src.key end
+    end
+    for _, name in pairs(draft.channels) do channels[#channels + 1] = name end
+    table.sort(channels)
+    local spec = TabState.MultiSpec(draft.key or TabState.NewMultiKey(ns.db.customTabs), draft.name, types, channels)
+    if not spec then
+        draftStatus = { L.EDITOR_INVALID, false }
+    else
+        if draft.key then ns.Tabs.UpdateFilter(spec) else ns.Tabs.AddFilter(spec, true) end
+        closeDraft()
+        savedNotice = L.EDITOR_SAVED
+    end
+    rebuildCustomPage()
+end
+
+-- Builds the form's widgets once per row frame.
+local function formParts(frame)
+    if frame.cbBox then return end
+    local outer = box(frame, 0.5)
+    outer:SetPoint("TOPLEFT", frame, "TOPLEFT", BOX_LEFT, -4)
+    outer:SetPoint("BOTTOMRIGHT", frame, "BOTTOMRIGHT", -BOX_RIGHT, 4)
+    frame.cbBox = outer
+
+    frame.cbNameLabel = fontString(outer)
+    frame.cbNameLabel:SetText(L.EDITOR_NAME)
+    frame.cbNameLabel:SetPoint("TOPLEFT", outer, "TOPLEFT", IN, -IN)
+    local template = Compat.HasTemplate("InputBoxTemplate") and "InputBoxTemplate" or nil
+    local eb = CreateFrame("EditBox", nil, outer, template)
+    eb:SetSize(260, 22)
+    eb:SetPoint("TOPLEFT", frame.cbNameLabel, "BOTTOMLEFT", 6, -4)
+    eb:SetAutoFocus(false)
+    eb:SetMaxLetters(32)
+    if not template then eb:SetFontObject(_G.ChatFontNormal or _G.GameFontHighlight) end
+    eb:SetScript("OnEscapePressed", function(e) e:ClearFocus() end)
+    eb:SetScript("OnEnterPressed", function(e) e:ClearFocus() end)
+    eb:SetScript("OnTextChanged", function(e, user)
+        if user and draft then draft.name = e:GetText() end
+    end)
+    frame.cbName = eb
+
+    frame.cbTypesLabel = fontString(outer)
+    frame.cbTypesLabel:SetText(L.EDITOR_TYPES)
+    frame.cbTypes = box(outer, 0.35)
+    frame.cbTypeChecks = {}
+    for _, src in ipairs(ns.TabState.SOURCES) do
+        local k = src.key
+        local cb = check(frame.cbTypes, function(self)
+            if draft then draft.types[k] = self:GetChecked() and true or nil end
+        end)
+        cb.label:SetText(L[SOURCE_LABEL[k]] or k)
+        frame.cbTypeChecks[#frame.cbTypeChecks + 1] = cb
+        cb.key = k
+    end
+    grid(frame.cbTypes, frame.cbTypeChecks)
+
+    frame.cbChannelsLabel = fontString(outer)
+    frame.cbChannelsLabel:SetText(L.EDITOR_CHANNELS)
+    frame.cbChannels = box(outer, 0.35)
+    frame.cbChannelChecks = {}
+    frame.cbNoChannels = fontString(frame.cbChannels, "GameFontHighlight")
+    frame.cbNoChannels:SetText(L.EDITOR_NO_CHANNELS)
+    frame.cbNoChannels:SetTextColor(0.7, 0.7, 0.7)
+    frame.cbNoChannels:SetPoint("TOPLEFT", frame.cbChannels, "TOPLEFT", 14, -14)
+
+    frame.cbStatus = fontString(outer, "GameFontHighlight")
+    frame.cbSave = panelButton(outer, L.EDITOR_SAVE, saveDraft)
+    frame.cbCancel = panelButton(outer, L.EDITOR_CANCEL, function()
+        closeDraft()
+        savedNotice = nil
+        rebuildCustomPage()
+    end)
+    frame.cbDelete = panelButton(outer, L.EDITOR_DELETE, function()
+        if draft and draft.key then ns.Tabs.RemoveFilter(draft.key) end
+        closeDraft()
+        rebuildCustomPage()
+    end)
+    frame.cbRelease = function(f) f.cbName:ClearFocus() end
+end
+
+-- Height of the form row for `nChannels` channels.
+local function formExtent(nChannels)
+    local h = 4 + IN + LABEL_H + 26 + 12
+    h = h + LABEL_H + gridHeight(#ns.TabState.SOURCES) + 12
+    h = h + LABEL_H + gridHeight(nChannels) + 12
+    if draftStatus then h = h + 20 end
+    return h + BUTTON_H + IN + 4
+end
+
+local function fillForm(frame, names)
+    formParts(frame)
+    frame.cbName:SetText(draft.name or "")
+    for _, cb in ipairs(frame.cbTypeChecks) do cb:SetChecked(draft.types[cb.key] == true) end
+
+    -- channel checks (pooled)
+    local checks = {}
+    for i, name in ipairs(names) do
+        local cb = frame.cbChannelChecks[i]
+        if not cb then
+            cb = check(frame.cbChannels, function(self)
+                if draft then
+                    draft.channels[string.lower(self.channel)] = self:GetChecked() and self.channel or nil
+                end
+            end)
+            frame.cbChannelChecks[i] = cb
+        end
+        cb.channel = name
+        cb.label:SetText(name)
+        cb:SetChecked(draft.channels[string.lower(name)] ~= nil)
+        checks[i] = cb
+    end
+    for i = #names + 1, #frame.cbChannelChecks do frame.cbChannelChecks[i]:Hide() end
+    grid(frame.cbChannels, checks)
+    frame.cbNoChannels:SetShown(#names == 0)
+
+    -- vertical layout below the name box
+    local outer = frame.cbBox
+    local y = -(IN + LABEL_H + 26 + 12)
+    frame.cbTypesLabel:ClearAllPoints()
+    frame.cbTypesLabel:SetPoint("TOPLEFT", outer, "TOPLEFT", IN, y)
+    y = y - LABEL_H
+    local th = gridHeight(#frame.cbTypeChecks)
+    frame.cbTypes:ClearAllPoints()
+    frame.cbTypes:SetPoint("TOPLEFT", outer, "TOPLEFT", IN, y)
+    frame.cbTypes:SetPoint("RIGHT", outer, "RIGHT", -IN, 0)
+    frame.cbTypes:SetHeight(th)
+    y = y - th - 12
+    frame.cbChannelsLabel:ClearAllPoints()
+    frame.cbChannelsLabel:SetPoint("TOPLEFT", outer, "TOPLEFT", IN, y)
+    y = y - LABEL_H
+    local ch = gridHeight(#names)
+    frame.cbChannels:ClearAllPoints()
+    frame.cbChannels:SetPoint("TOPLEFT", outer, "TOPLEFT", IN, y)
+    frame.cbChannels:SetPoint("RIGHT", outer, "RIGHT", -IN, 0)
+    frame.cbChannels:SetHeight(ch)
+    y = y - ch - 12
+    frame.cbStatus:ClearAllPoints()
+    if draftStatus then
+        frame.cbStatus:SetPoint("TOPLEFT", outer, "TOPLEFT", IN, y)
+        frame.cbStatus:SetText(draftStatus[1])
+        if draftStatus[2] then
+            frame.cbStatus:SetTextColor(0.5, 0.9, 0.5)
+        else
+            frame.cbStatus:SetTextColor(1, 0.45, 0.4)
+        end
+        frame.cbStatus:Show()
+        y = y - 20
+    else
+        frame.cbStatus:Hide()
+    end
+    frame.cbSave:ClearAllPoints()
+    frame.cbSave:SetPoint("TOPLEFT", outer, "TOPLEFT", IN, y)
+    frame.cbCancel:ClearAllPoints()
+    frame.cbCancel:SetPoint("LEFT", frame.cbSave, "RIGHT", 8, 0)
+    frame.cbDelete:ClearAllPoints()
+    frame.cbDelete:SetPoint("TOPRIGHT", outer, "TOPRIGHT", -IN, y)
+    frame.cbDelete:SetShown(draft.key ~= nil)
+end
+
+rebuildCustomPage = function()
+    local page = customPage
+    if not page then return end
+    if draft and draft.key and not ns.Tabs.FilterSpec(draft.key) then closeDraft() end   -- removed elsewhere
+    page.layout = CreateVerticalLayout()
+    page.onPage = {}
+
+    header(page, L.EDITOR_YOUR_TABS)
+    local list = ns.Tabs.MultiFilters()
+    if #list == 0 then textRow(page, L.EDITOR_NONE) end
+    for _, f in ipairs(list) do
+        local key = f.key
+        tabRow(page, f, function()
+            openDraft(key)
+            rebuildCustomPage()
+        end, function()
+            ns.Tabs.RemoveFilter(key)
+            if draft and draft.key == key then closeDraft() end
+            savedNotice = nil
+            rebuildCustomPage()
+        end)
+    end
+    page.Add(CreateSettingsButtonInitializer("", L.EDITOR_NEW, function()
+        openDraft(nil)
+        rebuildCustomPage()
+    end, nil, false))
+    if savedNotice then textRow(page, savedNotice, 0.5, 0.9, 0.5) end
+
+    if draft then
+        header(page, draft.key and L.EDITOR_EDITING:format(draft.name) or L.EDITOR_NEW_HEADER)
+        local names = channelNames()
+        customRow(page, "MessengerChatSettingsFormTemplate", formExtent(#names), function(frame)
+            fillForm(frame, names)
+        end)
+    end
+    page.Redisplay()
+end
+
+local function addCustomTabsPage(parentCategory)
+    if not Compat.HasTemplate("MessengerChatSettingsFormTemplate") then return end
+    customPage = newPage(L.EDITOR_TITLE, parentCategory)
+    customPage:SetScript("OnShow", function()
+        savedNotice = nil
+        rebuildCustomPage()
+    end)
+    customPage.OnRefresh = rebuildCustomPage
+    rebuildCustomPage()
+end
+
+-- Opens the "Personalized tabs" page, with the form on tab `key` if given.
+-- False when the page does not exist (client without the settings list).
+function Options.EditCustomTab(key)
+    if not customPage then return false end
+    if key then openDraft(key) end
+    local cat = customPage.category
+    local id = cat and ((cat.GetID and cat:GetID()) or cat.ID)
+    if not (id and Settings.OpenToCategory and pcall(Settings.OpenToCategory, id)) then return false end
+    rebuildCustomPage()
+    return true
+end
+
+function Options.HasCustomTabsPage()
+    return customPage ~= nil
+end
+
 local function createNativePages()
     local main = newPage(L.TITLE)
     category = main.category
@@ -571,7 +1014,9 @@ local function createNativePages()
     addOption(tabs, "autoWhisperTabs")
     addOption(tabs, "whisperSound")
     header(tabs, L.SECTION_FILTERS)
-    addOption(tabs, "exclusiveFilters")
+    addButton(tabs, L.BTN_CUSTOM_FILTERS, function() Options.EditCustomTab() end)
+
+    addCustomTabsPage(category)
 
     local behavior = newPage(L.PAGE_BEHAVIOR, category)
     header(behavior, L.SECTION_FADE)

@@ -13,21 +13,23 @@
 - **Links work as in Blizzard's chat:** items, spells, quests, achievements and legacies show their tooltip on mouseover and open on click. Links get a subtle dark background, dark link colors are lightened so they stay readable, and a link is never split in the middle of a line.
 - **Web links** (http://, https://, www.) become clickable: a click opens a box with the address selected, ready to copy with Ctrl+C (the game can't open a browser).
 - **Right-click a player's name** to open Blizzard's player menu (Invite, Whisper, Ignore, Report...). Left-click to whisper.
+- **Right-click a bubble** for one menu with everything: invite the player to your group (or ask to join theirs, as Blizzard's player menu would), create or open the tab for that channel or conversation, copy the message, or delete it for you (it leaves the chat and the saved history; nobody else is affected).
 - **System messages, loot and addon messages** show as plain lines in their original colors, without a bubble.
 - **Emotes** are centered, **NPC speech** uses parchment-colored bubbles (NPC yells count as yells) and **boss emotes** show as a full-width banner.
 - **Protected messages in combat:** in instances and boss fights the game hides some message contents from addons. Those messages show in a dashed bubble marked "in combat" and turn into regular bubbles when combat ends.
 - **Smooth new messages:** each new message fades in softly and the list glides down to it instead of jumping. It can be turned off in the options.
 - Korean and Cyrillic text use the game's own fonts automatically, letter by letter (Chinese depends on the fonts installed with the client).
 
-### Tabs and filters
+### Tabs
 - **General** shows everything. The **Combat Log** tab shows Blizzard's own combat log, with its filter bar, inside the chat window.
 - **One tab per whisper conversation:** the first whisper with someone, received or sent, opens a tab with only that conversation (Battle.net friends included), highlighted while it has unread messages. Sending a whisper takes you to its tab. It can be turned off in the options.
 - **Whisper sound from other conversations:** the game stays silent for 5 minutes after a whisper; Messenger Chat still plays the whisper sound when someone else whispers you during a conversation. It can be turned off.
-- **Local**, **Guild**, **Party/Raid**, **Whispers** (all whispers together), **Channels** and **Log** tabs can be turned on in the options. By default, their messages show only in their tab and leave General (an option shows them in both). Filter tabs with no messages stay hidden until the first one arrives.
+- **Local**, **Guild**, **Party/Raid**, **Whispers** (all whispers together), **Channels** and **Log** tabs can be turned on in the options. By default, their messages show only in their tab and leave General (one option, shared with created and personalized tabs, shows them in both). Tabs with no messages stay hidden until the first one arrives.
 - **Unread counters** on each tab. New whispers also highlight their tab. A counter clears only when its tab is opened.
 - **Tabs that don't fit** go to a menu at the end of the bar, which opens upward with each tab's name and unread count; the button shows the total unread of the tabs inside.
-- **Create your own filters:** right-click the tag of a bubble to create a tab with only that channel (for example only Trade). On a whisper, the filter is the **conversation with that person**, received and sent (Battle.net friends by BattleTag). By default, messages of a created filter show only in its tab and come back to General when the filter is removed. Right-click a filter tab to remove it.
-- **Type where you are reading:** left-click a tag to start typing on that channel (`/p`, `/g`, `/1`...), and opening the input box on a filter tab already targets that channel or conversation. A target you pick yourself (Whisper in the friends list, a reply) is always kept.
+- **Create your own tabs:** right-click the tag of a bubble to create a tab with only that channel (for example only Trade). On a whisper, the tab is the **conversation with that person**, received and sent (Battle.net friends by BattleTag). By default, messages of a created tab show only in it and come back to General when the tab is removed (the same option as for the fixed tabs). Right-click a created tab to remove it.
+- **Personalized tabs:** the **Personalized tabs** page (Options > AddOns > Messenger Chat) builds a tab that joins several sources: give it a name and tick chat types (Say, Guild, Party, Whisper, NPC...) and channels (Trade, General, LookingForGroup...). Right-click the tab and choose Edit tab to change it later.
+- **Type where you are reading:** left-click a tag to start typing on that channel (`/p`, `/g`, `/1`...), and opening the input box on a created tab already targets that channel or conversation. A target you pick yourself (Whisper in the friends list, a reply) is always kept.
 
 ### Window
 - Movable and resizable, with the chat input box at the bottom. It is Blizzard's own box, so every command, macro and `/cast` keeps working.
@@ -68,10 +70,9 @@ Settings > AddOns > Messenger Chat (or `/mc config`). Every change applies immed
 | Minimap button | on | |
 | Smooth new messages | on | |
 | Tabs (Options > Tabs) | Combat Log on; Local, Guild, Party/Raid, Whispers, Channels and Log off | |
-| Messages of an enabled tab show only in it | on | |
+| Messages of an enabled, created or personalized tab show only in that tab | on | |
 | A new whisper opens a tab for the conversation | on | |
 | Whisper sound from other conversations | on | |
-| Messages of a created filter show only in its tab | on | |
 | Fade when idle | off | |
 | Faded opacity | 35% | 10–80% |
 | Fade after | 15 s | 5–60 s |

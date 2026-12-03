@@ -39,7 +39,7 @@ describe("Fase 6", function()
             Config.Migrate(old)
             assert.are.equal(15, old.appearance.fontSize)
             assert.are.equal(0.25, old.appearance.bgAlpha)
-            assert.are.equal(13, old.styleVersion)
+            assert.are.equal(14, old.styleVersion)
 
             local v2 = { styleVersion = 2, appearance = { fontSize = 15, bgAlpha = 0.92 } }
             Config.Migrate(v2)
@@ -58,7 +58,7 @@ describe("Fase 6", function()
             local db = { styleVersion = 10, appearance = { fontSize = 15, modernFont = false } }
             Config.Migrate(db)
             assert.is_nil(db.appearance.modernFont)
-            assert.are.equal(13, db.styleVersion)
+            assert.are.equal(14, db.styleVersion)
             assert.is_nil(Config.Option("modernFont"))
         end)
 
@@ -71,14 +71,29 @@ describe("Fase 6", function()
             assert.are.equal("MINIMAL", other.theme)
         end)
 
-        it("Migrate liga os filtros exclusivos (novo padrão) uma única vez", function()
-            assert.is_true(Config.defaults.exclusiveFilters)
-            local db = { styleVersion = 11, exclusiveFilters = false }
+        it("Migrate liga os filtros exclusivos (antigo padrão) e junta na opção única", function()
+            assert.is_true(Config.defaults.exclusiveTabs)
+            assert.is_nil(Config.defaults.exclusiveFilters)
+            local db = { styleVersion = 11, exclusiveFilters = false, exclusiveTabs = true }
             Config.Migrate(db)
-            assert.is_true(db.exclusiveFilters)
-            local chosen = { styleVersion = 13, exclusiveFilters = false }
-            Config.Migrate(chosen)
-            assert.is_false(chosen.exclusiveFilters)
+            assert.is_true(db.exclusiveTabs)
+            assert.is_nil(db.exclusiveFilters)
+        end)
+
+        it("Migrate desliga a opção única se o jogador tinha desligado uma das duas", function()
+            local filters = { styleVersion = 13, exclusiveFilters = false, exclusiveTabs = true }
+            Config.Migrate(filters)
+            assert.is_false(filters.exclusiveTabs)
+            assert.is_nil(filters.exclusiveFilters)
+            local tabs = { styleVersion = 13, exclusiveFilters = true, exclusiveTabs = false }
+            Config.Migrate(tabs)
+            assert.is_false(tabs.exclusiveTabs)
+            local both = { styleVersion = 13, exclusiveFilters = true, exclusiveTabs = true }
+            Config.Migrate(both)
+            assert.is_true(both.exclusiveTabs)
+            local again = { styleVersion = 14, exclusiveTabs = false }
+            Config.Migrate(again)
+            assert.is_false(again.exclusiveTabs)
         end)
 
         it("os padrões já são válidos", function()
