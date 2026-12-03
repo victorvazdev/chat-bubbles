@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Builds dist/MessengerChat-<version>.zip, ready to extract into the game's
-# _forever_/Interface/AddOns folder. Tests and development files
+# _forever_ or _retail_ Interface/AddOns folder (one package for both). Tests and development files
 # stay out of the package.
 set -euo pipefail
 cd "$(dirname "$0")/.."

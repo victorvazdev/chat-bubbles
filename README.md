@@ -1,6 +1,6 @@
 # Messenger Chat
 
-**Messenger Chat** redraws the chat of **World of Warcraft Forever** as a messenger-style conversation: each message is a bubble with the sender's name in class color, a channel tag and the time, and your own messages sit on the right. Blizzard's chat keeps running hidden underneath, so every message, command and link still works, and `/mc native` brings the original chat back at any time.
+**Messenger Chat** redraws the chat of **World of Warcraft Forever** and **Retail** as a messenger-style conversation: each message is a bubble with the sender's name in class color, a channel tag and the time, and your own messages sit on the right. Blizzard's chat keeps running hidden underneath, so every message, command and link still works, and `/mc native` brings the original chat back at any time.
 
 > The interface follows the game language: English, Brazilian Portuguese, German, Spanish (Spain and Mexico), French, Italian, Korean, Russian and Chinese (Simplified and Traditional).
 
@@ -91,7 +91,7 @@ Settings > AddOns > Messenger Chat (or `/mc config`). Every change applies immed
 
 - Battle.net friend alerts keep Blizzard's look.
 - The client has no italic font, so emotes are highlighted only by color and centering.
-- Chinese fonts do not ship with the Forever client, so Chinese text shows as squares (the native chat does the same).
+- Chinese fonts do not ship with the Forever client (nor with Western Retail clients), so Chinese text shows as squares (the native chat does the same).
 
 ## Development
 

@@ -27,7 +27,7 @@ Replaces the chat window with messenger-style bubbles, class-colored names, cust
 ## Descrição
 
 ```markdown
-**Messenger Chat** redraws the chat of WoW Forever as a messenger-style conversation: each message is a bubble with the sender's name in class color, a channel tag and the time, and your own messages sit on the right. Blizzard's chat keeps running hidden underneath, so every message, command and link still works, and `/mc native` brings the original chat back at any time.
+**Messenger Chat** redraws the chat of WoW Forever and Retail as a messenger-style conversation: each message is a bubble with the sender's name in class color, a channel tag and the time, and your own messages sit on the right. Blizzard's chat keeps running hidden underneath, so every message, command and link still works, and `/mc native` brings the original chat back at any time.
 
 > The interface follows the game language: English, Brazilian Portuguese, German, Spanish (Spain and Mexico), French, Italian, Korean, Russian and Chinese (Simplified and Traditional).
 
@@ -107,6 +107,12 @@ Found a bug or have a suggestion? Tell us on Discord. For chat issues, `/mc debu
 
 ```
 
+## Changelog da versão 1.5.0
+
+```markdown
+- Now also works on World of Warcraft Retail (12.1.x). The same file serves WoW Forever and Retail.
+```
+
 ## Changelog da versão 1.4.0
 
 ```markdown
@@ -169,7 +175,8 @@ First public release.
 ## Envio do arquivo
 
 - **Arquivo:** `dist/MessengerChat-<versão>.zip` (`tools/package.sh`; o `tools/install.sh` também gera). O zip tem só a pasta `MessengerChat/` na raiz e não leva os testes.
-- **Versão do jogo:** Forever (1.60.1). Não marque Retail nem Classic.
+- **Versão do jogo:** Forever (1.60.1) e Retail (12.1.x), o mesmo zip serve os dois (o `.toc` lista os dois números de interface). Marque os dois. Não marque Classic.
+- **Retail novo:** quando sair um patch, confira o número com `/dump select(4, GetBuildInfo())` no Retail e acrescente na linha `## Interface:` do `.toc`.
 - **Tipo:** Beta enquanto o teste real de mensagem protegida (masmorra ou chefe) não estiver confirmado no jogo; depois, Release.
 - **Rejeição:** não apague o projeto nem o arquivo para enviar de novo; corrija e responda à moderação.
 - **Versão nova:** suba a versão em `MessengerChat.toc` (`## Version`) e em `ns.VERSION` (`Core/Init.lua`), e escreva o changelog dela aqui antes de enviar.

@@ -2,7 +2,7 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
-Addon **Messenger Chat** para **World of Warcraft Forever** (cliente da família retail, `## Interface: 16001`, build 16000–16999): substitui visualmente o chat por balões estilo mensageiro. O usuário fala português; mensagens de commit, `docs/` e textos de teste (`describe`/`it`) são em português (pt-BR), mas **comentários no código e o README são em inglês** (Lua, Python, shell, XML, `.toc`). O README fica na raiz do repositório.
+Addon **Messenger Chat** para **World of Warcraft Forever** (cliente da família retail, interface 16001, build 16000–16999) e **Retail** (12.1.x), com um só `.toc` (`## Interface: 16001, 120105, 120107`) e um só zip: substitui visualmente o chat por balões estilo mensageiro. O usuário fala português; mensagens de commit, `docs/` e textos de teste (`describe`/`it`) são em português (pt-BR), mas **comentários no código e o README são em inglês** (Lua, Python, shell, XML, `.toc`). O README fica na raiz do repositório.
 
 ## Comandos
 
@@ -22,7 +22,8 @@ cd MessengerChat && eval "$(luarocks path --local)" && ~/.luarocks/bin/busted te
 ```
 
 - **Depois de cada mudança, rode `tools/install.sh`.** No jogo basta `/reload`, **exceto** se o `.toc` mudou ou se há arquivo novo (Lua, PNG, fonte): aí o cliente precisa ser fechado e aberto (o `.toc` e a lista de arquivos só são lidos ao abrir). Diga isso ao usuário.
-- A pasta AddOns vem de `CB_ADDONS_DIR` ou `tools/.addons-dir` (fora do git).
+- As pastas AddOns vêm de `CB_ADDONS_DIR` (várias separadas por `:`) ou de `tools/.addons-dir` (uma por linha, fora do git): hoje `_forever_` e `_retail_`; pasta ausente é pulada.
+- Nada no código distingue os clientes: diferenças entre Forever e Retail se resolvem checando a API (`Compat`), nunca pelo número da build. Patch novo do Retail: acrescentar o número em `## Interface:`.
 - Não há como rodar o jogo daqui: validação no cliente é feita pelo usuário (prints). Dê roteiros de teste e comandos `/run`/`/dump` (máx. 255 caracteres por linha de chat). Crashes nativos ficam em `<_forever_>/Errors/*Crash*.txt`.
 - Comandos no jogo: `/mc` (`native`, `reset`, `test` injeta mensagens de exemplo, `debug`, `stats`, `version`, `config`).
 
@@ -31,7 +32,7 @@ cd MessengerChat && eval "$(luarocks path --local)" && ~/.luarocks/bin/busted te
 - **Lua 5.1** (sem `goto`, `//`, operadores bit a bit); namespace `local addonName, ns = ...`; nada global além de `MessengerChatDB`, `SLASH_MESSENGERCHAT*` e frames com `ns.GlobalName(...)` (prefixo em `ns.PREFIX`, fácil de renomear).
 - **Taint:** nunca substituir funções/scripts da Blizzard; só `hooksecurefunc`/`HookScript`, `SetParent`/`SetPoint`. Mudanças em frames protegidos vão por `Compat.RunOutOfCombat`.
 - **Valores secretos** (combate/instância): sempre `Compat.IsSecret`/`issecretvalue` antes de `type`, comparação, concatenação ou `string.*`. Mensagem secreta vira balão tracejado ("em combate") e é recuperada depois (`Ingest/Recovery.lua`, via `C_ChatInfo` por `lineID`).
-- **Achados validados no cliente Forever** (não regredir):
+- **Achados validados no cliente Forever** (não regredir; o addon também funciona no Retail desde a 1.5.0):
   - Caminhos de textura precisam da extensão `.png` explícita.
   - Links clicáveis usam frames do `InlineHyperlinkFrameTemplate` (handler seguro da Blizzard); um `OnHyperlinkClick` próprio impede o menu de jogador (botão direito no nome).
   - A fonte Lato **nunca** pode entrar num `CreateFontFamily` (derrubou o cliente). Fontes são sempre aplicadas por objeto (`SetFontObject`): Lato num `CreateFont` simples; texto com coreano/chinês/cirílico (ou secreto) usa família montada só com fontes do jogo (`Rows.SetFont(fs, delta, text)`). Não usar `fs:SetFont` direto (tem prioridade sobre objetos e impede a troca). A caixa de digitação da Blizzard mantém a fonte dela.
